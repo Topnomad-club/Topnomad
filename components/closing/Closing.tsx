@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useScroll, useMotionValueEvent } from "framer-motion";
+import { CONTACT } from "@/lib/content";
+import { MagneticButton } from "@/components/ui/MagneticButton";
+import s from "./Closing.module.css";
+
+/* ==========================================================================
+   THE CLOSING — §36. "The closing should feel like the end of a visual
+   journey." Strong colour environment, large statement, CTA, minimal
+   supporting content — no card, no excessive rules, no tiny metadata.
+
+   The ground rises over Services' gold rather than meeting it at a hard
+   edge; Journal used to separate the two and no longer does. Everything
+   else resolves in order beneath it and then stops. §40: once the page has
+   arrived somewhere, nothing here keeps moving.
+
+   Both CTAs go through MagneticButton so they carry the same
+   rest → hover → press → release anatomy as every other control on the page
+   (§37), rather than a hand-rolled tap handler. Only the hero's primary CTA
+   is magnetic (§38); these lift and press like the rest.
+   ========================================================================== */
+
+export function Closing() {
+  const section = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: section,
+    offset: ["start end", "start 30%"],
+  });
+
+  useMotionValueEvent(scrollYProgress, "change", (c) => {
+    section.current?.style.setProperty("--c", String(c));
+  });
+
+  /* Seeded on mount as well as on change — see Academy.tsx for the failure
+     this closes. It matters most here: this is the last section on the page,
+     so it is the one a restored scroll position is most likely to land in. */
+  useEffect(() => {
+    section.current?.style.setProperty("--c", String(scrollYProgress.get()));
+  }, [scrollYProgress]);
+
+  return (
+    <section
+      className={s.section}
+      ref={section}
+      id="enquire"
+      aria-labelledby="closing-h"
+    >
+      <div className={s.field} aria-hidden="true" />
+
+      <div className={s.inner}>
+        <h2 id="closing-h" className={`display ${s.title}`}>
+          Tell us what you&rsquo;re planning.
+        </h2>
+
+        <p className={s.body}>
+          Every trip is quoted, not picked off a shelf. Tell us roughly what you have
+          in mind and we will come back with something real.
+        </p>
+
+        <div className={s.acts}>
+          <MagneticButton href={`mailto:${CONTACT.email}`} className={s.fill}>
+            Send an Enquiry
+          </MagneticButton>
+          <MagneticButton
+            href={CONTACT.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className={s.ghost}
+          >
+            Message on WhatsApp
+          </MagneticButton>
+        </div>
+
+        {/* Reachable, at reading size, as part of the composition. Not a
+            ruled strip of 10px metadata at the foot of the page. */}
+        <p className={s.reach}>
+          <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
+        </p>
+
+        <p className={s.sign}>
+          Top Nomad — curated travel across Africa. Lagos &amp; Abuja.
+        </p>
+      </div>
+    </section>
+  );
+}

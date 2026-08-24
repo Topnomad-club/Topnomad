@@ -1,0 +1,353 @@
+/* ==========================================================================
+   NAVIGATION — approved in the hero, carried over unchanged in appearance.
+   Authority §13: integrate, do not redesign.
+
+   Depth is built from stacked cues rather than one drop shadow, but kept
+   light: translucency + backdrop blur, an inset top highlight, a tight
+   contact shadow and one soft ambient. It should read as quiet chrome over
+   a changing world, never as a competing surface.
+
+   Authority §9A: on hover the text shifts toward the primary text colour and
+   the surface subtly changes. No glow. No dramatic scale. On press, a tiny
+   compression. The CTA may lift a few pixels.
+
+   THE CTA HOVER CHANGES ELEVATION ONLY, NEVER COLOUR. Its original gradient
+   ran #9A6826 → #7A5019 with a lighter hover, which measured 4.33:1 at rest
+   and 3.75:1 on hover — both under the 4.5:1 a 13px label needs. It now runs
+   Ochre-700 → Ochre-800 and hover moves shadow only, so the label cannot drop
+   below 5.32:1 in any state. A hover that lightens a filled button is a
+   recurring way to lose contrast silently.
+   ========================================================================== */
+
+.wrap {
+  position: absolute;
+  top: clamp(14px, 1.8vw, 26px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 var(--pad);
+}
+
+.pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.5vw, 8px);
+  padding: 5px 5px 5px 7px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 243, 237, 0.86) 0%,
+    rgba(240, 236, 231, 0.78) 100%
+  );
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  /* Three cues, not five. The five-shadow stack read as a heavy object
+     sitting on the photograph; the nav should be quiet chrome over a
+     changing world, not a competing surface. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 1px 3px -1px rgba(11, 11, 11, 0.2),
+    0 14px 30px -18px rgba(11, 11, 11, 0.45);
+  /* §6 STAGE B — the nav arrives, it is not simply present. It comes down
+     out of the top edge at 120ms, before the kicker at 260ms, so the chrome
+     establishes itself and the content then enters it. Position rather than
+     opacity alone: §1 bans fade-only motion, and a pill sliding into place
+     reads as a physical object taking its position over the photograph.
+
+     CSS, for the reason recorded in Hero.module.css — a framer entrance here
+     could not run until React hydrated, which left the hero bare for most of
+     a second. */
+  animation: pillIn 620ms var(--ease-ui) 120ms backwards;
+}
+
+/* §11 step 4 — the chrome leaves with the hero content as the cream surface
+   rises over it. Without this the pill would sit on top of the Story stage,
+   and nothing downstream is designed to carry it. */
+.wrap {
+  opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.34), 1));
+  transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.34), 1) * -18px));
+  transition: none;
+}
+
+@keyframes pillIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    animation: none;
+  }
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px 0 5px;
+  margin-right: 1px;
+  border-right: 1px solid rgba(11, 11, 11, 0.12);
+}
+
+.mark img {
+  width: 18px;
+  height: auto;
+}
+
+.mark span {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.link {
+  font-size: 12.5px;
+  color: var(--color-n800); /* 9.16 on the pill */
+  padding: 8px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition:
+    color var(--tw-duration, 220ms) var(--ease-entrance),
+    background 220ms var(--ease-entrance),
+    box-shadow 220ms var(--ease-entrance);
+}
+
+/* Nav items press INTO the glass. They do not light up. */
+.link:hover,
+.link:focus-visible {
+  color: var(--color-ink);
+  background: rgba(11, 11, 11, 0.055);
+  box-shadow: inset 0 1px 2px rgba(11, 11, 11, 0.07);
+}
+
+.cta {
+  margin-left: 4px;
+  padding: 9px 17px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-cream);
+  white-space: nowrap;
+  background: linear-gradient(180deg, #885b20 0%, #6e4917 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px rgba(11, 11, 11, 0.3),
+    0 8px 16px -8px rgba(122, 80, 25, 0.85);
+  transition: box-shadow 220ms var(--ease-entrance);
+}
+
+/* §10 — "The primary CTA MUST visibly change colour on hover. A hover state
+   that only moves while keeping essentially the same colour is not
+   sufficient." This build previously refused any colour change here, because
+   the original hover LIGHTENED the fill and dropped the cream label to
+   3.75:1.
+
+   The requirement and the contrast rule are both satisfied by moving the
+   other way: the fill DARKENS one step down its own scale, ochre-700→800
+   becoming ochre-800→900. Clearly a different colour, and the label goes
+   from 5.32:1 to 7.21:1 — a hover that darkens can only ever improve it. */
+.cta {
+  transition:
+    box-shadow 220ms var(--ease-entrance),
+    background 200ms var(--ease-entrance);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: linear-gradient(180deg, #6e4917 0%, #422c10 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 2px 4px rgba(11, 11, 11, 0.32),
+    0 14px 26px -10px rgba(66, 44, 16, 0.95);
+}
+
+/* --- the mobile control ------------------------------------------------
+   Hidden on desktop. Below 880px the link set would otherwise disappear
+   entirely, which §8 does not accept — mobile must be designed, not
+   collapsed. The menu it opens reuses the transition system's own colour
+   panels, so the site speaks one language.                              */
+.menuBtn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-n800);
+  padding: 10px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 220ms var(--ease-entrance);
+}
+
+.menuBtn:hover,
+.menuBtn:focus-visible {
+  background: rgba(11, 11, 11, 0.055);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 15px;
+}
+
+.bars i {
+  display: block;
+  height: 1px;
+  background: currentColor;
+  transition: transform 260ms var(--ease-entrance);
+}
+
+/* ==========================================================================
+   MOBILE — the pill dissolves.
+   At 375px the glass pill carried the mark, the wordmark, a hamburger, the
+   word MENU and a filled CTA across 89% of the screen: five things in a
+   heavy object sitting on top of the photograph. Client instruction, 14 Aug.
+
+   What is left is two elements on the image itself — mark at one edge, MENU
+   at the other — which is how the locked references treat navigation over
+   photography (INVERSA: "tiny and unobtrusive, almost floating over the
+   photograph"; Kobu: "slim and restrained, like a discreet museum label").
+
+   The enquiry action is not lost: the hero carries "Plan Your Trip" as its
+   primary CTA a little further down the same screen, and it is also the
+   first thing in the full-screen menu.
+
+   NOTE what the pill was also doing — the glass gave the dark nav label a
+   light surface to sit on. Without it both elements sit directly on the
+   photograph, so the top scrim has to carry them instead; see Hero.module.css.
+   ========================================================================== */
+@media (max-width: 880px) {
+  .link {
+    display: none;
+  }
+
+  .pill {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .mark {
+    border-right: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* mark only — the wordmark is the third element the row does not need */
+  .mark span {
+    display: none;
+  }
+
+  .mark img {
+    width: 26px;
+  }
+
+  .cta {
+    display: none;
+  }
+
+  .menuBtn {
+    display: inline-flex;
+    padding: 6px 0;
+    background: none;
+    color: var(--color-cream);
+  }
+
+  .menuBtn:hover,
+  .menuBtn:focus-visible {
+    background: none;
+    opacity: 0.78;
+  }
+}
+
+/* --- the full-screen menu state --------------------------------------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--color-savanna-900);
+  color: var(--color-cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--pad) + 60px) var(--pad) var(--pad);
+}
+
+.sheetLink {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 11vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(246, 243, 237, 0.18);
+}
+
+/* Cream on savanna-900 is 11.86 as a surface, ink on cream 17.77. */
+.sheetCta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: clamp(24px, 5vh, 44px);
+  padding: 15px 26px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #fbf9f5 0%, #e9e3d9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(11, 11, 11, 0.3);
+}
+
+.sheetFoot {
+  margin-top: auto;
+  padding-top: 28px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(246, 243, 237, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheetClose {
+  position: fixed;
+  top: clamp(14px, 1.8vw, 26px);
+  right: var(--pad);
+  z-index: 901;
+  border: 1px solid rgba(246, 243, 237, 0.42);
+  background: rgba(246, 243, 237, 0.1);
+  color: var(--color-cream);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}

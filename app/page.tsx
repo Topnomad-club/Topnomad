@@ -1,69 +1,55 @@
-import Image from "next/image";
+import { Hero } from "@/components/hero/Hero";
+import { Story } from "@/components/story/Story";
+import { EditorialStatement } from "@/components/editorial-statement/EditorialStatement";
+import { TourAtlas } from "@/components/tour-atlas/TourAtlas";
+import { Groups } from "@/components/archive-object/Groups";
+import { Academy } from "@/components/academy/Academy";
+import { Route } from "@/components/route/Route";
+import { Services } from "@/components/services-catalogue/Services";
+import { Closing } from "@/components/closing/Closing";
+import { HeroTakeover } from "@/components/hero/HeroTakeover";
+
+/* Page order, after the §49 rebuild:
+ *   1 HERO · 2 STORY · 3 PULL QUOTE + DANCE · 4 TOURS
+ *   5 GROUPS · 6 ACADEMY · 7 ROUTE · 8 SERVICES · 9 CLOSING
+ *
+ * JOURNAL IS DELIBERATELY ABSENT. Its three articles all pointed at
+ * `#journal` on a landing-page-only scope, so the section promised content
+ * that does not exist; and it has no photography of its own — JOURNAL-01/02/03
+ * depict the Services subjects and are wired there. The component and its copy
+ * are kept in the tree as the starting point for the Journal route when it is
+ * built. Client decision, 14 Aug.
+ *
+ * Colour rhythm, on the client's ruling that cream keeps the upper hand:
+ *
+ *   Story · Tours                cream, with the photographs carrying Tours
+ *   Pull quote + dance           SAVANNA-900 — the page's pivot, and its
+ *                                one cinematic pause
+ *   Groups                       SAGE environment
+ *   Academy                      TERRACOTTA-700 environment
+ *   Route                        SAVANNA travelling into SAVANNA-900
+ *   Services                     GOLD — bright, after the dark journey
+ *   Closing                      SAVANNA-900 — the ground ARRIVES over the
+ *                                gold rather than abutting it, which is what
+ *                                keeps two strong fields from simply colliding
+ *                                now that Journal no longer separates them
+ *
+ * Each accent still takes exactly one section. The page goes dark twice — at
+ * its pivot and at its end — which reads as a rhyme rather than two worlds. */
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <HeroTakeover hero={<Hero />}>
+        <Story />
+        <EditorialStatement />
+        <TourAtlas />
+        <Groups />
+        <Academy />
+      </HeroTakeover>
+      <Route />
+      <Services />
+      <Closing />
+    </>
   );
 }

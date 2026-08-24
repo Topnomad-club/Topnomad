@@ -1,26 +1,199 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   TOP NOMAD — DESIGN TOKENS
+   Single source of truth. Nothing downstream hard-codes a colour.
+
+   Colour values come from V3-SPREAD-SPEC.md §2A — 41 values, every contrast
+   ratio already computed and re-verified. Per the build authority §47 the
+   brand/project content is reference priority 1, and the client's ruling is
+   "color remains". Do not re-derive these. Do not add a value that is not a
+   tonal variant of an existing family (§2A.9).
+
+   Authority §28: every colour has a role. Using every colour does NOT mean
+   using every colour everywhere. Strong brand colours are never stacked in
+   one visual field.
+   ========================================================================== */
+
+@theme {
+  /* --- Grounds ------------------------------------------------------- */
+  --color-cream: #f6f3ed;        /* ink 17.77 — the field the page sits on */
+  --color-cream-soft: #f0ece7;   /* ink 16.74 — secondary bands, journal   */
+  --color-cream-050: #fbf9f5;    /* ink 18.72 — hero solid button, top     */
+  --color-cream-150: #e9e3d9;    /* ink 15.42 — hero solid button, bottom  */
+
+  /* --- Brand core (sampled from the logo, not the PDF swatch page) ---- */
+  --color-ink: #0b0b0b;          /* 34% of the mark                        */
+  --color-savanna: #505e38;      /* 23% — ground, cream text 6.32          */
+  --color-sunstone: #b3772a;     /* 22% — the accent. Fill, never body     */
+  --color-terracotta: #a35c39;   /* 21% — too thin as a ground (4.57)      */
+  --color-gold: #c6a66e;         /* trim + line colour. Ground: ink 8.51   */
+  --color-sage: #b5a78c;         /* muted. Ground: ink 8.31                */
+
+  /* --- Accent, two variants one role (§2A.3) -------------------------- */
+  --color-ochre-700: #885b20;    /* accent on light — 5.32 on cream        */
+  --color-ochre-400: #d8a15a;    /* accent on dark  — 8.59 on ink          */
+  --color-ochre-800: #6e4917;    /* nav CTA gradient, bottom — 7.21        */
+
+  /* --- Tonal scales (§2A.4) ------------------------------------------- */
+  --color-ochre-900: #422c10;
+  --color-ochre-200: #ecd0ac;
+  --color-terra-900: #3c2215;
+  --color-terra-700: #7d462c;    /* Academy ground — cream 6.81            */
+  --color-terra-400: #ca8868;
+  --color-terra-200: #e5c4b3;
+  --color-savanna-900: #2c331e;  /* closing ground — cream 11.86           */
+  --color-savanna-700: #5a693f;
+  --color-savanna-400: #a0b37f;
+  --color-savanna-200: #cfd9bf;
+
+  /* --- Neutrals, carrying a 7% Sunstone tint (§2A.5) ------------------ */
+  --color-n900: #2b2722;         /* 13.39 — primary text                   */
+  --color-n800: #413d38;         /* 9.16 on the nav pill                   */
+  --color-n700: #5d5954;         /* 6.27 — secondary text                  */
+  --color-n500: #88847e;         /* 3.36 — hint ONLY, fails body by design */
+  --color-n300: #b7b3ae;         /* 1.88 — hairlines, non-text             */
+  --color-n100: #e2ded8;
+  --color-n050: #f0ece7;
+
+  /* --- Semantics, collision-checked against brand rivals (§2A.6) ------ */
+  --color-error: #9e2b25;
+  --color-warning: #7a5b0f;
+  --color-success: #0f3a22;
+  --color-info: #295473;
+
+  /* --- Type ----------------------------------------------------------- */
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-raleway), system-ui, sans-serif;
+
+  /* --- Motion ---------------------------------------------------------
+     Mirrors motion/tokens.ts exactly. CSS-driven states (hover, press,
+     focus) and JS-driven states must share curves or the page feels like
+     two different pieces of software.                                     */
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.4, 0, 1, 1);
+
+  --duration-fast: 150ms;
+  --duration-ui: 250ms;
+  --duration-editorial: 650ms;
+  --duration-section: 900ms;
+
+  /* legacy names, removed as sections migrate */
+  --ease-entrance: var(--ease-ui);
+  --ease-movement: var(--ease-smooth);
+  --ease-exit: var(--ease-out);
+}
+
+/* --- Layout system (V3 §3, kept: the authority is silent on the grid) -- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pad: clamp(18px, 4.4vw, 84px);
+  --rule-light: 1px solid rgba(11, 11, 11, 0.24);
+  --rule-dark: 1px solid rgba(246, 243, 237, 0.3);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0; /* radius 0 everywhere except nav pill, hero buttons, sheet */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  /* MUST be clip, not hidden. `overflow-x: hidden` makes body a scroll
+     container, which breaks position:sticky and stops IntersectionObserver
+     firing for anything scrolled into view — every section reveal below the
+     fold silently never runs. `clip` clips the full-bleed bands without
+     creating a scroll container. 03-build.md records this exact trap. */
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 400;
+}
+
+p {
+  margin: 0 0 1.05em;
+}
+
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+
+/* Display type. Measures are set in em ON THE HEADING ITSELF, never ch on a
+   wrapper — ch resolves against the 16px body font, not the display size,
+   which squeezed headlines to ~170px and seven lines in an earlier build. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+/* The section kicker. On light grounds only — gold measured 1.84:1 over
+   photography and may never hold small text there (§2A.8 rule 2). */
+.kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Keyboard focus must have a clear visual state (§35). Not colour alone. */
+:focus-visible {
+  outline: 2px solid var(--color-ochre-700);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--color-ochre-400);
+}
+
+/* --- Reduced motion (§34) ---------------------------------------------
+   Remove parallax, complex horizontal scroll and large page choreography.
+   RETAIN opacity transitions and essential interaction feedback. Preserve
+   all content and navigation. The resting state must be DESIGNED, never an
+   absence — the harness asserts this.                                     */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }

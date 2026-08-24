@@ -1,0 +1,379 @@
+/* ==========================================================================
+   THE HERO — approved. Authority §13: do not redesign, integrate only.
+
+   THE ARRIVAL IS CSS, NOT JAVASCRIPT — and this is a correctness decision,
+   not a preference. §6's choreography was previously built on framer-motion
+   `initial`/`animate`. That renders the opening state into the server HTML
+   and then waits for React to hydrate before the first frame can run. Video
+   of the real load measured the consequence: the photograph painted at
+   ~0.6s and then sat completely bare — no nav, no kicker, no headline, no
+   CTA — until ~1.6s, when everything arrived at once. Nearly a second of
+   empty hero, and on a slower device it is longer. §6 forbids a loader; that
+   window WAS one, and the headline is the largest text on the page, so it
+   was also holding back the largest paint.
+
+   CSS animations start when the element paints. No hydration, no JS on the
+   critical path, and `animation-fill-mode: backwards` holds the opening
+   state through the delay so nothing flashes in before its cue. Framer stays
+   for what genuinely needs it — the springs on press, hover and magnetic
+   pull, which are pointer-driven and cannot be scripted in CSS.
+
+   §6's stages, in the order the visitor experiences them:
+     0ms     A · atmosphere — the photograph is present and calm
+     120ms   B · the nav arrives (Nav.module.css owns it)
+     260ms   C · the kicker resolves, its gold rule already drawn
+     360ms   C · the headline rises out of its own clip, line by line
+     680ms   D · supporting copy
+     820ms   E · primary CTA
+     920ms   E · secondary CTA, quieter
+     0-1800  F · the photograph settles from 1.045 to 1 — the last thing to
+                 stop moving, finishing after everything else has landed
+
+   The photograph is shown WHOLE. The hero takes the file's own aspect ratio
+   (1088/608), so object-fit:cover crops nothing — the frame the image was
+   composed as is the frame on screen. Below 760px the ratio switches to
+   1122/1402 and the separately-composed 4:5 file loads. That is art
+   direction, not a crop: the two files are different compositions, so a
+   single responsive source would lose one of them.
+
+   Verified previously: kicker 8.11:1, hero ratio 1.789 = file ratio 1.789.
+   ========================================================================== */
+
+/* §11 · the track the takeover is spent against. The hero pins for the
+   scroll between 100svh and this height — roughly 90svh, which reads as the
+   900-1600ms §11 asks for at normal wheel speed. */
+.heroTrack {
+  position: relative;
+  height: 190svh;
+  --k: 0;
+}
+
+.hero {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  /* The hero now holds the viewport for the takeover, so it fills it. `svh`
+     rather than `vh`: on iOS `vh` resolves against the largest viewport, so
+     a 100vh hero is taller than the screen on arrival. */
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--color-ink); /* nothing flashes cream before the photo */
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Stage F. Slow enough to read as the image coming to rest rather than as
+     a zoom. It is deliberately the last thing still moving. */
+  animation: settle 1800ms var(--ease-editorial) backwards;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.045);
+  }
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Two scrims: the bottom carries the text, the top gives the glass nav
+   something to sit against. */
+.scrimB {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 56%;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(11, 11, 11, 0.86) 0%,
+    rgba(11, 11, 11, 0.56) 44%,
+    rgba(11, 11, 11, 0.3) 76%,
+    transparent 100%
+  );
+}
+
+.scrimT {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 24%;
+  z-index: 1;
+  background: linear-gradient(to bottom, rgba(11, 11, 11, 0.36) 0%, transparent 100%);
+}
+
+/* Anchored lower-left, because that is where the photograph was composed to
+   receive it — HERO-IMAGE-SPEC text-safe zone: 4–60% across, 62–94% down.
+   The centred version sat over the window, the brightest part of the frame,
+   and fought the subject instead of using the dark left mass. */
+.inner {
+  position: relative;
+  z-index: 3;
+  /* §11 step 4 — the hero's content leaves as the surface covers it. It goes
+     before the photograph is hidden, so the reader sees the words clear the
+     frame rather than being wiped off it. */
+  opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.42), 1));
+  transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.42), 1) * -34px));
+  text-align: left;
+  color: var(--color-cream);
+  max-width: min(62%, 1000px);
+  padding: 0 var(--pad) clamp(46px, 8vh, 104px);
+}
+
+/* Over a photograph, small text is cream — never gold. Gold measured 1.84:1
+   here. It keeps its rule/graphic role only. */
+.kicker {
+  color: var(--color-cream);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  /* §9 at 250ms — "kicker enters through a small mask". It was an opacity
+     fade, which §1 calls out by name; it now rises out of its own clip like
+     the headline beneath it, at a smaller amplitude. */
+  overflow: hidden;
+}
+
+.kickerInner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  animation: kick 560ms var(--ease-editorial) 250ms backwards;
+}
+
+@keyframes kick {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* Supporting copy and the CTAs share one gesture — a short rise with the
+   opacity. They differ only in cue, which is what makes them read as a
+   sequence rather than a group. */
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.kickerInner::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+/* The display must command the frame. The reference class for this kind of
+   hero runs 144–250px display against 14–16px body — roughly 10:1. At
+   ~100px against 19px this read as merely large, which is what made the
+   hero feel bland. */
+.title {
+  font-size: clamp(46px, 10.4vw, 176px);
+  margin-top: clamp(12px, 1.4vw, 20px);
+  letter-spacing: -0.046em;
+  line-height: 0.88;
+}
+
+/* Each line is clipped so the words rise out of their own box — printed,
+   not typed. */
+.line {
+  display: block;
+  overflow: hidden;
+}
+
+/* Stage C. The words are pushed fully below their own clip and rise into it,
+   so the letterforms enter the frame rather than appearing in it. A fade
+   would put the type on the page; this puts it into the photograph. */
+.lineInner {
+  display: block;
+  animation: rise 650ms var(--ease-editorial) var(--cue, 360ms) backwards;
+}
+
+.line:nth-child(1) .lineInner {
+  --cue: 360ms;
+}
+.line:nth-child(2) .lineInner {
+  --cue: 450ms;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+.sub {
+  margin: clamp(16px, 1.8vw, 26px) 0 0;
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.62;
+  color: rgba(246, 243, 237, 0.9);
+  max-width: 34em;
+  animation: lift 400ms var(--ease-ui) 680ms backwards;
+}
+
+.acts {
+  margin-top: clamp(20px, 2.4vw, 34px);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Stage E. The primary arrives first and the secondary follows — the
+   hierarchy is stated by ORDER, not only by material. */
+.act {
+  display: inline-flex;
+  animation: lift 400ms var(--ease-ui) var(--cue, 820ms) backwards;
+}
+
+.act:nth-child(1) {
+  --cue: 820ms;
+}
+.act:nth-child(2) {
+  --cue: 920ms;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: box-shadow 220ms var(--ease-entrance), background 220ms var(--ease-entrance);
+}
+
+.solid {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #fbf9f5 0%, #e9e3d9 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 4px rgba(11, 11, 11, 0.34),
+    0 14px 26px -12px rgba(11, 11, 11, 0.6);
+}
+
+/* §6/§10 — a visible colour shift, not elevation alone. Cream-050/150 warms
+   into ochre-200, which is unmistakably a different colour while keeping the
+   ink label at 13.29:1 (it was 18.72 at rest). Warmer, never lighter. */
+.solid {
+  transition:
+    box-shadow 220ms var(--ease-entrance),
+    background 200ms var(--ease-entrance);
+}
+
+.solid:hover,
+.solid:focus-visible {
+  background: linear-gradient(180deg, #ecd0ac 0%, #dcbb92 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 6px rgba(11, 11, 11, 0.36),
+    0 20px 34px -12px rgba(11, 11, 11, 0.68);
+}
+
+.glass {
+  color: var(--color-cream);
+  background: rgba(246, 243, 237, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(246, 243, 237, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 22px -14px rgba(11, 11, 11, 0.7);
+}
+
+.glass:hover,
+.glass:focus-visible {
+  background: rgba(246, 243, 237, 0.18);
+}
+
+/* §11 · THE CURVED TAKEOVER.
+   The sheet starts one full screen down and is carried up over the pinned
+   hero by the scroll. Its top edge is a wide, shallow arc — a surface, not a
+   rounded box — and the arc FLATTENS as the sheet takes the viewport, so the
+   curve reads as something rising and settling rather than as a corner
+   radius that happens to be large.
+
+   The horizontal radius is deliberately enormous (120vw) against a small
+   vertical one: that is what makes a broad arc across the whole width
+   instead of two round corners. */
+.sheet {
+  position: relative;
+  z-index: 5;
+  background: var(--color-cream);
+  /* lands its top edge at the bottom of the first screen */
+  margin-top: -90svh;
+  border-radius: 120vw 120vw 0 0 /
+    calc((1 - clamp(0, var(--k, 0), 1)) * 11vw + 1.1vw)
+    calc((1 - clamp(0, var(--k, 0), 1)) * 11vw + 1.1vw) 0 0;
+  will-change: border-radius;
+}
+
+/* §47. The arrival is choreography, so it goes. Every keyframe here was
+   written as a `from` offset with no `to`, which means the element's resting
+   style IS its final style — cancelling the animation lands on a complete,
+   deliberately composed hero rather than on a half-applied state. That is
+   why none of these keyframes declare a `to`. */
+@media (prefers-reduced-motion: reduce) {
+  .shot,
+  .kickerInner,
+  .lineInner,
+  .sub,
+  .act {
+    animation: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .inner {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  /* THE HERO MUST FILL THE PHONE. Driving the height purely from the file's
+     own 4:5 ratio gave a 375x469 hero on a 375x812 screen — 58% of the
+     viewport, with the page's first cream section already visible under it.
+     A hero that does not hold the screen does not read as one.
+
+     `svh` rather than `vh`: on iOS `vh` resolves against the LARGEST viewport
+     (URL bar retracted), so a 100vh hero is taller than the screen on
+     arrival and the CTAs sit below the fold until the reader scrolls.
+
+     The 4:5 file is now cropped horizontally to fill, so object-position
+     carries the composition: biased left of centre, where the traveller and
+     the window are. The dark seat along the bottom — the text-safe zone the
+     headline sits in — survives the crop at any height. */
+  .hero {
+    aspect-ratio: auto;
+    height: 92svh;
+    min-height: 520px;
+  }
+
+  .shot img {
+    object-position: 42% 50%;
+  }
+  .title {
+    font-size: clamp(44px, 13.5vw, 76px);
+  }
+  /* The mobile crop is a different slice and is brighter where the kicker
+     sits — it measured 3.95:1 there against the 4.5:1 that 9.5px text needs.
+     Taller and stronger through the middle, where the type actually is. */
+  .scrimB {
+    height: 76%;
+    background: linear-gradient(
+      to top,
+      rgba(11, 11, 11, 0.92) 0%,
+      rgba(11, 11, 11, 0.82) 30%,
+      rgba(11, 11, 11, 0.62) 55%,
+      rgba(11, 11, 11, 0.3) 80%,
+      transparent 100%
+    );
+  }
+}
