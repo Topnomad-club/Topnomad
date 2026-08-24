@@ -52,24 +52,39 @@ const BLOCKS = [
     reveal: 0.015,
     exit: 0.205,
     text: "Friends in the diaspora who wanted to come home without spending the first three days of the trip on logistics. Event organisers who needed one free afternoon to feel like part of the plan rather than an afterthought. Regional travellers who knew exactly where they wanted to go and had no interest in assembling it themselves.",
+    /* MOBILE-ONLY, SHORTER. Not a different claim — the same three groups,
+       the same order, with the connective throat-clearing cut. On desktop
+       this section is one paragraph at a time, full-viewport, scroll-paced;
+       on mobile all four blocks sit in ordinary document flow with nothing
+       to slow the reader down between them, so the client's read — "a long
+       stream of information, not pleasant" — was correct for THIS width
+       even though the full text is right on desktop. Client, 24 Aug. */
+    mobileText:
+      "Friends visiting from abroad. Organisers with one free afternoon to fill. Travellers who knew where they wanted to go, not how to arrange it.",
   },
   {
     enter: 0.25,
     reveal: 0.265,
     exit: 0.455,
     text: "What they all needed was the same thing, and none of them wanted to say it out loud: somebody reliable on the other end. Somebody who had already driven the route, seen the room, met the guide, and would pick up the phone if the plan moved.",
+    mobileText:
+      "What they all wanted, quietly: somebody reliable on the other end — who had driven the route, seen the room, met the guide.",
   },
   {
     enter: 0.5,
     reveal: 0.515,
     exit: 0.705,
     text: "So that is what we built. Not a marketplace, and not a booking engine — there is nothing here to add to a basket. You tell us what you have in mind, we go and find out what it actually involves, and we come back with something real and priced honestly.",
+    mobileText:
+      "So that is what we built. Not a marketplace — nothing here to add to a basket. You tell us what you have in mind, and we come back with something real.",
   },
   {
     enter: 0.75,
     reveal: 0.765,
     exit: 9,
     text: "We work in two directions now. We plan and run experiences for travellers. And we prepare tourism businesses to meet the standards their own guests already expect. Both are the same promise, pointed at different people.",
+    mobileText:
+      "We work two ways: planning trips for travellers, and preparing tourism businesses to meet the standards their guests already expect.",
   },
 ];
 
@@ -112,6 +127,18 @@ function words(text: string) {
      what §11 says must not happen ("sentence becomes fully alive"). It also
      left the reduced-motion resting state permanently half-set. */
   return parts.map((w, i) => ({ w, d: Math.round((i / last) * WRITE_SPAN) }));
+}
+
+function renderWords(text: string) {
+  const parts = text.split(" ");
+  return words(text).map(({ w, d }, j) => (
+    <Fragment key={j}>
+      <span className={s.word} style={{ "--d": `${d}ms` } as React.CSSProperties}>
+        {w}
+      </span>
+      {j < parts.length - 1 ? " " : ""}
+    </Fragment>
+  ));
 }
 
 const MOBILE = "(max-width: 900px), (prefers-reduced-motion: reduce)";
@@ -196,23 +223,14 @@ export function Story() {
                   } as React.CSSProperties
                 }
               >
-                {/* The space between words is a text node OUTSIDE the span,
-                    never inside it. A space inside the span has to be
-                    preserved (the wipe is a background on the span, so the
-                    span cannot collapse), and a preserved space is not a
-                    break opportunity — the paragraph then refuses to wrap
-                    and runs straight off the side of the stage. */}
-                {words(b.text).map(({ w, d }, j) => (
-                  <Fragment key={j}>
-                    <span
-                      className={s.word}
-                      style={{ "--d": `${d}ms` } as React.CSSProperties}
-                    >
-                      {w}
-                    </span>
-                    {j < b.text.split(" ").length - 1 ? " " : ""}
-                  </Fragment>
-                ))}
+                {/* Two renderings of the same block, always both in the DOM
+                    and toggled by CSS only — never a JS viewport check —
+                    exactly the pattern the hydration-mismatch note in this
+                    file's own header warns about. `.full` is the desktop
+                    paragraph; `.short` is the mobile-only condensed version.
+                    Each runs through the same word-by-word gold reveal. */}
+                <span className={s.full}>{renderWords(b.text)}</span>
+                <span className={s.short}>{renderWords(b.mobileText)}</span>
               </p>
             ))}
           </div>

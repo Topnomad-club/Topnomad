@@ -199,25 +199,6 @@
   object-position: 52% 42%;
 }
 
-/* Documentary, not marketing. It names what the visitor is watching and
-   nothing else, and it only exists during the hold. Kept OUTSIDE the plate
-   so the plate's scale never touches the type. */
-.cap {
-  position: absolute;
-  z-index: 4;
-  left: var(--pad);
-  bottom: clamp(26px, 5vh, 56px);
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(246, 243, 237, 0.62);
-  opacity: calc(
-    clamp(0, calc((var(--q) - 0.78) / 0.04), 1) -
-      clamp(0, calc((var(--q) - 0.86) / 0.04), 1)
-  );
-}
-
 /* §21 · THE IDEA THE FOOTAGE MAKES ROOM FOR.
    It arrives only after the video has moved, and from the side the video
    left — so the movement reads as the image physically clearing space for
@@ -275,10 +256,6 @@
     width: 82vw;
   }
 
-  .cap {
-    right: var(--pad);
-  }
-
   /* §64 — no lateral room on a phone. The footage lifts and the idea takes
      the space beneath it, which is the same event told vertically. */
   .plate {
@@ -328,8 +305,7 @@
   .quote,
   .figure,
   .plate,
-  .aside,
-  .cap {
+  .aside {
     position: static;
     opacity: 1;
     transform: none;
@@ -347,9 +323,5 @@
   .plate {
     height: auto;
     width: min(84vw, 460px);
-  }
-
-  .cap {
-    text-align: center;
   }
 }

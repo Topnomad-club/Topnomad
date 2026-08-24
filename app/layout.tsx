@@ -37,7 +37,13 @@ export const metadata: Metadata = {
     locale: "en_NG",
     type: "website",
   },
-  icons: { icon: "/brand/mark-color.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/mark-square.png", type: "image/png" },
+    ],
+    apple: "/brand/mark-square.png",
+  },
 };
 
 export const viewport = {

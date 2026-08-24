@@ -7,6 +7,7 @@ import { Academy } from "@/components/academy/Academy";
 import { Route } from "@/components/route/Route";
 import { Services } from "@/components/services-catalogue/Services";
 import { Closing } from "@/components/closing/Closing";
+import { Footer } from "@/components/footer/Footer";
 import { HeroTakeover } from "@/components/hero/HeroTakeover";
 
 /* Page order, after the §49 rebuild:
@@ -35,7 +36,13 @@ import { HeroTakeover } from "@/components/hero/HeroTakeover";
  *                                now that Journal no longer separates them
  *
  * Each accent still takes exactly one section. The page goes dark twice — at
- * its pivot and at its end — which reads as a rhyme rather than two worlds. */
+ * its pivot and at its end — which reads as a rhyme rather than two worlds.
+ *
+ * THE FOOTER IS A THIRD DARK BEAT, DELIBERATELY NOT PART OF THAT RHYME. It
+ * is chrome that closes the document, not a tenth section, so it does not
+ * reuse savanna-900 — see Footer.tsx and Footer.module.css for the reasoning
+ * and the ink ground. Added 24 Aug on the client's request for social links
+ * and a footer worth the rest of the page. */
 
 export default function Home() {
   return (
@@ -50,6 +57,7 @@ export default function Home() {
       <Route />
       <Services />
       <Closing />
+      <Footer />
     </>
   );
 }

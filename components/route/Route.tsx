@@ -119,10 +119,17 @@ export function Route() {
       <div className={s.scene} ref={scene}>
         {JOURNEY.map((st, i) => {
           const g = SHOT[i];
+          /* Every chapter spans two states and both carry the same `msg`
+             (the desktop anchor prints it once, at the chapter level — see
+             CHAPTERS below). Stacked in mobile/reduced-motion flow, printing
+             it on both states read as "We research it." directly above
+             "We research it." Client's note, 24 Aug. */
+          const repeatsPrevMsg = i > 0 && JOURNEY[i - 1].msg === st.msg;
           return (
             <article
               key={st.image}
               className={s.state}
+              data-repeat={repeatsPrevMsg || undefined}
               style={
                 {
                   "--enter": i * SPAN,

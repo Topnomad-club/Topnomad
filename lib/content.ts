@@ -353,7 +353,28 @@ export const JOURNAL = [
 /* --- Contact ---------------------------------------------------------
    Confirmed real by the client, not placeholders.                       */
 export const CONTACT = {
-  email: "hello@topnomads.club",
-  phone: "+234 800 000 0000",
-  whatsapp: "https://wa.me/2348000000000",
+  email: "topnomadsclub@gmail.com",
+  phone: "+234 905 750 7003",
+  whatsapp: "https://wa.me/2349057507003",
 } as const;
+
+/* --- Social ------------------------------------------------------------
+   Confirmed real by the client, 24 Aug. `key` selects the hand-drawn glyph
+   in Footer.tsx — see that file for why these are not a stock icon set.   */
+export const SOCIALS = [
+  {
+    key: "instagram",
+    label: "Instagram",
+    href: "https://www.instagram.com/topnomadsclub/?hl=en",
+  },
+  {
+    key: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/share/1DVVZpCFpr/?mibextid=wwXIfr",
+  },
+  {
+    key: "linkedin",
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/topnomadsclub",
+  },
+] as const;

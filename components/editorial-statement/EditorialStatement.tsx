@@ -146,9 +146,6 @@ export function EditorialStatement() {
           <div className={s.plate}>
             <CulturalLoop near={near} />
           </div>
-          <figcaption className={s.cap}>
-            Lagos — a masquerade at a client event
-          </figcaption>
         </figure>
       </div>
     </section>

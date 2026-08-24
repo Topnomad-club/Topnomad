@@ -298,7 +298,13 @@
   }
 
   .panel {
-    min-height: clamp(170px, 26vh, 230px);
+    /* Was clamp(170px, 26vh, 230px) — reserved to keep the CTA from jumping
+       as stages switch, but the longest stage (Practise, five wrapped lines
+       at this width) only runs to about 145px, so the shorter stages sat
+       inside up to 120px of dead space with nothing in it. Sized to the
+       longest stage instead, with enough headroom that switching still
+       never moves the CTA. */
+    min-height: clamp(120px, 17vh, 170px);
   }
 }
 

@@ -81,9 +81,7 @@ export function Closing() {
           <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
         </p>
 
-        <p className={s.sign}>
-          Top Nomad — curated travel across Africa. Lagos &amp; Abuja.
-        </p>
+        <p className={s.sign}>Top Nomad — curated travel across Africa.</p>
       </div>
     </section>
   );

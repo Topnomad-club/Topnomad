@@ -155,6 +155,17 @@
   display: block;
 }
 
+/* the per-state text is a mobile / reduced-motion affordance only. This has
+   to come BEFORE the two media blocks below, not after — an unconditional
+   rule of equal specificity placed later in the file wins the cascade
+   regardless of the media query, which is what silently defeated the mobile
+   block's own `display: block` and left every real mobile visitor with
+   twelve photographs and none of the narrative around them. */
+.stateMsg,
+.stateThought {
+  display: none;
+}
+
 /* ==========================================================================
    §27 · TABLET — fewer positions, smaller plates, simpler movement.
    ========================================================================== */
@@ -217,6 +228,15 @@
     color: var(--color-n700);
   }
 
+  /* Each chapter spans two states and both used to print the chapter title
+     — "We research it." twice in a row, "We quote it." twice in a row — on
+     desktop this never shows because the anchor prints the title once per
+     CHAPTER, not per state. Route.tsx marks the second state of a pair with
+     `data-repeat`; this is the only place that attribute does anything. */
+  .state[data-repeat] .stateMsg {
+    display: none;
+  }
+
   .plate {
     position: static;
     width: 100%;
@@ -224,12 +244,6 @@
     transform: none;
     box-shadow: none;
   }
-}
-
-/* the per-state text is a mobile / reduced-motion affordance only */
-.stateMsg,
-.stateThought {
-  display: none;
 }
 
 /* ==========================================================================
@@ -277,6 +291,13 @@
     line-height: 1.6;
     color: var(--color-n700);
     max-width: 46ch;
+  }
+
+  /* Same repetition Route.tsx marks for mobile — reduced motion also stacks
+     every state, so the same "We research it." / "We research it." defect
+     shows here independent of viewport width. */
+  .state[data-repeat] .stateMsg {
+    display: none;
   }
 
   .plate {
