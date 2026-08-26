@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getImageProps } from "next/image";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { TOURS } from "@/lib/content";
-import { usePageTransition } from "@/components/page-transition/PageTransition";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./TourAtlas.module.css";
 
@@ -65,10 +65,13 @@ const SHOT = [
 const PULL = 8; /* §26 — 4-8px drift, and no more */
 const DESKTOP = "(min-width: 901px) and (pointer: fine)";
 
+const MOBILE = "(max-width: 900px)";
+
 export function TourAtlas() {
   const track = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
-  const { navigate } = usePageTransition();
+  const carousel = useRef<HTMLDivElement>(null);
+  const { open } = useEnquiry();
 
   const { scrollYProgress } = useScroll({
     target: track,
@@ -110,6 +113,68 @@ export function TourAtlas() {
     );
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  /* MOBILE — a swipeable ring of cards, not a stacked column. §64's stacked
+     mobile fallback was the desktop scroll-scrub simply switched off: every
+     card sat static at opacity 1, no travel, no arrival — "a bland vertical
+     scroll" was the client's own read of it, 26 Aug, and it is accurate.
+
+     The reference is a horizontal deck: cards nearer the centre of the
+     screen sit at full size and full opacity; neighbours peeking in from the
+     edges sit smaller and dimmer, so the ring itself communicates "there is
+     more either side" without a label. `scroll-snap` owns the actual
+     motion — real touch momentum from the OS rather than a re-implemented
+     drag simulation — and this handler only reads the settled/settling
+     scroll position to drive the size and opacity, plus a continuous index
+     for the dot indicator's own slide. rAF-throttled so it costs nothing
+     between frames; skipped entirely above 900px, where the desktop
+     scroll-scrub composition already owns `.dest`. */
+  const [dotIndex, setDotIndex] = useState(0);
+  useEffect(() => {
+    const el = carousel.current;
+    if (!el) return;
+    let frame = 0;
+    const cards = () => Array.from(el.querySelectorAll<HTMLElement>('[data-card]'));
+
+    const read = () => {
+      frame = 0;
+      if (!window.matchMedia(MOBILE).matches) return;
+      const list = cards();
+      if (!list.length) return;
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      list.forEach((card) => {
+        const center = card.offsetLeft + card.offsetWidth / 2;
+        const dist = Math.abs(center - mid);
+        const norm = Math.min(1, dist / (el.clientWidth * 0.62));
+        card.style.setProperty("--cardScale", (1 - norm * 0.12).toFixed(3));
+        card.style.setProperty("--cardOpacity", (1 - norm * 0.45).toFixed(3));
+      });
+
+      /* Continuous rather than snapped — the dot pill slides at the same
+         rate the deck does, mid-swipe included, which is what makes it read
+         as magnetic rather than a stepped highlight. Cards are uniform
+         width with a uniform gap, so the spacing between two consecutive
+         centres is one constant step. */
+      const step = list.length > 1 ? list[1].offsetLeft - list[0].offsetLeft : 1;
+      const first = list[0].offsetLeft + list[0].offsetWidth / 2;
+      const idx = Math.max(0, Math.min(list.length - 1, (mid - first) / step));
+      setDotIndex(idx);
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(read);
+    };
+
+    read();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", read);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   /* §26 — the active plate drifts with the pointer, the title a third as far.
@@ -157,12 +222,19 @@ export function TourAtlas() {
           </p>
         </div>
 
+        {/* MOBILE ONLY below 900px (see .carousel/.dest in the module CSS) —
+            above that width this is inert: display:contents on `.carousel`
+            hands the four `<article>`s straight back to `.scene`'s own grid,
+            so desktop's absolutely-positioned scroll-scrub composition is
+            completely untouched. */}
+        <div className={s.carousel} ref={carousel}>
         {TOURS.map((tour, i) => {
           const g = SHOT[i];
           return (
             <article
               key={tour.id}
               className={s.dest}
+              data-card
               style={
                 {
                   "--enter": g.enter,
@@ -212,12 +284,9 @@ export function TourAtlas() {
                 <h3 className={`display ${s.title}`}>{tour.title}</h3>
                 <p className={s.body}>{tour.body}</p>
                 <MagneticButton
-                  href="#enquire"
+                  as="button"
                   className={s.cta}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate("#enquire");
-                  }}
+                  onClick={() => open({ topic: "trip", prefill: { tour: tour.title } })}
                 >
                   Enquire about {tour.title}
                 </MagneticButton>
@@ -225,6 +294,22 @@ export function TourAtlas() {
             </article>
           );
         })}
+        </div>
+
+        {/* The magnetic dot rail — §26's "fluid effect on swipe that feels
+            kind of magnetic": one pill continuously tracks the same
+            fractional position `dotIndex` above, rather than snapping
+            between four fixed highlighted dots, which is what makes it read
+            as tied to the finger instead of catching up after the fact. */}
+        <div className={s.dots} aria-hidden="true">
+          {TOURS.map((tour) => (
+            <span key={tour.id} className={s.dot} />
+          ))}
+          <span
+            className={s.dotActive}
+            style={{ "--idx": dotIndex } as React.CSSProperties}
+          />
+        </div>
       </div>
     </section>
   );

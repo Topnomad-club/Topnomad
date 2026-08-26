@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useScroll, useMotionValueEvent, useReducedMotion } from "framer-motion";
 import { NAV, SOCIALS } from "@/lib/content";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./Footer.module.css";
 
@@ -54,7 +55,8 @@ import s from "./Footer.module.css";
    CTA — so each row gets MagneticButton's plain lift only.
    ========================================================================== */
 
-const SITEMAP = [...NAV, { label: "Enquire", href: "#enquire" }];
+/* "Enquire" opens the sheet directly rather than scrolling to Closing and
+   asking the visitor to click a second time — see the render below. */
 
 function Glyph({ platform }: { platform: (typeof SOCIALS)[number]["key"] }) {
   const common = { fill: "currentColor" as const };
@@ -90,6 +92,7 @@ function Glyph({ platform }: { platform: (typeof SOCIALS)[number]["key"] }) {
 export function Footer() {
   const section = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const { open } = useEnquiry();
 
   /* §24-style entrance, reused: the field is already in view by the time
      anyone reaches it (it is the last thing on the page), so this is a
@@ -117,11 +120,16 @@ export function Footer() {
       <div className={s.inner}>
         <nav className={s.sitemap} aria-label="Footer">
           <ul>
-            {SITEMAP.map((item) => (
+            {NAV.map((item) => (
               <li key={item.href}>
                 <a href={item.href}>{item.label}</a>
               </li>
             ))}
+            <li>
+              <button type="button" onClick={() => open({ topic: "general" })}>
+                Enquire
+              </button>
+            </li>
           </ul>
         </nav>
 

@@ -126,6 +126,19 @@ a {
   text-decoration: none;
 }
 
+/* Every CTA on the page is now a real `<button>` rather than an anchor with
+   a preventDefault — they open the enquiry sheet, not a route (25 Aug). One
+   reset here, rather than repeating appearance/border/font in every one of
+   their own `.cta` classes, the same way `a` above is reset once. */
+button {
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 h1,
 h2,
 h3 {

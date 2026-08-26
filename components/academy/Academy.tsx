@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { ACADEMY_STAGES } from "@/lib/content";
-import { usePageTransition } from "@/components/page-transition/PageTransition";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./Academy.module.css";
 
@@ -48,7 +48,7 @@ const FRAME = [
 export function Academy() {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const { navigate } = usePageTransition();
+  const { open } = useEnquiry();
 
   const { scrollYProgress } = useScroll({
     target: section,
@@ -185,12 +185,9 @@ export function Academy() {
 
         <span className={s.ctaWrap}>
           <MagneticButton
-            href="#enquire"
+            as="button"
             className={s.cta}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("#enquire");
-            }}
+            onClick={() => open({ topic: "academy" })}
           >
             Register interest
           </MagneticButton>

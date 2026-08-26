@@ -196,12 +196,30 @@
 }
 
 /* ==========================================================================
-   §64 · MOBILE — full-width image entries, stacked.
-   The stage un-pins and each destination becomes its own scene: the
-   photograph arrives full width, the words sit beneath it. The varied
-   desktop geometry cannot survive a 390px column, so what carries over is
-   the entrance — each image still arrives from its own direction.
+   §64 · MOBILE — a swipeable deck, not a stacked column.
+
+   WHAT WAS HERE: the desktop scroll-scrub simply switched off — every card
+   sat static at opacity 1, full width, one under the next. The client's own
+   read of it, 26 Aug: "just a bland vertical scroll." Replaced with the
+   pattern from the reference video's own starting point — "scrolling cards
+   are better than stacking things vertically" — a horizontal, snap-to-card
+   deck where the phone's edges hold the next and previous destination in
+   view, so the ring itself says "there is more either side" without a label
+   or an arrow.
+
+   `.carousel` is `display: contents` above this breakpoint — it does not
+   exist as a box on desktop, so the four `<article>`s pass straight through
+   to `.scene`, which still absolutely-positions them for the scroll-scrub
+   composition exactly as before. Nothing about desktop's layout changed.
    ========================================================================== */
+
+.carousel {
+  display: contents;
+}
+
+.dots {
+  display: none;
+}
 
 @media (max-width: 900px) {
   .track {
@@ -212,10 +230,46 @@
     position: static;
     height: auto;
     overflow: visible;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(56px, 10vh, 96px);
+    display: block;
     padding: clamp(48px, 8vh, 80px) 0;
+  }
+
+  /* the entrance leads, then the deck */
+  .intro {
+    position: static;
+    opacity: 1;
+    transform: none;
+    padding: 0 var(--pad);
+    margin-bottom: clamp(28px, 5vh, 48px);
+  }
+
+  .introTitle {
+    font-size: clamp(30px, 8vw, 44px);
+  }
+
+  /* REAL scroll-snap, not a re-implemented drag — the OS supplies actual
+     touch momentum and rubber-banding for free, and does it more
+     convincingly than a JS pointer-tracker would. `scroll-padding-inline`
+     is what keeps the FIRST and LAST card centring correctly instead of
+     stopping flush against the container edge. */
+  .carousel {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-inline: 8vw;
+    padding: 4px 8vw 4px;
+    margin: 0 calc(var(--pad) * -1);
+    /* the deck's own edges bleed to the viewport edge (padding does the
+       centring instead), and no visible scrollbar — the peeking neighbour
+       cards are the affordance */
+    scrollbar-width: none;
+  }
+
+  .carousel::-webkit-scrollbar {
+    display: none;
   }
 
   .dest {
@@ -224,45 +278,89 @@
     pointer-events: auto;
     display: block;
     padding: 0;
-  }
+    flex: 0 0 84vw;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
 
-  /* the entrance leads the column, then the four destinations follow */
-  .intro {
-    position: static;
-    opacity: 1;
-    transform: none;
-    padding: 0 var(--pad);
-    margin-bottom: clamp(10px, 2vh, 20px);
-  }
-
-  .introTitle {
-    font-size: clamp(30px, 8vw, 44px);
+    /* read continuously off scroll position by the component's own rAF
+       loop — the card nearest the centre sits at full size and opacity,
+       neighbours recede as they approach the edge. Transform/opacity only,
+       so this costs nothing beyond the read itself. */
+    --cardScale: 1;
+    --cardOpacity: 1;
+    transform: scale(var(--cardScale));
+    opacity: var(--cardOpacity);
+    transition: transform 60ms linear;
   }
 
   .plate {
     grid-area: auto;
-    width: calc(100% - var(--pad));
-    margin-left: var(--pad);
+    width: 100%;
+    margin-left: 0;
     aspect-ratio: 1402 / 1122;
+    border-radius: 14px;
     transform: none;
   }
 
   .copy {
     grid-area: auto;
     max-width: none;
-    padding: 0 var(--pad);
-    margin-top: clamp(18px, 3.4vh, 28px);
+    padding: 0 2px;
+    margin-top: clamp(16px, 3vh, 22px);
     opacity: 1;
     transform: none;
   }
 
   .title {
-    font-size: clamp(30px, 8vw, 44px);
+    font-size: clamp(26px, 7.4vw, 36px);
     transform: none;
   }
 
   .body {
     max-width: none;
+  }
+
+  /* --- the magnetic dot rail --------------------------------------------
+     `width: fit-content` + `margin-inline: auto`, NOT `justify-content:
+     center` on a full-width row — the active pill is absolutely positioned
+     at `left: 0` relative to THIS element, so the row has to actually be as
+     wide as its own dots for that `left: 0` to land on the first dot rather
+     than on the centred container's own left edge. */
+  .dots {
+    display: flex;
+    width: fit-content;
+    margin: clamp(20px, 4vh, 32px) auto 0;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-n300, rgba(11, 11, 11, 0.16));
+  }
+
+  /* an absolutely-positioned pill riding OVER the row of dots, one dot-slot
+     wide, translated a continuous fraction rather than snapping between
+     fixed positions — the slide itself is what reads as "magnetic". */
+  .dots {
+    position: relative;
+  }
+
+  .dotActive {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-ochre-700);
+    /* 30px = the 22px dot plus the row's own 8px gap — the actual on-screen
+       spacing between two dot slots, not the pill's own width. Kept as one
+       calc() here rather than a JS-computed pixel value so the dot size and
+       the gap only ever have to agree in this one place. */
+    transform: translateX(calc(var(--idx, 0) * 30px));
+    transition: transform 60ms linear;
   }
 }
 

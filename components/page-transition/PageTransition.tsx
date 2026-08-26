@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { ease, duration } from "@/motion/easing";
 
 /* ==========================================================================
@@ -60,6 +60,10 @@ const DESTINATION_LEAD: Record<string, string> = {
   "/services": "var(--color-gold)",
   "/journal": "var(--color-cream-soft)",
   "/about": "var(--color-savanna-900)",
+  /* /enquire is the first of these that is actually reachable — every CTA
+     on the page routes here now (25 Aug), which is also this system's first
+     live trigger; every entry above it predates a route that exists. */
+  "/enquire": "var(--color-ochre-700)",
 };
 
 type Ctx = { navigate: (href: string) => void; isTransitioning: boolean };
@@ -73,6 +77,7 @@ export const usePageTransition = () => useContext(TransitionContext);
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const reduce = useReducedMotion();
   const [covering, setCovering] = useState(false);
   const [lead, setLead] = useState<string | null>(null);
@@ -82,12 +87,20 @@ export function PageTransition({ children }: { children: ReactNode }) {
     (href: string) => {
       if (busy.current) return;
 
-      /* In-page anchors are not route changes. Firing a full-viewport panel
-         for a scroll would be theatre. */
+      /* In-page anchors are not route changes ON THE PAGE THAT OWNS THEM —
+         but `/enquire` is a second real page now (25 Aug), and the nav's
+         own Story/Tours/… links are still plain "#story" hrefs. Clicked from
+         there, the target does not exist on this page at all, so the old
+         behaviour was a silent no-op. Route home with the hash instead;
+         Next's own App Router scrolls to a hash target once it mounts. */
       if (href.startsWith("#")) {
-        document
-          .querySelector(href)
-          ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        if (pathname === "/") {
+          document
+            .querySelector(href)
+            ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        } else {
+          router.push(`/${href}`);
+        }
         return;
       }
 
@@ -99,19 +112,34 @@ export function PageTransition({ children }: { children: ReactNode }) {
       }
 
       busy.current = true;
-      setLead(DESTINATION_LEAD[href] ?? null);
+      /* `href` may carry a query string (`/enquire?topic=trip`) — the lead
+         colour is keyed by destination, not by the specific enquiry topic,
+         so the lookup matches on the path alone. */
+      setLead(DESTINATION_LEAD[href.split("?")[0]] ?? null);
       setCovering(true);
 
       /* Route change happens while the viewport is covered (§10 step 04). */
       window.setTimeout(() => {
         router.push(href);
-        window.setTimeout(() => {
-          setCovering(false);
-          busy.current = false;
-        }, 90);
+        /* WAIT FOR THE NEW ROUTE TO ACTUALLY PAINT, not a fixed guess.
+           This was a flat 90ms, which measured fine against a light page but
+           produced real dropped frames — a cluster of 30-60ms frame gaps
+           landing exactly here — once the destination got heavier (/enquire
+           mounts Nav, Footer and a full form; several of them run their own
+           useScroll/useMotionValueEvent hooks on mount). The reveal
+           animation was racing that mount for the main thread. Two
+           requestAnimationFrame callbacks is the standard way to wait for a
+           committed paint rather than betting on a timer being long enough
+           for whatever the destination turns out to cost. */
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setCovering(false);
+            busy.current = false;
+          });
+        });
       }, duration.panelIn * 1000 + 120);
     },
-    [reduce, router]
+    [reduce, router, pathname]
   );
 
   return (

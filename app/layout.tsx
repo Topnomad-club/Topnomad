@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Raleway } from "next/font/google";
 import "./globals.css";
 import { PageTransition } from "@/components/page-transition/PageTransition";
+import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 
 /* Type is locked: Instrument Serif display, Raleway UI/body. Do not
    substitute (authority §29, BRIEF DQ1). Self-hosted via next/font so there
@@ -61,7 +62,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${raleway.variable}`}
     >
       <body>
-        <PageTransition>{children}</PageTransition>
+        <PageTransition>
+          <EnquiryProvider>{children}</EnquiryProvider>
+        </PageTransition>
       </body>
     </html>
   );

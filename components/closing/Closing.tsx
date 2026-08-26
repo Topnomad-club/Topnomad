@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { CONTACT } from "@/lib/content";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./Closing.module.css";
 
@@ -16,14 +17,20 @@ import s from "./Closing.module.css";
    else resolves in order beneath it and then stops. §40: once the page has
    arrived somewhere, nothing here keeps moving.
 
-   Both CTAs go through MagneticButton so they carry the same
+   The CTA goes through MagneticButton so it carries the same
    rest → hover → press → release anatomy as every other control on the page
    (§37), rather than a hand-rolled tap handler. Only the hero's primary CTA
-   is magnetic (§38); these lift and press like the rest.
-   ========================================================================== */
+   is magnetic (§38); this lifts and presses like the rest.
+
+   WHATSAPP REMOVED SITE-WIDE (25 Aug) and "Send an Enquiry" no longer
+   mailtos directly — every CTA on the page now opens the one enquiry sheet
+   instead. This section keeps the ability to reach the team directly
+   underneath it (email, phone), because those stay real contact details
+   even once the form is the primary path. */
 
 export function Closing() {
   const section = useRef<HTMLElement>(null);
+  const { open } = useEnquiry();
 
   const { scrollYProgress } = useScroll({
     target: section,
@@ -61,16 +68,12 @@ export function Closing() {
         </p>
 
         <div className={s.acts}>
-          <MagneticButton href={`mailto:${CONTACT.email}`} className={s.fill}>
-            Send an Enquiry
-          </MagneticButton>
           <MagneticButton
-            href={CONTACT.whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className={s.ghost}
+            as="button"
+            className={s.fill}
+            onClick={() => open({ topic: "general" })}
           >
-            Message on WhatsApp
+            Send an Enquiry
           </MagneticButton>
         </div>
 

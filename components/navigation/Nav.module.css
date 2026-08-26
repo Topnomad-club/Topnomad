@@ -19,267 +19,304 @@
    recurring way to lose contrast silently.
    ========================================================================== */
 
+/* ==========================================================================
+   THE BAR — hamburger, centred mark, nothing else. Client's direction,
+   26 Aug, against a reference (Joby): no pill, no glass, no persistent link
+   row or CTA floating on the image — icons sit directly on whatever is
+   behind them, coloured for that context by the `light` prop.
+
+   The nav set and the enquiry CTA did not go anywhere; they moved entirely
+   into the full-screen menu the hamburger opens (further down this file),
+   which already speaks the transition system's own colour-panel language —
+   opening it is the same kind of event as changing page.
+   ========================================================================== */
+
 .wrap {
   position: absolute;
-  top: clamp(14px, 1.8vw, 26px);
+  top: clamp(16px, 2.2vw, 30px);
   left: 0;
   right: 0;
   z-index: 40;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  padding: 0 var(--pad);
-}
-
-.pill {
-  pointer-events: auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: clamp(2px, 0.5vw, 8px);
-  padding: 5px 5px 5px 7px;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(246, 243, 237, 0.86) 0%,
-    rgba(240, 236, 231, 0.78) 100%
-  );
-  backdrop-filter: blur(20px) saturate(1.35);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  /* Three cues, not five. The five-shadow stack read as a heavy object
-     sitting on the photograph; the nav should be quiet chrome over a
-     changing world, not a competing surface. */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 1px 3px -1px rgba(11, 11, 11, 0.2),
-    0 14px 30px -18px rgba(11, 11, 11, 0.45);
-  /* §6 STAGE B — the nav arrives, it is not simply present. It comes down
-     out of the top edge at 120ms, before the kicker at 260ms, so the chrome
-     establishes itself and the content then enters it. Position rather than
-     opacity alone: §1 bans fade-only motion, and a pill sliding into place
-     reads as a physical object taking its position over the photograph.
-
-     CSS, for the reason recorded in Hero.module.css — a framer entrance here
-     could not run until React hydrated, which left the hero bare for most of
-     a second. */
-  animation: pillIn 620ms var(--ease-ui) 120ms backwards;
+  padding: 0 var(--pad);
+  pointer-events: none;
+  /* §6 STAGE B — the bar establishes itself before the hero content enters
+     it. Quick and quiet: this is chrome, not the moment being held for. */
+  animation: barIn 480ms var(--ease-ui) 100ms backwards;
 }
 
-/* §11 step 4 — the chrome leaves with the hero content as the cream surface
-   rises over it. Without this the pill would sit on top of the Story stage,
-   and nothing downstream is designed to carry it. */
-.wrap {
-  opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.34), 1));
-  transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.34), 1) * -18px));
-  transition: none;
-}
-
-@keyframes pillIn {
+@keyframes barIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
 }
 
+/* §11 step 4 — the chrome leaves with the hero content as the cream surface
+   rises over it. */
+.wrap {
+  opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.34), 1));
+  transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.34), 1) * -18px));
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pill {
+  .wrap {
     animation: none;
   }
 }
 
-.mark {
+.menuBtn {
+  grid-column: 1;
+  justify-self: start;
+  pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 11px 0 5px;
-  margin-right: 1px;
-  border-right: 1px solid rgba(11, 11, 11, 0.12);
-}
-
-.mark img {
-  width: 18px;
-  height: auto;
-}
-
-.mark span {
-  font-family: var(--font-display);
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.link {
-  font-size: 12.5px;
-  color: var(--color-n800); /* 9.16 on the pill */
-  padding: 8px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
-  transition:
-    color var(--tw-duration, 220ms) var(--ease-entrance),
-    background 220ms var(--ease-entrance),
-    box-shadow 220ms var(--ease-entrance);
-}
-
-/* Nav items press INTO the glass. They do not light up. */
-.link:hover,
-.link:focus-visible {
-  color: var(--color-ink);
-  background: rgba(11, 11, 11, 0.055);
-  box-shadow: inset 0 1px 2px rgba(11, 11, 11, 0.07);
-}
-
-.cta {
-  margin-left: 4px;
-  padding: 9px 17px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-cream);
-  white-space: nowrap;
-  background: linear-gradient(180deg, #885b20 0%, #6e4917 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
-    0 1px 2px rgba(11, 11, 11, 0.3),
-    0 8px 16px -8px rgba(122, 80, 25, 0.85);
-  transition: box-shadow 220ms var(--ease-entrance);
-}
-
-/* §10 — "The primary CTA MUST visibly change colour on hover. A hover state
-   that only moves while keeping essentially the same colour is not
-   sufficient." This build previously refused any colour change here, because
-   the original hover LIGHTENED the fill and dropped the cream label to
-   3.75:1.
-
-   The requirement and the contrast rule are both satisfied by moving the
-   other way: the fill DARKENS one step down its own scale, ochre-700→800
-   becoming ochre-800→900. Clearly a different colour, and the label goes
-   from 5.32:1 to 7.21:1 — a hover that darkens can only ever improve it. */
-.cta {
-  transition:
-    box-shadow 220ms var(--ease-entrance),
-    background 200ms var(--ease-entrance);
-}
-
-.cta:hover,
-.cta:focus-visible {
-  background: linear-gradient(180deg, #6e4917 0%, #422c10 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 2px 4px rgba(11, 11, 11, 0.32),
-    0 14px 26px -10px rgba(66, 44, 16, 0.95);
-}
-
-/* --- the mobile control ------------------------------------------------
-   Hidden on desktop. Below 880px the link set would otherwise disappear
-   entirely, which §8 does not accept — mobile must be designed, not
-   collapsed. The menu it opens reuses the transition system's own colour
-   panels, so the site speaks one language.                              */
-.menuBtn {
-  display: none;
-  align-items: center;
-  gap: 8px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   border: 0;
-  background: transparent;
-  font-family: inherit;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--color-n800);
-  padding: 10px 12px;
-  border-radius: 999px;
+  background: none;
+  color: var(--color-cream);
   cursor: pointer;
-  transition: background 220ms var(--ease-entrance);
+  /* A soft drop shadow, not a surface — the icon still has to read over
+     whichever part of the video happens to be behind it, without giving it
+     back the glass chip the client asked to remove. */
+  filter: drop-shadow(0 1px 3px rgba(11, 11, 11, 0.45));
+  transition: opacity 200ms var(--ease-ui);
 }
 
 .menuBtn:hover,
 .menuBtn:focus-visible {
-  background: rgba(11, 11, 11, 0.055);
+  opacity: 0.72;
 }
 
+/* WAS 1.6px/20px, and read as thin next to the bigger mark. Thicker bars,
+   a touch wider and with real corners (not hairlines) give the button the
+   same weight as the icon beside it rather than disappearing next to it. */
 .bars {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  width: 15px;
+  gap: 6px;
+  width: 24px;
 }
 
 .bars i {
   display: block;
-  height: 1px;
+  height: 2.4px;
   background: currentColor;
+  border-radius: 1px;
   transition: transform 260ms var(--ease-entrance);
 }
 
-/* ==========================================================================
-   MOBILE — the pill dissolves.
-   At 375px the glass pill carried the mark, the wordmark, a hamburger, the
-   word MENU and a filled CTA across 89% of the screen: five things in a
-   heavy object sitting on top of the photograph. Client instruction, 14 Aug.
+.mark {
+  grid-column: 2;
+  justify-self: center;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-cream);
+  filter: drop-shadow(0 1px 3px rgba(11, 11, 11, 0.45));
+}
 
-   What is left is two elements on the image itself — mark at one edge, MENU
-   at the other — which is how the locked references treat navigation over
-   photography (INVERSA: "tiny and unobtrusive, almost floating over the
-   photograph"; Kobu: "slim and restrained, like a discreet museum label").
+.mark img {
+  width: 40px;
+  height: auto;
+}
 
-   The enquiry action is not lost: the hero carries "Plan Your Trip" as its
-   primary CTA a little further down the same screen, and it is also the
-   first thing in the full-screen menu.
+/* Hidden until the mark is hovered or focused — the bar reads as a single
+   quiet icon at rest, and the name is there for whoever actually reaches
+   for it rather than sitting spelled out permanently beside the glyph.
 
-   NOTE what the pill was also doing — the glass gave the dark nav label a
-   light surface to sit on. Without it both elements sit directly on the
-   photograph, so the top scrim has to carry them instead; see Hero.module.css.
-   ========================================================================== */
-@media (max-width: 880px) {
-  .link {
-    display: none;
+   A GRID TRACK, NOT max-width. max-width/width transitions run layout on
+   every frame; a `grid-template-columns` transition between `0fr` and
+   `1fr` is the same visual reveal without that cost, and — the reason it
+   has to be this and not a pure transform — it is the only way the wordmark
+   actually occupies zero LAYOUT width at rest, which is what keeps the icon
+   itself sitting dead centre rather than off-centre inside a wider,
+   invisibly-reserved box. */
+/* SLOWED DOWN ON PURPOSE, 26 Aug — client's direction. This is not a
+   button repeated hundreds of times a day (the class of interaction that
+   should stay under ~300ms); it is a logo lockup revealing itself, seen
+   rarely and meant to feel considered rather than snappy. Opening and
+   closing get DIFFERENT speeds, deliberately: the open transition lives on
+   the `:hover`/`:focus-visible` rule (slow) and the close transition lives
+   on the base rule (quick) — the same asymmetry Emil's own tooltip
+   guidance uses (linger on the way in, leave promptly), because a slow
+   CLOSE reads as lag rather than elegance.
+
+   THE CURVE MATTERS MORE THAN THE DURATION HERE. `--ease-ui`
+   (cubic-bezier(0.23,1,0.32,1)) is a front-loaded "strong ease-out" — both
+   its Y control points sit at 1, so it visually finishes within the first
+   ~30% of ANY duration and coasts flat after that; measured live, setting
+   it to 900ms still looked done by ~250ms. `--ease-movement`
+   (cubic-bezier(0.77,0,0.175,1), this codebase's ease-IN-OUT) spreads the
+   motion across the middle of the duration instead, which is what actually
+   reads as a slow, deliberate reveal rather than a snap with a long
+   invisible tail. Emil's own framework agrees: a real on-screen morph
+   (this track visibly growing) calls for ease-in-out, not ease-out. */
+.markNameTrack {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 280ms var(--ease-ui);
+}
+
+.markName {
+  display: inline-block;
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 220ms var(--ease-ui),
+    transform 220ms var(--ease-ui);
+}
+
+.mark:hover .markNameTrack,
+.mark:focus-visible .markNameTrack {
+  grid-template-columns: 1fr;
+  transition: grid-template-columns 1100ms var(--ease-movement);
+}
+
+/* The letters trail the track by a beat rather than riding along with it —
+   the space opens, THEN the name drifts into it, so the reveal reads as
+   two moves in sequence instead of one box stretching with text painted
+   inside it. */
+.mark:hover .markName,
+.mark:focus-visible .markName {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 900ms var(--ease-movement) 260ms,
+    transform 900ms var(--ease-movement) 260ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .markNameTrack {
+    transition: none;
   }
-
-  .pill {
-    width: 100%;
-    justify-content: space-between;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 0;
-    box-shadow: none;
+  .markName {
+    transition: opacity 150ms var(--ease-ui);
+    transform: none;
   }
+}
 
-  .mark {
-    border-right: 0;
-    padding: 0;
-    margin: 0;
-  }
+/* The top-right slot — Joby's "Investors ↗" is the reference: quiet text,
+   not a filled pill. The bar's only other filled control was the glass
+   pill this whole bar replaced, and repeating a heavy button here would
+   put the weight right back.
 
-  /* mark only — the wordmark is the third element the row does not need */
-  .mark span {
-    display: none;
-  }
+   THE UNDERLINE IS A REAL SPAN ON A TRANSFORM, NOT text-decoration.
+   text-decoration-color transitions render inconsistently smooth across
+   browsers because the browser owns the paint; `.navCtaUnderline` scaled on
+   `transform: scaleX()` is fully compositor-driven and reads as a line
+   genuinely drawing in, the same sweep Footer's own link hovers use, kept
+   to a single interaction language site-wide. Press gets its own
+   `scale(0.97)` — the same feedback every other control on the page gives,
+   which a plain underline-only link otherwise skips entirely. */
+.navCta {
+  grid-column: 3;
+  justify-self: end;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-cream);
+  padding: 10px 2px;
+  filter: drop-shadow(0 1px 3px rgba(11, 11, 11, 0.45));
+  transition: transform 160ms var(--ease-ui), color 180ms var(--ease-ui);
+}
 
-  .mark img {
-    width: 26px;
-  }
+.navCta:active {
+  transform: scale(0.97);
+}
 
-  .cta {
-    display: none;
-  }
+/* Colour shift, not just the underline — matches Footer's own sitemap link
+   hover (cream → full opacity there; here cream → the same gold the
+   underline itself draws in, so the whole control tints as one move
+   rather than only the line beneath it moving). */
+.navCta:hover,
+.navCta:focus-visible {
+  color: var(--color-gold);
+}
 
-  .menuBtn {
-    display: inline-flex;
-    padding: 6px 0;
-    background: none;
-    color: var(--color-cream);
-  }
+.navCtaLabel {
+  position: relative;
+}
 
-  .menuBtn:hover,
-  .menuBtn:focus-visible {
-    background: none;
-    opacity: 0.78;
+.navCtaUnderline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms var(--ease-ui);
+}
+
+.navCta:hover .navCtaUnderline,
+.navCta:focus-visible .navCtaUnderline {
+  transform: scaleX(1);
+}
+
+.navCtaArrow {
+  display: inline-block;
+  font-size: 12px;
+  transition: transform 220ms var(--ease-ui);
+}
+
+.navCta:hover .navCtaArrow,
+.navCta:focus-visible .navCtaArrow {
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navCta {
+    transition: color 150ms var(--ease-ui);
   }
+  .navCta:active {
+    transform: none;
+  }
+  .navCtaArrow {
+    transition: none;
+  }
+}
+
+/* Cream reads on the hero's photo/video; anywhere without one (/enquire,
+   and the hero once the cream takeover has covered it) needs ink instead. */
+.onLight .menuBtn,
+.onLight .mark,
+.onLight .navCta {
+  color: var(--color-ink);
+  filter: none;
+}
+
+.onLight .navCtaUnderline {
+  background: var(--color-ochre-700);
+}
+
+/* Gold-on-cream is the low-contrast pairing this codebase has already
+   flagged more than once; ochre-700 is the value already proven safe as
+   text on a light ground everywhere else, so the hover tint matches the
+   underline's own colour on this ground rather than reusing the video
+   context's gold. */
+.onLight .navCta:hover,
+.onLight .navCta:focus-visible {
+  color: var(--color-ochre-700);
 }
 
 /* --- the full-screen menu state --------------------------------------- */
@@ -305,8 +342,13 @@
   border-bottom: 1px solid rgba(246, 243, 237, 0.18);
 }
 
-/* Cream on savanna-900 is 11.86 as a surface, ink on cream 17.77. */
+/* Cream on savanna-900 is 11.86 as a surface, ink on cream 17.77.
+   Was an `<a>`; now a `<button>` — same reset as `.cta` above. */
 .sheetCta {
+  appearance: none;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   align-self: flex-start;

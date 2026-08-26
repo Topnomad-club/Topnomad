@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { GROUPS } from "@/lib/content";
-import { usePageTransition } from "@/components/page-transition/PageTransition";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./Groups.module.css";
 
@@ -30,7 +30,7 @@ import s from "./Groups.module.css";
 
 export function Groups() {
   const section = useRef<HTMLElement>(null);
-  const { navigate } = usePageTransition();
+  const { open } = useEnquiry();
 
   /* 0 when the section's top reaches the bottom of the viewport, 1 by the
      time it is a fifth of the way up — the entrance is spent on arrival, not
@@ -87,12 +87,9 @@ export function Groups() {
         <p className={s.body}>{GROUPS.body}</p>
         <span className={s.ctaWrap}>
           <MagneticButton
-            href="#enquire"
+            as="button"
             className={s.cta}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("#enquire");
-            }}
+            onClick={() => open({ topic: "group" })}
           >
             {GROUPS.cta}
           </MagneticButton>

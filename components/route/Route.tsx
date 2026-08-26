@@ -77,9 +77,13 @@ const CHAPTERS = Array.from({ length: 6 }, (_, c) => ({
   mExit: c === 5 ? 9 : (c * 2 + 2) * SPAN - 0.022,
 }));
 
+const MOBILE = "(max-width: 900px)";
+
 export function Route() {
   const track = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
+  const carousel = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
     target: track,
@@ -114,9 +118,116 @@ export function Route() {
     return () => io.disconnect();
   }, []);
 
+  /* REDUCED MOTION ONLY, now — a plain vertical stack is what that fallback
+     renders (see Route.module.css), and this is what gives ITS twelve
+     states an entrance instead of sitting at opacity 1 from the moment
+     they mount. One shared observer, not twelve. Superseded as the PRIMARY
+     mobile experience by the swipe deck below. */
+  useEffect(() => {
+    const els = scene.current?.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!els?.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.setAttribute("data-revealed", "");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.2 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  /* MOBILE — a swipeable filmstrip, not a stacked column. The client's own
+     read of the page, 26 Aug: "just a bland vertical scroll" — and asked
+     twice, specifically naming this section ("You tell us…") alongside
+     Story, for an actual LAYOUT change rather than an entrance bolted onto
+     the same stack. This reuses the mechanism proven on Tours (real
+     `scroll-snap`, a centred card at full size/opacity with neighbours
+     receding, a continuous index) but is deliberately a different OBJECT:
+     no CTA, no title on the card itself — the chapter name lives in one
+     running header above the deck and crossfades as the reader crosses a
+     chapter boundary, so this reads as a filmstrip with a caption rather
+     than Tours' product cards repeated with different content. */
+  const [chapter, setChapter] = useState(0);
+  useEffect(() => {
+    const el = carousel.current;
+    if (!el) return;
+    let frame = 0;
+    const cards = () => Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
+
+    const read = () => {
+      frame = 0;
+      if (!window.matchMedia(MOBILE).matches) return;
+      const list = cards();
+      if (!list.length) return;
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      list.forEach((card) => {
+        const center = card.offsetLeft + card.offsetWidth / 2;
+        const dist = Math.abs(center - mid);
+        const norm = Math.min(1, dist / (el.clientWidth * 0.62));
+        card.style.setProperty("--cardScale", (1 - norm * 0.12).toFixed(3));
+        card.style.setProperty("--cardOpacity", (1 - norm * 0.45).toFixed(3));
+      });
+
+      const step = list.length > 1 ? list[1].offsetLeft - list[0].offsetLeft : 1;
+      const first = list[0].offsetLeft + list[0].offsetWidth / 2;
+      const idx = Math.max(0, Math.min(list.length - 1, (mid - first) / step));
+      setChapter(JOURNEY[Math.round(idx)]?.ch ?? 0);
+
+      /* The pill's own x — measured off the REAL dot elements rather than a
+         constant step, because the rail's pairs (see .dots below) space
+         themselves unevenly on purpose. Interpolates between the two dots
+         either side of the fractional index. */
+      const dots = dotsRef.current?.querySelectorAll<HTMLElement>("[data-dot]");
+      if (dots?.length) {
+        const lo = Math.floor(idx);
+        const hi = Math.min(dots.length - 1, Math.ceil(idx));
+        const frac = idx - lo;
+        const x = dots[lo].offsetLeft + (dots[hi].offsetLeft - dots[lo].offsetLeft) * frac;
+        dotsRef.current?.style.setProperty("--dotX", `${x}px`);
+      }
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(read);
+    };
+
+    read();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", read);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
     <section className={s.track} ref={track} id="route" aria-label="How it runs">
       <div className={s.scene} ref={scene}>
+        {/* MOBILE ONLY — the running chapter caption. Crossfades on its own
+            (a CSS `key`-less opacity swap, driven by the same continuous
+            index the deck's own scale/dot-rail read) rather than snapping,
+            so the one moment of "title changing" in this section still
+            feels considered instead of a label ticking over. */}
+        <div className={s.filmHead} aria-hidden="true">
+          {CHAPTERS.map((ch) => (
+            <span
+              key={ch.c}
+              className={s.filmHeadMsg}
+              data-active={ch.c === chapter || undefined}
+            >
+              {ch.msg}
+            </span>
+          ))}
+        </div>
+
+        <div className={s.carousel} ref={carousel}>
         {JOURNEY.map((st, i) => {
           const g = SHOT[i];
           /* Every chapter spans two states and both carry the same `msg`
@@ -130,6 +241,8 @@ export function Route() {
               key={st.image}
               className={s.state}
               data-repeat={repeatsPrevMsg || undefined}
+              data-reveal
+              data-card
               style={
                 {
                   "--enter": i * SPAN,
@@ -181,6 +294,23 @@ export function Route() {
             </article>
           );
         })}
+        </div>
+
+        {/* MOBILE ONLY — twelve slim dots, grouped in pairs (a wider gap
+            every second dot) so the rail itself shows "six chapters of two"
+            without a number or a label. The pill is the same magnetic,
+            continuously-sliding mechanism Tours uses. */}
+        <div className={s.dots} ref={dotsRef} aria-hidden="true">
+          {JOURNEY.map((st, i) => (
+            <span
+              key={st.image}
+              className={s.dot}
+              data-dot
+              data-chapter-start={i % 2 === 0 || undefined}
+            />
+          ))}
+          <span className={s.dotActive} />
+        </div>
 
         {/* §2 · the anchor — dead centre, and it never moves */}
         <div className={s.anchor} aria-hidden="true">

@@ -18,25 +18,23 @@
    for what genuinely needs it — the springs on press, hover and magnetic
    pull, which are pointer-driven and cannot be scripted in CSS.
 
-   §6's stages, in the order the visitor experiences them:
-     0ms     A · atmosphere — the photograph is present and calm
-     120ms   B · the nav arrives (Nav.module.css owns it)
-     260ms   C · the kicker resolves, its gold rule already drawn
-     360ms   C · the headline rises out of its own clip, line by line
-     680ms   D · supporting copy
-     820ms   E · primary CTA
-     920ms   E · secondary CTA, quieter
-     0-1800  F · the photograph settles from 1.045 to 1 — the last thing to
-                 stop moving, finishing after everything else has landed
+   §6's stages, RETIMED 26 Aug for the video hero and the client's own
+   direction — hold 1.5s on load/reload before the words arrive, then
+   animate slower than before. The nav is deliberately NOT part of the
+   hold; it is chrome establishing itself, not the moment being held for.
+     0ms      A · atmosphere — the footage plays, present and calm
+     100ms    B · the nav arrives (Nav.module.css owns it)
+     1700ms   C · THE HOLD ENDS — the kicker resolves, its gold rule drawn
+     1900ms   C · the headline rises out of its own clip, line by line
+     2380ms   D · supporting copy
+     2560ms   E · primary CTA
+     0-1800   F · the footage settles from scale 1.045 to 1 — starts
+                  immediately with the atmosphere, not with the held text
 
-   The photograph is shown WHOLE. The hero takes the file's own aspect ratio
-   (1088/608), so object-fit:cover crops nothing — the frame the image was
-   composed as is the frame on screen. Below 760px the ratio switches to
-   1122/1402 and the separately-composed 4:5 file loads. That is art
-   direction, not a crop: the two files are different compositions, so a
-   single responsive source would lose one of them.
-
-   Verified previously: kicker 8.11:1, hero ratio 1.789 = file ratio 1.789.
+   The footage is shown WHOLE where the source allows it. object-fit:cover
+   crops only what a fixed-aspect frame always must against a variable
+   viewport — there is no separately-composed mobile file the way the old
+   photograph had one, since this is one continuous clip, not two shots.
    ========================================================================== */
 
 /* §11 · the track the takeover is spent against. The hero pins for the
@@ -59,8 +57,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  /* Centred horizontally, anchored toward the BOTTOM of the frame — not
+     dead-centre. Client's reference (Joby): the headline sits in the lower
+     third, with clear air between it and where the curved takeover begins,
+     not floating in the exact middle of the viewport. */
+  align-items: center;
   justify-content: flex-end;
-  background: var(--color-ink); /* nothing flashes cream before the photo */
+  background: var(--color-ink); /* nothing flashes cream before the footage */
 }
 
 .shot {
@@ -78,26 +81,61 @@
   }
 }
 
-.shot img {
+.shot video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* The footage is an aerial pass with the subject roughly centred through
+     most of the clip — 50/50 is the same honest default the photograph
+     used, not a guess unique to video. */
   object-position: 50% 50%;
 }
 
-/* Two scrims: the bottom carries the text, the top gives the glass nav
-   something to sit against. */
-.scrimB {
+/* --- THE DARK AMBIENT ------------------------------------------------------
+   A constant, moderate dim over the whole frame — not tied to scroll, not
+   tied to which of the reel's scenes happens to be playing. This is what
+   the client asked for directly ("use the necessary dark ambient where
+   needed"): a cut-heavy montage swings from a bright beach to a shaded
+   canyon inside a few seconds, and text/icons tuned against one frame go
+   unreadable on the next. One flat floor of contrast holds across all of
+   them, and the two scrims below still add extra weight exactly where the
+   nav and the headline actually sit. */
+.ambient {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 56%;
+  inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    to top,
-    rgba(11, 11, 11, 0.86) 0%,
-    rgba(11, 11, 11, 0.56) 44%,
-    rgba(11, 11, 11, 0.3) 76%,
-    transparent 100%
+  background: rgba(11, 11, 11, 0.4);
+  pointer-events: none;
+}
+
+/* --- THE SCROLL COLOUR FADE ------------------------------------------------
+   Runs to the darkest brand ground (ink) ahead of the cream sheet's own
+   physical rise (§11), so scrolling reads as two things happening — the
+   footage loses its colour, THEN the surface arrives — rather than one
+   flat wipe. Finishes at --k 0.5, well before the sheet's edge would
+   plausibly have reached this point, so the two cues never visually race. */
+.scrollFade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--color-ink);
+  opacity: calc(clamp(0, calc(var(--k, 0) / 0.5), 1) * 0.82);
+  pointer-events: none;
+}
+
+/* Two scrims: a soft dark pool behind the centred headline, and a lighter
+   one at the top for the nav icons to sit against. */
+.scrimMid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* Follows the headline to the lower third — was 50% 50% when the text
+     sat dead-centre. */
+  background: radial-gradient(
+    ellipse 62% 40% at 50% 78%,
+    rgba(11, 11, 11, 0.52) 0%,
+    rgba(11, 11, 11, 0.24) 55%,
+    transparent 85%
   );
 }
 
@@ -106,79 +144,45 @@
   inset: 0 0 auto 0;
   height: 24%;
   z-index: 1;
-  background: linear-gradient(to bottom, rgba(11, 11, 11, 0.36) 0%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(11, 11, 11, 0.42) 0%, transparent 100%);
 }
 
-/* Anchored lower-left, because that is where the photograph was composed to
-   receive it — HERO-IMAGE-SPEC text-safe zone: 4–60% across, 62–94% down.
-   The centred version sat over the window, the brightest part of the frame,
-   and fought the subject instead of using the dark left mass. */
+/* `.scrimCorner` lived here — a blur+mask patch over the tag every scene
+   bakes into the top-left corner. Removed, 26 Aug: once its backdrop-filter
+   bug was fixed, the patch stopped being invisible and turned out to read
+   as its own defect, a hard-edged dark smudge sitting over the corner of
+   every scene. See Hero.tsx's header for the full account. The tags are
+   still there in the footage; a watermark-free source is still the actual
+   fix, not a corner treatment. */
+
+/* Centred horizontally, sitting in the lower third — the hero's whole job
+   now is two words (Nav.tsx carries the CTA; HeroText.tsx no longer does). */
 .inner {
   position: relative;
   z-index: 3;
   /* §11 step 4 — the hero's content leaves as the surface covers it. It goes
-     before the photograph is hidden, so the reader sees the words clear the
+     before the footage is hidden, so the reader sees the words clear the
      frame rather than being wiped off it. */
   opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.42), 1));
   transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.42), 1) * -34px));
-  text-align: left;
+  text-align: center;
   color: var(--color-cream);
-  max-width: min(62%, 1000px);
-  padding: 0 var(--pad) clamp(46px, 8vh, 104px);
+  /* Sat higher than the client wanted — was clamp(64px, 14vh, 140px).
+     Pulled closer to the bottom edge, 26 Aug follow-up. */
+  padding-bottom: clamp(28px, 6vh, 64px);
 }
 
-/* Over a photograph, small text is cream — never gold. Gold measured 1.84:1
-   here. It keeps its rule/graphic role only. */
-.kicker {
-  color: var(--color-cream);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  /* §9 at 250ms — "kicker enters through a small mask". It was an opacity
-     fade, which §1 calls out by name; it now rises out of its own clip like
-     the headline beneath it, at a smaller amplitude. */
-  overflow: hidden;
-}
-
-.kickerInner {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  animation: kick 560ms var(--ease-editorial) 250ms backwards;
-}
-
-@keyframes kick {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-/* Supporting copy and the CTAs share one gesture — a short rise with the
-   opacity. They differ only in cue, which is what makes them read as a
-   sequence rather than a group. */
-@keyframes lift {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-.kickerInner::before {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: var(--color-gold);
-}
-
-/* The display must command the frame. The reference class for this kind of
-   hero runs 144–250px display against 14–16px body — roughly 10:1. At
-   ~100px against 19px this read as merely large, which is what made the
-   hero feel bland. */
+/* THE 1.5s HOLD. Client's direction, 26 Aug: on load or reload, the video
+   plays and the frame simply holds — nothing announces itself — for a beat
+   before the headline starts arriving, and the arrival itself reads slower
+   than before rather than snapping in. Nav is deliberately NOT delayed
+   (Nav.module.css) — this hold is specifically for the hero's own words,
+   not the chrome. */
 .title {
-  font-size: clamp(46px, 10.4vw, 176px);
-  margin-top: clamp(12px, 1.4vw, 20px);
+  font-size: clamp(52px, 11.5vw, 196px);
   letter-spacing: -0.046em;
   line-height: 0.88;
+  text-shadow: 0 4px 28px rgba(11, 11, 11, 0.4);
 }
 
 /* Each line is clipped so the words rise out of their own box — printed,
@@ -193,104 +197,20 @@
    would put the type on the page; this puts it into the photograph. */
 .lineInner {
   display: block;
-  animation: rise 650ms var(--ease-editorial) var(--cue, 360ms) backwards;
+  animation: rise 900ms var(--ease-editorial) var(--cue, 1900ms) backwards;
 }
 
 .line:nth-child(1) .lineInner {
-  --cue: 360ms;
+  --cue: 1900ms;
 }
 .line:nth-child(2) .lineInner {
-  --cue: 450ms;
+  --cue: 2040ms;
 }
 
 @keyframes rise {
   from {
     transform: translateY(105%);
   }
-}
-
-.sub {
-  margin: clamp(16px, 1.8vw, 26px) 0 0;
-  font-size: clamp(14px, 1.05vw, 17px);
-  line-height: 1.62;
-  color: rgba(246, 243, 237, 0.9);
-  max-width: 34em;
-  animation: lift 400ms var(--ease-ui) 680ms backwards;
-}
-
-.acts {
-  margin-top: clamp(20px, 2.4vw, 34px);
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-/* Stage E. The primary arrives first and the secondary follows — the
-   hierarchy is stated by ORDER, not only by material. */
-.act {
-  display: inline-flex;
-  animation: lift 400ms var(--ease-ui) var(--cue, 820ms) backwards;
-}
-
-.act:nth-child(1) {
-  --cue: 820ms;
-}
-.act:nth-child(2) {
-  --cue: 920ms;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 15px 24px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  transition: box-shadow 220ms var(--ease-entrance), background 220ms var(--ease-entrance);
-}
-
-.solid {
-  color: var(--color-ink);
-  background: linear-gradient(180deg, #fbf9f5 0%, #e9e3d9 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 2px 4px rgba(11, 11, 11, 0.34),
-    0 14px 26px -12px rgba(11, 11, 11, 0.6);
-}
-
-/* §6/§10 — a visible colour shift, not elevation alone. Cream-050/150 warms
-   into ochre-200, which is unmistakably a different colour while keeping the
-   ink label at 13.29:1 (it was 18.72 at rest). Warmer, never lighter. */
-.solid {
-  transition:
-    box-shadow 220ms var(--ease-entrance),
-    background 200ms var(--ease-entrance);
-}
-
-.solid:hover,
-.solid:focus-visible {
-  background: linear-gradient(180deg, #ecd0ac 0%, #dcbb92 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 3px 6px rgba(11, 11, 11, 0.36),
-    0 20px 34px -12px rgba(11, 11, 11, 0.68);
-}
-
-.glass {
-  color: var(--color-cream);
-  background: rgba(246, 243, 237, 0.1);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(246, 243, 237, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 10px 22px -14px rgba(11, 11, 11, 0.7);
-}
-
-.glass:hover,
-.glass:focus-visible {
-  background: rgba(246, 243, 237, 0.18);
 }
 
 /* §11 · THE CURVED TAKEOVER.
@@ -322,58 +242,29 @@
    why none of these keyframes declare a `to`. */
 @media (prefers-reduced-motion: reduce) {
   .shot,
-  .kickerInner,
-  .lineInner,
-  .sub,
-  .act {
+  .lineInner {
     animation: none;
   }
 }
 
-@media (max-width: 1000px) {
-  .inner {
-    max-width: 100%;
-  }
-}
-
 @media (max-width: 760px) {
-  /* THE HERO MUST FILL THE PHONE. Driving the height purely from the file's
-     own 4:5 ratio gave a 375x469 hero on a 375x812 screen — 58% of the
-     viewport, with the page's first cream section already visible under it.
-     A hero that does not hold the screen does not read as one.
+  /* THE HERO MUST FILL THE PHONE. `svh` rather than `vh`: on iOS `vh`
+     resolves against the LARGEST viewport (URL bar retracted), so a 100vh
+     hero is taller than the screen on arrival.
 
-     `svh` rather than `vh`: on iOS `vh` resolves against the LARGEST viewport
-     (URL bar retracted), so a 100vh hero is taller than the screen on
-     arrival and the CTAs sit below the fold until the reader scrolls.
-
-     The 4:5 file is now cropped horizontally to fill, so object-position
-     carries the composition: biased left of centre, where the traveller and
-     the window are. The dark seat along the bottom — the text-safe zone the
-     headline sits in — survives the crop at any height. */
+     No object-position override here the way the old photograph needed one
+     — that bias was tuned for a specific 4:5 crop of a specific composed
+     shot (a traveller left of an aircraft window). The video is one
+     continuous clip with its subject already roughly centred through the
+     frame, so the same 50/50 default that works at every other width holds
+     up here too. */
   .hero {
     aspect-ratio: auto;
     height: 92svh;
     min-height: 520px;
   }
 
-  .shot img {
-    object-position: 42% 50%;
-  }
   .title {
-    font-size: clamp(44px, 13.5vw, 76px);
-  }
-  /* The mobile crop is a different slice and is brighter where the kicker
-     sits — it measured 3.95:1 there against the 4.5:1 that 9.5px text needs.
-     Taller and stronger through the middle, where the type actually is. */
-  .scrimB {
-    height: 76%;
-    background: linear-gradient(
-      to top,
-      rgba(11, 11, 11, 0.92) 0%,
-      rgba(11, 11, 11, 0.82) 30%,
-      rgba(11, 11, 11, 0.62) 55%,
-      rgba(11, 11, 11, 0.3) 80%,
-      transparent 100%
-    );
+    font-size: clamp(48px, 15vw, 84px);
   }
 }

@@ -65,7 +65,10 @@
   transform: translateY(calc((1 - var(--in)) * 10px));
 }
 
-.sitemap a {
+/* "Enquire" is a `<button>` (it opens the sheet, not a link), styled
+   identically to the anchors around it — one line item, two element types. */
+.sitemap a,
+.sitemap button {
   font-size: 14.5px;
   color: rgba(246, 243, 237, 0.68);
   text-decoration-line: underline;
@@ -77,7 +80,9 @@
 }
 
 .sitemap a:hover,
-.sitemap a:focus-visible {
+.sitemap a:focus-visible,
+.sitemap button:hover,
+.sitemap button:focus-visible {
   color: var(--color-cream);
   text-decoration-color: var(--color-gold);
 }

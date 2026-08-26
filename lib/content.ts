@@ -27,7 +27,10 @@ export const NAV = [
   { label: "Services", href: "#services" },
 ] as const;
 
-export const NAV_CTA = { label: "Plan Your Trip", href: "#enquire" } as const;
+/* No `href` — every CTA on the page opens the enquiry sheet directly rather
+   than navigating anywhere (client's direction, 25 Aug: every button leads
+   to the one form). See components/enquiry/. */
+export const NAV_CTA = { label: "Plan Your Trip" } as const;
 
 /* --- The four trust points, as marginalia (§14) ---------------------- */
 export const TRUST = [
@@ -351,11 +354,12 @@ export const JOURNAL = [
 ] as const;
 
 /* --- Contact ---------------------------------------------------------
-   Confirmed real by the client, not placeholders.                       */
+   Confirmed real by the client, not placeholders. WhatsApp removed as a
+   contact channel site-wide, client's direction 25 Aug — the phone number
+   below is the one number given, not a WhatsApp deep link. */
 export const CONTACT = {
   email: "topnomadsclub@gmail.com",
   phone: "+234 905 750 7003",
-  whatsapp: "https://wa.me/2349057507003",
 } as const;
 
 /* --- Social ------------------------------------------------------------
@@ -378,3 +382,114 @@ export const SOCIALS = [
     href: "https://www.linkedin.com/company/topnomadsclub",
   },
 ] as const;
+
+/* --- Enquiry ------------------------------------------------------------
+   ONE FORM, ON ITS OWN PAGE. Every CTA on the page used to be its own dead
+   end — a mailto, a WhatsApp deep link, or a smooth-scroll to a section that
+   only ever showed one form shape. First built as a modal (25 Aug); the
+   client's next note was direct — a form this substantial has no business
+   popping up over the page it interrupts, and every button opening what
+   reads as "the same form" undersold that the fields genuinely do differ.
+   Now `/enquire` is a real page (see app/enquire/, components/enquiry/
+   EnquiryPage.tsx), carrying the site's normal nav and footer, and each
+   button routes there with its own topic (and sometimes a starting value,
+   like which tour) in the URL — so the destination is pre-set AND
+   bookmarkable, not a blank form the visitor has to configure themselves.
+
+   The topic dropdown is still how the fields change — the visitor can
+   switch it on the page itself if the button they clicked wasn't quite
+   right. ENQUIRY_INTRO gives each topic its own heading and framing so the
+   page reads as built for what was clicked, not as one generic form with a
+   selector at the top. Every option below is drawn from copy already
+   approved elsewhere on the page (TOURS, GROUPS, SERVICES), not invented
+   for the form. */
+export type EnquiryTopic = "trip" | "group" | "academy" | "service" | "general";
+
+export const ENQUIRY_TOPICS: { value: EnquiryTopic; label: string }[] = [
+  { value: "trip", label: "A trip" },
+  { value: "group", label: "A group or event" },
+  { value: "academy", label: "Academy readiness training" },
+  { value: "service", label: "A single service" },
+  { value: "general", label: "Something else" },
+];
+
+export type EnquiryField =
+  | { key: string; label: string; type: "text"; placeholder?: string }
+  | { key: string; label: string; type: "select"; options: readonly string[] };
+
+const TRIP_OPTIONS = [...TOURS.map((t) => t.title), "Not sure yet"] as const;
+const SERVICE_OPTIONS = SERVICES.map((s) => s.label) as readonly string[];
+const DATES_FIELD = {
+  key: "dates",
+  label: "Rough dates",
+  type: "text",
+  placeholder: "e.g. mid-November, still flexible",
+} as const;
+
+export const ENQUIRY_FIELDS: Record<EnquiryTopic, readonly EnquiryField[]> = {
+  trip: [
+    { key: "tour", label: "Which trip", type: "select", options: TRIP_OPTIONS },
+    DATES_FIELD,
+    {
+      key: "travellers",
+      label: "Travellers",
+      type: "select",
+      options: ["1", "2", "3-4", "5+"],
+    },
+  ],
+  group: [
+    {
+      key: "occasion",
+      label: "Occasion",
+      type: "select",
+      options: [
+        "Conference leisure day",
+        "Family reunion",
+        "Team offsite",
+        "Milestone trip",
+        "Other",
+      ],
+    },
+    {
+      key: "size",
+      label: "Group size",
+      type: "select",
+      options: ["2-5", "6-10", "11-20", "20+"],
+    },
+    DATES_FIELD,
+  ],
+  academy: [
+    { key: "business", label: "Business name", type: "text" },
+    { key: "role", label: "Your role", type: "text" },
+  ],
+  service: [
+    { key: "service", label: "Which service", type: "select", options: SERVICE_OPTIONS },
+    DATES_FIELD,
+  ],
+  general: [],
+};
+
+/* The per-topic framing that makes /enquire read as five destinations
+   sharing one mechanism, not one form with a dropdown bolted on top. */
+export const ENQUIRY_INTRO: Record<EnquiryTopic, { title: string; body: string }> = {
+  trip: {
+    title: "Tell us about the trip.",
+    body: "Which route, roughly when, how many of you — we go and find out what it actually involves, and come back with something real.",
+  },
+  group: {
+    title: "Tell us about the group.",
+    body: "Conference leisure days, family reunions, team offsites, milestone trips — one contact, one plan, everybody moving together.",
+  },
+  academy: {
+    title: "Tell us where you're starting from.",
+    body: "We look at where you are now and measure it honestly against the standard your guests already expect. We train and prepare; industry assessment sits with the relevant national body, not with us.",
+  },
+  service: {
+    title: "Tell us what you need.",
+    body: "Hotels, transfers, reservations, guiding — vetted, seen in person, and secured before it reaches your itinerary.",
+  },
+  general: {
+    title: "Tell us what you're planning.",
+    body: "Every trip is quoted, not picked off a shelf. Tell us roughly what you have in mind and we will come back with something real.",
+  },
+};

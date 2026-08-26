@@ -5,7 +5,8 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NAV, NAV_CTA, CONTACT } from "@/lib/content";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
-import { ease, spring, duration } from "@/motion/easing";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { ease, duration } from "@/motion/easing";
 import s from "./Nav.module.css";
 
 /* The navigation is quiet and physical. Hover is CSS wherever CSS can do it
@@ -24,8 +25,16 @@ import s from "./Nav.module.css";
    that slides down out of the top edge reads as a physical object taking its
    place over the photograph rather than a layer being switched on. */
 
-export function Nav() {
+/* THE BAR IS NOW HAMBURGER + CENTRED MARK, EVERYWHERE — not a mobile
+   fallback of a richer desktop pill. Client's direction, 26 Aug, against a
+   reference (Joby): hamburger left, mark dead centre, nothing else floating
+   on the image. The nav set (Story/Tours/…) and the enquiry CTA are not
+   gone — they moved entirely into the full-screen menu below, which was
+   already built to carry them and already speaks the transition system's
+   own colour-panel language. */
+export function Nav({ light = false }: { light?: boolean } = {}) {
   const { navigate } = usePageTransition();
+  const { open: openEnquiry } = useEnquiry();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
 
@@ -53,89 +62,67 @@ export function Nav() {
 
   return (
     <>
-      <div className={s.wrap}>
-        <nav className={s.pill} aria-label="Primary">
-          <a
-            className={s.mark}
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              go("#top");
-            }}
-          >
-            <Image
-              src="/brand/mark-color.png"
-              alt="Top Nomad"
-              width={22}
-              height={23}
-              priority
-            />
-            <span>Top Nomad</span>
-          </a>
+      <nav className={`${s.wrap} ${light ? s.onLight : ""}`} aria-label="Primary">
+        <button
+          className={s.menuBtn}
+          onClick={() => setOpen(true)}
+          aria-expanded={open}
+          aria-controls="nav-sheet"
+          aria-label="Open menu"
+        >
+          <span className={s.bars} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
 
-          {NAV.map((item) => (
-            <motion.a
-              key={item.href}
-              className={s.link}
-              href={item.href}
-              /* §7: "text moves slightly — 1–2px translation". The recessed
-                 chip behind the label is the surface cue and stays; this is
-                 the label itself answering the pointer. 1px, springing.
+        {/* The wordmark is not read next to the icon by default — it only
+            appears on hover/focus, so the centre of the bar stays a single
+            quiet mark rather than a lockup. `light` also picks a genuinely
+            different FILE, not a CSS recolour: the icon is a flat white cut
+            over the video and the full multi-colour mark once the ground
+            is light (/enquire), the same distinction Footer.tsx already
+            draws for the same reason. */}
+        <a
+          className={s.mark}
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            go("#top");
+          }}
+        >
+          <Image
+            src={light ? "/brand/mark-color.png" : "/brand/mark-white.png"}
+            alt="Top Nomad"
+            width={40}
+            height={41}
+            priority
+          />
+          {/* The reveal is a grid-track transition (0fr → 1fr), not a
+              max-width/width one — this is the one place in the file that
+              deliberately trades a strict transform/opacity-only rule for
+              a still-compositor-friendly path, because the icon has to stay
+              visually centred at rest, which needs the wordmark's LAYOUT
+              width to actually be zero when hidden, not just clipped. */}
+          <span className={s.markNameTrack}>
+            <span className={s.markName}>Top Nomad</span>
+          </span>
+        </a>
 
-                 THE AMPLITUDE IS GATED ON REDUCED MOTION, NEVER THE PROP.
-                 framer adds tabindex="0" to an element that carries a hover
-                 or tap gesture, so making the PROP conditional on
-                 useReducedMotion() changes the server-rendered attributes —
-                 the server has no matchMedia and always renders the animated
-                 branch, the client with reduce enabled renders the other one,
-                 and React reports a hydration mismatch it will not patch.
-                 Passing the prop unconditionally and zeroing the value keeps
-                 one tree and still honours §47. */
-              whileHover={{ y: reduce ? 0 : -1 }}
-              whileFocus={{ y: reduce ? 0 : -1 }}
-              whileTap={{ scale: reduce ? 1 : 0.975 }}
-              transition={spring.press}
-              onClick={(e) => {
-                e.preventDefault();
-                go(item.href);
-              }}
-            >
-              {item.label}
-            </motion.a>
-          ))}
-
-          <button
-            className={s.menuBtn}
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls="nav-sheet"
-          >
-            <span className={s.bars} aria-hidden="true">
-              <i />
-              <i />
-            </span>
-            Menu
-          </button>
-
-          <motion.a
-            className={s.cta}
-            href={NAV_CTA.href}
-            /* §37 HOVER: the button physically lifts. Geometry only — the
-               shadow deepens in CSS and the fill never changes, which is
-               what keeps the label pinned at 5.32:1 in every state. */
-            whileHover={{ y: reduce ? 0 : -2 }}
-            whileFocus={{ y: reduce ? 0 : -2 }}
-            whileTap={{ scale: reduce ? 1 : 0.975 }}
-            transition={spring.press}
-            onClick={(e) => {
-              e.preventDefault();
-              go(NAV_CTA.href);
-            }}
-          >
+        <button
+          type="button"
+          className={s.navCta}
+          onClick={() => openEnquiry({ topic: "trip" })}
+        >
+          <span className={s.navCtaLabel}>
             {NAV_CTA.label}
-          </motion.a>
-        </nav>
-      </div>
+            <span className={s.navCtaUnderline} aria-hidden="true" />
+          </span>
+          <span className={s.navCtaArrow} aria-hidden="true">
+            ↗
+          </span>
+        </button>
+      </nav>
 
       {/* The menu opens as a full-screen state rather than a dropdown —
           the behaviour observed in Inspiration 03, and the same colour-panel
@@ -193,9 +180,9 @@ export function Nav() {
               {/* The enquiry action lives here now that the mobile bar no
                   longer carries it — one tap from the menu, and still the
                   first thing in it. */}
-              <motion.a
+              <motion.button
+                type="button"
                 className={s.sheetCta}
-                href={NAV_CTA.href}
                 initial={reduce ? false : { opacity: 0, y: 14 }}
                 animate={{
                   opacity: 1,
@@ -206,19 +193,16 @@ export function Nav() {
                     ease: ease.entrance,
                   },
                 }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(NAV_CTA.href);
+                onClick={() => {
+                  setOpen(false);
+                  openEnquiry({ topic: "trip" });
                 }}
               >
                 {NAV_CTA.label}
-              </motion.a>
+              </motion.button>
 
               <div className={s.sheetFoot}>
                 <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-                <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer">
-                  Message on WhatsApp
-                </a>
               </div>
             </motion.div>
 
