@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Nav } from "@/components/navigation/Nav";
 import { Footer } from "@/components/footer/Footer";
+import { DateRangeField } from "./DateRangeField";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
 import {
   CONTACT,
@@ -51,6 +52,19 @@ export function EnquiryPage() {
   });
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [error, setError] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  /* SUCCESS REPLACES THE FORM IN PLACE, BUT THE SCROLL POSITION DOESN'T
+     KNOW THAT. On a long form (mobile especially — a dozen fields deep by
+     the time someone hits Send) the visitor is scrolled well down the
+     page; the success block is much shorter than the form it replaces, so
+     without this they land looking at the FOOTER, with "Got it." sitting
+     above the fold they'd have to scroll back up to see. Client's report,
+     26 Aug. */
+  useEffect(() => {
+    if (status === "success")
+      sectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [status]);
 
   const setField = (key: string, v: string) =>
     setValues((prev) => ({ ...prev, [key]: v }));
@@ -88,7 +102,7 @@ export function EnquiryPage() {
         <Nav light />
       </div>
 
-      <main className={s.section}>
+      <main className={s.section} ref={sectionRef}>
         <div className={s.inner}>
           {status === "success" ? (
             <div className={s.success}>
@@ -180,7 +194,15 @@ export function EnquiryPage() {
 
                 {fields.map((f) => (
                   <Fragment key={f.key}>
-                    {f.type === "select" ? (
+                    {f.type === "daterange" ? (
+                      <label className={s.field}>
+                        <DateRangeField
+                          label={f.label}
+                          value={values[f.key] ?? ""}
+                          onChange={(v) => setField(f.key, v)}
+                        />
+                      </label>
+                    ) : f.type === "select" ? (
                       <label className={s.field}>
                         <span className={s.label}>{f.label}</span>
                         <span className={s.selectWrap}>

@@ -415,15 +415,19 @@ export const ENQUIRY_TOPICS: { value: EnquiryTopic; label: string }[] = [
 
 export type EnquiryField =
   | { key: string; label: string; type: "text"; placeholder?: string }
-  | { key: string; label: string; type: "select"; options: readonly string[] };
+  | { key: string; label: string; type: "select"; options: readonly string[] }
+  | { key: string; label: string; type: "daterange" };
 
 const TRIP_OPTIONS = [...TOURS.map((t) => t.title), "Not sure yet"] as const;
 const SERVICE_OPTIONS = SERVICES.map((s) => s.label) as readonly string[];
+/* A real calendar range, not a free-text guess at a date — client's
+   request, 26 Aug. Still keeps a "flexible" way out (see
+   DateRangeField.tsx) for the visitor who genuinely has not picked days
+   yet, which free text used to carry on its own via the placeholder. */
 const DATES_FIELD = {
   key: "dates",
-  label: "Rough dates",
-  type: "text",
-  placeholder: "e.g. mid-November, still flexible",
+  label: "Dates",
+  type: "daterange",
 } as const;
 
 export const ENQUIRY_FIELDS: Record<EnquiryTopic, readonly EnquiryField[]> = {
