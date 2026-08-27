@@ -409,7 +409,7 @@ export const ENQUIRY_TOPICS: { value: EnquiryTopic; label: string }[] = [
   { value: "trip", label: "A trip" },
   { value: "group", label: "A group or event" },
   { value: "academy", label: "Academy readiness training" },
-  { value: "service", label: "A single service" },
+  { value: "service", label: "A solo service" },
   { value: "general", label: "Something else" },
 ];
 

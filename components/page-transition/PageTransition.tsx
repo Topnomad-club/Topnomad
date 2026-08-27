@@ -82,6 +82,32 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const [covering, setCovering] = useState(false);
   const [lead, setLead] = useState<string | null>(null);
   const busy = useRef(false);
+  const pendingHref = useRef<string | null>(null);
+
+  /* THE COVER SIDE HAD THE SAME RACE THE REVEAL SIDE WAS ALREADY FIXED FOR.
+     `router.push` used to fire off a fixed `duration.panelIn*1000 + 120`
+     timer — a GUESS that the panels had visually finished covering the
+     screen by then. The panels' own stagger means the last one (cream)
+     doesn't finish its entrance until `(PANELS.length-1)*0.055 + panelIn`
+     seconds — 0.49s against a 0.5s timer, an 11ms margin that any real
+     frame jank (a heavier destination mounting, like /enquire now that it
+     carries a calendar library) can eat into. When it does, the route
+     swaps a frame or two before the top of the viewport is actually
+     covered, and the outgoing page flashes through the gap — the client's
+     report, 26 Aug. Framer's own `onAnimationComplete` on the last panel
+     replaces the guess with the real event. */
+  const onCoverEntered = useCallback(() => {
+    const href = pendingHref.current;
+    if (!href) return; /* this fired for the EXIT animation, not the entrance */
+    pendingHref.current = null;
+    router.push(href);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setCovering(false);
+        busy.current = false;
+      });
+    });
+  }, [router]);
 
   const navigate = useCallback(
     (href: string) => {
@@ -116,30 +142,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
          colour is keyed by destination, not by the specific enquiry topic,
          so the lookup matches on the path alone. */
       setLead(DESTINATION_LEAD[href.split("?")[0]] ?? null);
+      /* Route change happens once the cover has actually finished animating
+         in (§10 step 04) — see `onCoverEntered`, attached to the last
+         panel below. */
+      pendingHref.current = href;
       setCovering(true);
-
-      /* Route change happens while the viewport is covered (§10 step 04). */
-      window.setTimeout(() => {
-        router.push(href);
-        /* WAIT FOR THE NEW ROUTE TO ACTUALLY PAINT, not a fixed guess.
-           This was a flat 90ms, which measured fine against a light page but
-           produced real dropped frames — a cluster of 30-60ms frame gaps
-           landing exactly here — once the destination got heavier (/enquire
-           mounts Nav, Footer and a full form; several of them run their own
-           useScroll/useMotionValueEvent hooks on mount). The reveal
-           animation was racing that mount for the main thread. Two
-           requestAnimationFrame callbacks is the standard way to wait for a
-           committed paint rather than betting on a timer being long enough
-           for whatever the destination turns out to cost. */
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            setCovering(false);
-            busy.current = false;
-          });
-        });
-      }, duration.panelIn * 1000 + 120);
     },
-    [reduce, router, pathname]
+    [reduce, pathname]
   );
 
   return (
@@ -166,6 +175,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
                     delay: i * 0.055,
                   },
                 }}
+                /* Only the LAST panel (cream, i=2) needs this — the stagger
+                   means it is always the one still animating after the
+                   other two have already finished, so its completion is
+                   the true "the screen is now fully covered" signal. */
+                onAnimationComplete={i === PANELS.length - 1 ? onCoverEntered : undefined}
                 exit={{
                   /* Continues upward and off — a sheet passing across the
                      screen, not a curtain reopening. */

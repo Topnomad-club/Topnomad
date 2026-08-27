@@ -85,10 +85,23 @@ export function DateRangeField({
 
   const select = (r: DateRange | undefined) => {
     setRange(r);
-    if (r?.from && r?.to) {
+    /* react-day-picker's range mode reports `{from: day, to: day}` — BOTH
+       set to the SAME date — on the very first click, not `{from: day, to:
+       undefined}` as the two-click mental model suggests. Closing on
+       "from and to are both set" therefore closed the popover after one
+       tap, before a real range could ever be picked. A range only counts
+       as settled once `to` is a genuinely LATER day; a single day is still
+       a valid choice, just one the visitor confirms with Done rather than
+       one click deciding it for them. */
+    if (r?.from && r?.to && r.to.getTime() > r.from.getTime()) {
       onChange(formatRange(r));
       setOpen(false);
     }
+  };
+
+  const confirm = () => {
+    if (range?.from) onChange(formatRange(range));
+    setOpen(false);
   };
 
   const setFlexible = () => {
@@ -129,12 +142,23 @@ export function DateRangeField({
             showOutsideDays
           />
           <div className={s.actions}>
-            <button type="button" className={s.flexible} onClick={setFlexible}>
-              I&rsquo;m flexible on dates
-            </button>
-            {value && (
-              <button type="button" className={s.clear} onClick={clear}>
-                Clear
+            <span className={s.actionsLeft}>
+              <button type="button" className={s.flexible} onClick={setFlexible}>
+                I&rsquo;m flexible on dates
+              </button>
+              {value && (
+                <button type="button" className={s.clear} onClick={clear}>
+                  Clear
+                </button>
+              )}
+            </span>
+            {/* A single day is a real, valid choice — it just needs a
+                deliberate confirmation rather than one tap silently
+                deciding it, since that one tap is indistinguishable from
+                the start of picking a longer range. */}
+            {range?.from && (
+              <button type="button" className={s.done} onClick={confirm}>
+                {range.to && range.to.getTime() > range.from.getTime() ? "Done" : "Just this day"}
               </button>
             )}
           </div>
