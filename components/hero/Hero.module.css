@@ -248,9 +248,14 @@
 }
 
 @media (max-width: 760px) {
-  /* THE HERO MUST FILL THE PHONE. `svh` rather than `vh`: on iOS `vh`
-     resolves against the LARGEST viewport (URL bar retracted), so a 100vh
-     hero is taller than the screen on arrival.
+  /* WAS 92svh, LEAVING AN 8% CREAM GAP AT THE BOTTOM OF THE PHONE — a
+     leftover from the old 4:5-photograph hero (this rule used to also
+     reset an `aspect-ratio` the base `.hero` no longer sets at all, which
+     is the tell it predates the video rebuild). The base rule already
+     reads "THE HERO MUST FILL THE PHONE" and sets `100svh`; nothing here
+     should be shrinking it below that. Client's report, 27 Aug: "a little
+     white space below" the hero on mobile. No override needed — `100svh`
+     inherited from `.hero` is correct at every width.
 
      No object-position override here the way the old photograph needed one
      — that bias was tuned for a specific 4:5 crop of a specific composed
@@ -258,12 +263,6 @@
      continuous clip with its subject already roughly centred through the
      frame, so the same 50/50 default that works at every other width holds
      up here too. */
-  .hero {
-    aspect-ratio: auto;
-    height: 92svh;
-    min-height: 520px;
-  }
-
   .title {
     font-size: clamp(48px, 15vw, 84px);
   }
