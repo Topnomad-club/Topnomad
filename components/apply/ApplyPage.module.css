@@ -19,11 +19,30 @@
    `position: sticky` on the wrapper also still gives Nav's own absolute
    children the containing block they need to position correctly, so both
    jobs — reserve space, anchor Nav — come from one rule. */
+/* NAV ITSELF CARRIES NO BACKGROUND — Nav.module.css leaves it transparent
+   on purpose, because on the homepage it floats over the hero VIDEO and
+   relies on drop-shadows for legibility against whatever frame happens to
+   be playing. There is no video here, just this page's own content
+   scrolling past underneath — without an opaque backing of its own, the
+   step heading was fully visible sliding up through this supposedly
+   "covered" 88px band as the reader scrolled, not hidden behind it at all.
+   Client's screenshot, 31 Aug. Same frosted treatment `.topBar` already
+   uses below it, so the two sticky bars read as one continuous piece of
+   chrome rather than a solid strip sitting on a see-through one. */
 .navWrap {
   position: sticky;
   top: 0;
   z-index: 40;
   height: 88px;
+  background: rgba(246, 243, 237, 0.92);
+  /* UNPREFIXED, ALONE — writing `-webkit-backdrop-filter` alongside this by
+     hand makes the build (Lightning CSS) drop the standard property from
+     the shipped bundle, keeping only the prefix current Chromium ignores.
+     Same bug, same fix, as Hero.module.css's `.scrimCorner` earlier this
+     project — the 92%-opaque background alone wasn't quite enough to fully
+     mask a bordered stepper circle sliding underneath, which is what made
+     it visible in the first place. */
+  backdrop-filter: blur(12px);
 }
 
 /* --- top bar -------------------------------------------------------------
@@ -42,7 +61,6 @@
   padding: 18px var(--pad);
   background: rgba(246, 243, 237, 0.92);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(11, 11, 11, 0.1);
 }
 
