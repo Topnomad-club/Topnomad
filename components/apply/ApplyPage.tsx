@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import { Nav } from "@/components/navigation/Nav";
 import {
   APPLY_BOOKING_URL,
   APPLY_BUDGETS,
@@ -155,6 +156,16 @@ export function ApplyPage() {
 
   return (
     <div className={s.page}>
+      {/* The site's own nav, exactly as /enquire carries it — the hamburger,
+          the mark linking home, the full section list. This page's own
+          Cancel/Back/Continue bar below is the WIZARD's chrome, not a
+          replacement for the site's own way back; the client asked for
+          both to be genuinely present, 27 Aug, after the first build only
+          had a plain text link standing in for it. */}
+      <div className={s.navWrap}>
+        <Nav light />
+      </div>
+
       <TopBar
         stepIndex={stepIndex}
         status={status}
@@ -238,9 +249,9 @@ function TopBar({
   const done = status !== "form" && status !== "submitting";
   return (
     <header className={s.topBar}>
-      <Link href="/" className={s.topBarTitle}>
-        Request an Invitation
-      </Link>
+      {/* Not a link — Nav's own mark above already goes home; a second
+          "go home" affordance here would just be the same action twice. */}
+      <p className={s.topBarTitle}>Request an Invitation</p>
       {!done && (
         <div className={s.topBarActions}>
           {stepIndex > 0 && (

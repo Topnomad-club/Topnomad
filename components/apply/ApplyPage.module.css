@@ -10,13 +10,30 @@
   color: var(--color-ink);
 }
 
+/* --- the site's own nav --------------------------------------------------
+   Nav.tsx's own `.wrap` is `position: absolute` — on the homepage that is
+   fine, because the hero beneath it is tall and Nav simply floats over its
+   opening frame. On a plain page (/enquire, and now this one) there is no
+   tall hero to float over, so `.navWrap` has to reserve REAL height for it
+   in document flow, or Nav overlaps whatever comes right after it.
+   `position: sticky` on the wrapper also still gives Nav's own absolute
+   children the containing block they need to position correctly, so both
+   jobs — reserve space, anchor Nav — come from one rule. */
+.navWrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 88px;
+}
+
 /* --- top bar -------------------------------------------------------------
    Sticky, so advancing a step never requires scrolling back up to find the
    action — the one thing the reference layout does that a bottom-of-form
-   button pair does not. */
+   button pair does not. Sits directly under the site nav, not overlapping
+   it — `top` matches `.navWrap`'s own reserved height. */
 .topBar {
   position: sticky;
-  top: 0;
+  top: 88px;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -110,7 +127,10 @@
    glance. */
 .stepper {
   position: sticky;
-  top: 76px;
+  /* Below the site nav (88px reserved) AND the wizard's own top bar
+     (measured ~81px) — was 76px, sized for the top bar alone before the
+     site nav sat above it too. */
+  top: 169px;
   padding: 40px 24px 40px var(--pad);
 }
 
