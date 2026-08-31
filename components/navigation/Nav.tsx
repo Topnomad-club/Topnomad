@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NAV, NAV_CTA, CONTACT } from "@/lib/content";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { ease, duration } from "@/motion/easing";
 import s from "./Nav.module.css";
 
@@ -34,7 +33,6 @@ import s from "./Nav.module.css";
    own colour-panel language. */
 export function Nav({ light = false }: { light?: boolean } = {}) {
   const { navigate } = usePageTransition();
-  const { open: openEnquiry } = useEnquiry();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
 
@@ -112,7 +110,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
         <button
           type="button"
           className={s.navCta}
-          onClick={() => openEnquiry({ topic: "trip" })}
+          onClick={() => navigate("/apply")}
         >
           <span className={s.navCtaLabel}>
             {NAV_CTA.label}
@@ -193,10 +191,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
                     ease: ease.entrance,
                   },
                 }}
-                onClick={() => {
-                  setOpen(false);
-                  openEnquiry({ topic: "trip" });
-                }}
+                onClick={() => go("/apply")}
               >
                 {NAV_CTA.label}
               </motion.button>

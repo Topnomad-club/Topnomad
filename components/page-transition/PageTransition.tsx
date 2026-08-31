@@ -64,6 +64,10 @@ const DESTINATION_LEAD: Record<string, string> = {
      on the page routes here now (25 Aug), which is also this system's first
      live trigger; every entry above it predates a route that exists. */
   "/enquire": "var(--color-ochre-700)",
+  /* /apply's own lead — "Plan Your Trip" now goes here instead of /enquire
+     (27 Aug), so it needed a colour of its own rather than inheriting
+     /enquire's by falling through to `null`. */
+  "/apply": "var(--color-terra-700)",
 };
 
 type Ctx = { navigate: (href: string) => void; isTransitioning: boolean };
