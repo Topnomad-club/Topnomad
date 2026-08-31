@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { Nav } from "@/components/navigation/Nav";
+import { ContactChannelField } from "./ContactChannelField";
 import {
   APPLY_BOOKING_URL,
   APPLY_BUDGETS,
@@ -344,25 +345,60 @@ function StepHeader({ index }: { index: number }) {
   );
 }
 
+/* A REAL <label>, NOT A <span> — the first build's label text had no
+   programmatic association with its input at all, which is invisible with
+   a mouse and a real defect with a screen reader (caught while wiring up
+   Playwright's own `getByLabel`, which relies on the exact same
+   association any assistive tech does).
+
+   TWO SHAPES, because this form has two kinds of field. `htmlFor` is for
+   the simple case — one label, one native input — and wraps a real
+   `<label>` around it, exactly like EnquiryPage.module.css's own `.field`
+   already does elsewhere on the site. Composite fields (radio/checkbox
+   card groups, the destination picker, the contact-channel switcher) have
+   no single input to point a `<label for>` at, so those render as
+   `role="group"` with `aria-labelledby` instead — a `<label>` wrapping a
+   multi-control widget would make clicking ANYWHERE in it try to focus
+   only the first control, which is wrong for all of them. */
 function Field({
   label,
   required,
   hint,
   error,
+  htmlFor,
   children,
 }: {
   label: string;
   required?: boolean;
   hint?: string;
   error?: boolean;
+  htmlFor?: string;
   children: React.ReactNode;
 }) {
+  const labelId = useId();
+  const labelContent = (
+    <>
+      {label}
+      {required && <span className={s.req}> *</span>}
+    </>
+  );
+
   return (
-    <div className={s.field} data-error={error || undefined}>
-      <span className={s.fieldLabel}>
-        {label}
-        {required && <span className={s.req}> *</span>}
-      </span>
+    <div
+      className={s.field}
+      data-error={error || undefined}
+      role={htmlFor ? undefined : "group"}
+      aria-labelledby={htmlFor ? undefined : labelId}
+    >
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className={s.fieldLabel}>
+          {labelContent}
+        </label>
+      ) : (
+        <span id={labelId} className={s.fieldLabel}>
+          {labelContent}
+        </span>
+      )}
       {children}
       {hint && !error && <p className={s.fieldHint}>{hint}</p>}
       {error && <p className={s.fieldError}>This one's needed to continue.</p>}
@@ -559,16 +595,16 @@ function StepProfile({
       <StepHeader index={0} />
 
       <div className={s.fieldRow}>
-        <Field label="Full name" required error={errors.name}>
-          <input type="text" value={values.name ?? ""} onChange={(e) => set("name")(e.target.value)} />
+        <Field label="Full name" htmlFor="apply-name" required error={errors.name}>
+          <input id="apply-name" type="text" value={values.name ?? ""} onChange={(e) => set("name")(e.target.value)} />
         </Field>
-        <Field label="Email address" required error={errors.email}>
-          <input type="email" value={values.email ?? ""} onChange={(e) => set("email")(e.target.value)} />
+        <Field label="Email address" htmlFor="apply-email" required error={errors.email}>
+          <input id="apply-email" type="email" value={values.email ?? ""} onChange={(e) => set("email")(e.target.value)} />
         </Field>
       </div>
 
-      <Field label="WhatsApp / Telegram" required hint="Our primary contact channel — include the country code." error={errors.whatsapp}>
-        <input type="tel" value={values.whatsapp ?? ""} onChange={(e) => set("whatsapp")(e.target.value)} />
+      <Field label="WhatsApp / Telegram" required error={errors.whatsapp}>
+        <ContactChannelField onChange={set("whatsapp")} error={errors.whatsapp} />
       </Field>
 
       <Field label="Which profile best describes you?" required error={errors.travellerType}>
@@ -613,9 +649,9 @@ function StepItinerary({
         <DestinationPicker selected={destinations} setSelected={setDestinations} error={errors.destinations} />
       </Field>
 
-      <Field label="Group size, including yourself" required error={errors.groupSize}>
+      <Field label="Group size, including yourself" htmlFor="apply-groupsize" required error={errors.groupSize}>
         <span className={s.selectWrap}>
-          <select value={values.groupSize ?? ""} onChange={(e) => set("groupSize")(e.target.value)}>
+          <select id="apply-groupsize" value={values.groupSize ?? ""} onChange={(e) => set("groupSize")(e.target.value)}>
             <option value="" disabled>
               Select group size
             </option>
@@ -713,14 +749,21 @@ function ResultScreen({ status, sendError }: { status: Status; sendError: string
       <span className={s.resultMark} data-tone="sage" aria-hidden="true">
         ◈
       </span>
-      <h1 className={`display ${s.resultTitle}`}>Not yet a match — but here&rsquo;s what we can offer.</h1>
+      {/* Not a rejection — the submission has already reached the team the
+         same as any enquiry (see app/api/tnc-intake/route.ts: it emails
+         regardless of routing). What this screen declines is a booked
+         CONSULTATION at the concierge tier, not the conversation itself,
+         and the copy has to say that plainly rather than reading as a
+         door closing. Client's direction, 27 Aug. */}
+      <h1 className={`display ${s.resultTitle}`}>Thank you — this has reached our team.</h1>
       <p className={s.resultBody}>
-        Top Nomads Club focuses on premium African travel. If your plans change, or you&rsquo;d like to
-        talk through what&rsquo;s possible at a different budget, our team is still glad to hear from you.
+        Our concierge consultations are built around a higher investment tier, so we
+        won&rsquo;t book a paid call for this one just yet. What you&rsquo;ve told us here still
+        reaches us as a genuine enquiry, the same as any other, and we reply to every one.
       </p>
       {sendError && <p className={s.resultWarning}>{sendError}</p>}
       <Link href="/enquire" className={s.resultCta}>
-        Send us an enquiry instead
+        Add more detail
       </Link>
       <p className={s.resultNote}>When your plans grow, so does our door. We&rsquo;ll be here.</p>
     </div>

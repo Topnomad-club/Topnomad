@@ -493,6 +493,58 @@ export const APPLY_TRUST = [
 /* Confirmed live by the client, 27 Aug — not a placeholder. */
 export const APPLY_BOOKING_URL = "https://calendly.com/topnomadsclub";
 
+/* --- dial codes, for the WhatsApp / Telegram field ------------------------
+   Not scoped to Africa — a Top Nomads Club applicant is anywhere in the
+   world, so this is a real international list, ISO-2 first so the flag can
+   be COMPUTED (regional-indicator Unicode) rather than hand-typed per row.
+   Ordered by dial code with the client's own market first. */
+export const DIAL_CODES = [
+  { iso: "NG", name: "Nigeria", code: "234" },
+  { iso: "GH", name: "Ghana", code: "233" },
+  { iso: "KE", name: "Kenya", code: "254" },
+  { iso: "ZA", name: "South Africa", code: "27" },
+  { iso: "EG", name: "Egypt", code: "20" },
+  { iso: "MA", name: "Morocco", code: "212" },
+  { iso: "TZ", name: "Tanzania", code: "255" },
+  { iso: "UG", name: "Uganda", code: "256" },
+  { iso: "SN", name: "Senegal", code: "221" },
+  { iso: "CI", name: "Côte d'Ivoire", code: "225" },
+  { iso: "ET", name: "Ethiopia", code: "251" },
+  { iso: "RW", name: "Rwanda", code: "250" },
+  { iso: "US", name: "United States", code: "1" },
+  { iso: "CA", name: "Canada", code: "1" },
+  { iso: "GB", name: "United Kingdom", code: "44" },
+  { iso: "IE", name: "Ireland", code: "353" },
+  { iso: "FR", name: "France", code: "33" },
+  { iso: "DE", name: "Germany", code: "49" },
+  { iso: "ES", name: "Spain", code: "34" },
+  { iso: "PT", name: "Portugal", code: "351" },
+  { iso: "IT", name: "Italy", code: "39" },
+  { iso: "NL", name: "Netherlands", code: "31" },
+  { iso: "BE", name: "Belgium", code: "32" },
+  { iso: "CH", name: "Switzerland", code: "41" },
+  { iso: "SE", name: "Sweden", code: "46" },
+  { iso: "NO", name: "Norway", code: "47" },
+  { iso: "DK", name: "Denmark", code: "45" },
+  { iso: "AE", name: "United Arab Emirates", code: "971" },
+  { iso: "SA", name: "Saudi Arabia", code: "966" },
+  { iso: "QA", name: "Qatar", code: "974" },
+  { iso: "IN", name: "India", code: "91" },
+  { iso: "PK", name: "Pakistan", code: "92" },
+  { iso: "CN", name: "China", code: "86" },
+  { iso: "JP", name: "Japan", code: "81" },
+  { iso: "KR", name: "South Korea", code: "82" },
+  { iso: "SG", name: "Singapore", code: "65" },
+  { iso: "MY", name: "Malaysia", code: "60" },
+  { iso: "AU", name: "Australia", code: "61" },
+  { iso: "NZ", name: "New Zealand", code: "64" },
+  { iso: "BR", name: "Brazil", code: "55" },
+  { iso: "MX", name: "Mexico", code: "52" },
+] as const;
+/* Nigeria first — the client's own market, and the entry most applicants
+   will actually want. */
+export const DEFAULT_DIAL_ISO = "NG";
+
 /* --- Social ------------------------------------------------------------
    Confirmed real by the client, 24 Aug. `key` selects the hand-drawn glyph
    in Footer.tsx — see that file for why these are not a stock icon set.   */

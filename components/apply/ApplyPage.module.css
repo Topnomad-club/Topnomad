@@ -741,6 +741,19 @@
     display: block;
   }
 
+  /* Back + Cancel + Continue already fill the width at this size — the
+     title wrapped to two lines fighting them for room, and Nav's own mark
+     right above already establishes what page this is. Dropped rather
+     than shrunk again; there was no size left to give it. */
+  .topBarTitle {
+    display: none;
+  }
+
+  .topBarActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
   .stepper {
     position: static;
     padding: 24px var(--pad) 0;
