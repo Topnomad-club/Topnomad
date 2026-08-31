@@ -32,4 +32,8 @@ export const duration = {
   settle: 0.9,
   panelIn: 0.38,
   panelOut: 0.42,
+  /* A full step/panel content swap (a wizard advancing, a tab changing) —
+     Emil's dropdown/modal range (200-500ms), distinct from `panelIn/Out`
+     which are specifically the page-transition's full-viewport cover. */
+  step: 0.28,
 } as const;

@@ -362,6 +362,137 @@ export const CONTACT = {
   phone: "+234 905 750 7003",
 } as const;
 
+/* ==========================================================================
+   /apply — "Request an Invitation." Source: TNC_Consultation_Form_v4.html,
+   the client's own content/logic spec, 27 Aug. A qualification funnel, not
+   a contact form: three steps (Profile → Itinerary → Investment), then a
+   budget-gated routing decision — book a consultation, or a soft decline.
+
+   WHATSAPP/TELEGRAM IS SCOPED TO THIS FORM ONLY, CONFIRMED with the client
+   27 Aug — it does not reverse the site-wide removal of WhatsApp as a
+   contact channel (25 Aug, see CONTACT above); this is a deliberate
+   exception for /apply's own decline-path promise, not a quiet regression
+   of that decision.
+
+   THE EMOJI ICONS IN THE SOURCE DOC ARE DROPPED. Nothing else on this site
+   uses emoji as iconography — Tours, Services, Academy all carry their own
+   distinctions in type and layout alone — and introducing them only here
+   would read as a different product bolting an unrelated form onto it. */
+export type ApplyStepId = "profile" | "itinerary" | "investment";
+
+export const APPLY_STEPS: { id: ApplyStepId; label: string; title: string; desc: string }[] = [
+  {
+    id: "profile",
+    label: "Profile",
+    title: "Tell us who you are",
+    desc: "We use this to prepare for your consultation and reach you on the right channel.",
+  },
+  {
+    id: "itinerary",
+    label: "Itinerary",
+    title: "Your Africa journey",
+    desc: "Help us understand the scope and purpose so we can match you with the right team.",
+  },
+  {
+    id: "investment",
+    label: "Investment",
+    title: "Your travel investment",
+    desc: "This helps us match you with the right service tier. Figures are per person, excluding international flights.",
+  },
+];
+
+export const APPLY_TRAVELLER_TYPES = [
+  {
+    value: "Program/Event Organizer",
+    label: "Program / Event Organiser",
+    hint: "Retreats, cultural events, group experiences",
+  },
+  {
+    value: "Business Tourist",
+    label: "Business Traveller",
+    hint: "Corporate, MICE, incentive travel",
+  },
+  {
+    value: "Leisure Tourist",
+    label: "Leisure Traveller",
+    hint: "Safari, culture, diaspora homecoming",
+  },
+] as const;
+
+export const APPLY_GROUP_SIZES = [
+  { value: "1", label: "Solo traveller" },
+  { value: "2-4", label: "2–4 travellers" },
+  { value: "5-9", label: "5–9 travellers" },
+  { value: "10-20", label: "10–20 (corporate / retreat)" },
+  { value: "20+", label: "20+ (MICE / large incentive)" },
+] as const;
+
+export const APPLY_PURPOSES = [
+  { value: "Conference/event", label: "Conference / Event" },
+  { value: "Business meetings", label: "Business Meetings" },
+  { value: "Cultural leisure", label: "Cultural & Leisure" },
+  { value: "Incentive trip", label: "Incentive / Reward" },
+] as const;
+
+export const APPLY_CONCERNS = [
+  { value: "Unreliable ground transport", label: "Unreliable ground transport, or being left by a driver" },
+  { value: "Accommodation bait-and-switch", label: "Accommodation bait-and-switch — a downgraded hotel" },
+  { value: "Safety and security", label: "Safety & security" },
+  { value: "Visa bureaucracy", label: "Visa / border bureaucracy" },
+  { value: "No local emergency contact", label: "No local emergency contact or backup plan" },
+  { value: "Poor infrastructure", label: "Poor infrastructure — electricity, roads" },
+] as const;
+export const APPLY_CONCERNS_MAX = 3;
+
+export const APPLY_BUDGETS = [
+  { value: "< $2k", label: "Under $2,000", hint: "Exploratory — access to free resources" },
+  { value: "$2k-$5k", label: "$2,000 – $5,000", hint: "Standard concierge service" },
+  { value: "$5k-$10k", label: "$5,000 – $10,000", hint: "VIP logistics & full audit" },
+  { value: "> $10k", label: "Above $10,000", hint: "White-glove, end-to-end management" },
+] as const;
+/* The routing gate — read by app/api/tnc-intake/route.ts, not just this
+   page, so the client and server can never disagree about who qualifies. */
+export const APPLY_MIN_QUALIFYING_BUDGET = "< $2k";
+
+export const APPLY_CONCIERGE_LEVELS = [
+  { value: "Essential", label: "Essential — non-negotiable" },
+  { value: "Highly valued", label: "Highly valued" },
+  { value: "Nice to have", label: "Nice to have" },
+] as const;
+
+export const APPLY_PREMIUM_SERVICES = [
+  { value: "Seamless transfers & vetted chauffeurs", label: "Seamless airport transfers & vetted chauffeurs" },
+  { value: "Vetted luxury accommodations", label: "Vetted accommodations with real-time quality checks" },
+  { value: "On-ground expert hosts", label: "On-ground expert hosts & private guides" },
+  { value: "Crisis management", label: "Crisis management & immediate backup" },
+  { value: "End-to-end group planning", label: "End-to-end planning for corporate groups" },
+] as const;
+
+export const APPLY_COUNTRIES = [
+  "Multi-country trip",
+  "Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi",
+  "Cabo Verde", "Cameroon", "Central African Republic", "Chad", "Comoros",
+  "Congo", "Côte d'Ivoire", "Djibouti", "Egypt", "Equatorial Guinea",
+  "Eritrea", "Eswatini", "Ethiopia", "Gabon", "Gambia", "Ghana", "Guinea",
+  "Guinea-Bissau", "Kenya", "Lesotho", "Liberia", "Libya", "Madagascar",
+  "Malawi", "Mali", "Mauritania", "Mauritius", "Morocco", "Mozambique",
+  "Namibia", "Niger", "Nigeria", "Rwanda", "Sao Tome and Principe",
+  "Senegal", "Seychelles", "Sierra Leone", "Somalia", "South Africa",
+  "South Sudan", "Sudan", "Tanzania", "Togo", "Tunisia", "Uganda",
+  "Zambia", "Zimbabwe",
+] as const;
+export const APPLY_DESTINATIONS_MAX = 3;
+
+export const APPLY_TRUST = [
+  "Every route audited. Every partner vetted before we recommend them.",
+  "A dedicated response team for the duration of your trip.",
+  "Compliance-first logistics for corporate, MICE, and high-net-worth travellers.",
+  "Invite-only membership. Not every application proceeds to consultation.",
+] as const;
+
+/* Confirmed live by the client, 27 Aug — not a placeholder. */
+export const APPLY_BOOKING_URL = "https://calendly.com/topnomadsclub";
+
 /* --- Social ------------------------------------------------------------
    Confirmed real by the client, 24 Aug. `key` selects the hand-drawn glyph
    in Footer.tsx — see that file for why these are not a stock icon set.   */
