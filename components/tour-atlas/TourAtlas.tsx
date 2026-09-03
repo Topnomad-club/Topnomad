@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getImageProps } from "next/image";
 import { useScroll, useMotionValueEvent } from "framer-motion";
 import { TOURS } from "@/lib/content";
-import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { usePageTransition } from "@/components/page-transition/PageTransition";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./TourAtlas.module.css";
 
@@ -71,7 +71,7 @@ export function TourAtlas() {
   const track = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const carousel = useRef<HTMLDivElement>(null);
-  const { open } = useEnquiry();
+  const { navigate } = usePageTransition();
 
   const { scrollYProgress } = useScroll({
     target: track,
@@ -286,9 +286,9 @@ export function TourAtlas() {
                 <MagneticButton
                   as="button"
                   className={s.cta}
-                  onClick={() => open({ topic: "trip", prefill: { tour: tour.title } })}
+                  onClick={() => navigate("/apply")}
                 >
-                  Enquire about {tour.title}
+                  Plan my trip
                 </MagneticButton>
               </div>
             </article>

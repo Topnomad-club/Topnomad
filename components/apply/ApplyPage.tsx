@@ -762,8 +762,8 @@ function ResultScreen({ status, sendError }: { status: Status; sendError: string
         reaches us as a genuine enquiry, the same as any other, and we reply to every one.
       </p>
       {sendError && <p className={s.resultWarning}>{sendError}</p>}
-      <Link href="/enquire" className={s.resultCta}>
-        Add more detail
+      <Link href="/#footer" className={s.resultCta}>
+        Follow our socials
       </Link>
       <p className={s.resultNote}>When your plans grow, so does our door. We&rsquo;ll be here.</p>
     </div>

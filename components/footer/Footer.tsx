@@ -78,6 +78,14 @@ function Glyph({ platform }: { platform: (typeof SOCIALS)[number]["key"] }) {
       </svg>
     );
   }
+  if (platform === "youtube") {
+    return (
+      <svg viewBox="0 0 26 26" width="20" height="20" aria-hidden="true">
+        <rect x="3" y="6" width="20" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <polygon points="11,9.5 17,13 11,16.5" {...common} />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 26 26" width="20" height="20" aria-hidden="true">
       <rect x="5.6" y="9" width="3.2" height="3.2" {...common} />
@@ -111,8 +119,24 @@ export function Footer() {
     section.current?.style.setProperty("--f", String(scrollYProgress.get()));
   }, [scrollYProgress]);
 
+  /* Arriving at /#footer (the apply result's "Follow our socials" link):
+     the browser's anchor jump runs before the scroll choreography inserts
+     its pin spacers, which then push the footer thousands of pixels below
+     where the jump landed — so re-anchor every frame until layout settles. */
+  useEffect(() => {
+    if (window.location.hash !== "#footer") return;
+    let raf = 0;
+    const start = performance.now();
+    const settle = () => {
+      section.current?.scrollIntoView({ block: "end" });
+      if (performance.now() - start < 1500) raf = requestAnimationFrame(settle);
+    };
+    settle();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   return (
-    <footer className={s.section} ref={section} aria-label="Site footer">
+    <footer id="footer" className={s.section} ref={section} aria-label="Site footer">
       <div className={s.mark} aria-hidden="true">
         <Image src="/brand/mark-color.png" alt="" width={512} height={529} sizes="60vw" />
       </div>

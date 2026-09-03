@@ -564,6 +564,11 @@ export const SOCIALS = [
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/topnomadsclub",
   },
+  {
+    key: "youtube",
+    label: "YouTube",
+    href: "https://www.youtube.com/channel/UCmrIweg7jXTPG8lwX44tr-A",
+  },
 ] as const;
 
 /* --- Enquiry ------------------------------------------------------------
@@ -588,8 +593,9 @@ export const SOCIALS = [
    for the form. */
 export type EnquiryTopic = "trip" | "group" | "academy" | "service" | "general";
 
+/* "A trip" is deliberately absent — trip planning routes to /apply now, and
+   EnquiryPage already folds any stale ?topic=trip URL into "general". */
 export const ENQUIRY_TOPICS: { value: EnquiryTopic; label: string }[] = [
-  { value: "trip", label: "A trip" },
   { value: "group", label: "A group or event" },
   { value: "academy", label: "Academy readiness training" },
   { value: "service", label: "A solo service" },
