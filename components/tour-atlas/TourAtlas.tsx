@@ -80,8 +80,9 @@ const SHOT = [
        other three's side-by-side pattern rather than the old top/bottom
        split.
 
-       `gap: "2in"` — client, 18 Sept: "create a 2 inch space between the
-       text and the image." The copy area starts on column line 7, the
+       `gap: "4in"` — client, 18 Sept: "create a 2 inch space between the
+       text and the image", then "add another 2 inches, it's too close
+       still" (4in total). The copy area starts on column line 7, the
        plate's own right edge, so the default `start` alignment (see
        `.copy` in the CSS module) would hug the words straight against the
        photograph — the same zero-gap case Makers & Markets already hit
@@ -91,7 +92,7 @@ const SHOT = [
        for a literal measurement, so `--gap` is a real CSS `margin-left`
        in inches (see `.copy`) — exact at any width, not proportional. */
     enter: 0.61, exit: 0.795,
-    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start", gap: "2in",
+    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start", gap: "4in",
     fx: "-24vw", fy: "0px", ox: "0px", oy: "-24vh",
   },
   {

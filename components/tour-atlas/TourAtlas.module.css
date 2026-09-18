@@ -148,12 +148,26 @@
      Client, 16 Sept: match The Rock Road's text-to-image distance. */
   justify-self: var(--cj, start);
   /* `--gap` — Canal and Calm only, client, 18 Sept: a literal "2 inch
-     space between the text and the image", not a proportional one. A
-     real `margin-left` in `in` units holds that measurement at any
-     viewport width, which `--cj`'s "push to the far end of a wide area"
-     trick (used above by Makers & Markets) does not — that one scales
-     with the column, this one is asked for as a fixed distance. */
-  margin-left: var(--gap, 0px);
+     space between the text and the image" (later doubled to 4in — "still
+     too close"), not a proportional one. A real `margin-left` in `in`
+     units holds that measurement at any viewport width, which `--cj`'s
+     "push to the far end of a wide area" trick (used above by Makers &
+     Markets) does not — that one scales with the column, this one is
+     asked for as a fixed distance.
+
+     CAPPED AT 55% — measured at 901px (the DESKTOP breakpoint's own
+     narrow end, already flagged tight elsewhere in this file): 4in of
+     fixed margin left the copy area's remaining width at ~118px, with
+     its right edge past the viewport edge and clipped by `.scene`'s
+     `overflow: hidden` — the text was not just cramped, part of it was
+     unreachable. A percentage margin on a grid item resolves against
+     that item's OWN grid area (CSS Grid's containing-block rule for grid
+     items), so `min()` against a percentage caps the gap relative to
+     the actual space this card has at any width, rather than against
+     the viewport as a whole. 55% reproduces the requested 4in almost
+     exactly at 1440px (384px asked, ~370px allowed) while still leaving
+     the text a readable column at 901px. */
+  margin-left: min(var(--gap, 0px), 55%);
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);
