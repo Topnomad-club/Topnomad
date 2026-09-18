@@ -1,449 +1,126 @@
 /* ==========================================================================
-   HOW IT RUNS — the Daylight-style scroll sequence.
+   HOW IT RUNS — REBUILT, 18 SEPT. See Route.tsx's own header for the full
+   account of what this replaces and why (an 850vh pinned photograph-orbit
+   system, rebuilt as a flowing grid after the client asked to mimic
+   godaylight.com's second section directly).
 
-   "The images are the theatre. The text is the anchor. The scroll is the
-   choreography."
-
-   One pinned stage. The central typography never moves; complete photographs
-   enter, settle, hold, and leave around it as the reader scrolls.
-
-   THE CORRECTION THIS REBUILD EXISTS FOR — §4, NEVER CHOP THE IMAGES.
-   The previous version placed each photograph into a grid band and filled it
-   with object-fit: cover, which cropped a 3:2 original down to roughly 2.4:1.
-   That is the "chopped, broken collage" the brief rules out. Now every plate
-   takes its own source aspect-ratio and the image is `contain` inside it, so
-   the whole frame survives. When a photograph needs to be smaller, it gets
-   smaller — it is never solved by cropping.
-
-   §15 · A QUIET CENTRAL ZONE, RESERVED.
-   The text owns 34%-66% of the width. Every plate is positioned so its far
-   edge stops short of that band, at every size — so no photograph can ever
-   cross behind the reading. That is a geometric guarantee, not a judgement
-   call about z-index.
-
-   §23 · The ground stays quiet cream. Colour is carried by the type, not by
-   a different backdrop behind every image; the photographs are the focus.
+   THE GRID LINES are the reference's own signature: a hairline crossing the
+   whole row, and a second hairline between the image tile and the copy.
+   `--rule-light` (app/globals.css) is this site's existing light-ground
+   hairline token — already used at this exact weight elsewhere — not a new
+   value introduced for this section.
    ========================================================================== */
 
-.track {
-  /* §19 — 71vh of scroll per visual state across twelve states, the top of
-     the range the brief allows. Raised from 63vh on the client's note that
-     the sequence should feel slower still as you scroll through it. */
-  height: 850vh;
-  position: relative;
+.section {
   background: var(--color-cream);
+  padding: 0 var(--pad);
 }
 
-.scene {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  background: var(--color-cream);
-  --j: 0;
-}
-
-/* --- §2 · the anchor -----------------------------------------------------
-   Dead centre, and it never moves sideways. Its width is the reserved zone
-   the photographs are kept out of. */
-.anchor {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  /* 34vw, not 38. The reserved band and the plate widths have to be solved
-     together: with the anchor at 38vw its left edge landed at x=446 while a
-     28vw plate inset 4% reached 461, so the photograph clipped the reading
-     zone by 15px. At 34vw the band starts at 475 and every plate below —
-     inset 3%, at most 29vw — stops at 461. */
-  width: min(34vw, 500px);
-  text-align: center;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* the six chapter statements, stacked in one place */
-.msgWrap {
-  position: relative;
-  height: clamp(78px, 11vh, 132px);
-}
-
-/* §14 · one thought replaced by another: the old lifts out, the new rises
-   in. Never a slideshow cross-fade. */
-.msg {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  display: flex;
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  font-size: clamp(30px, 4.4vw, 74px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--color-ink); /* 17.77 on cream */
-  text-wrap: balance;
+  gap: clamp(28px, 5vw, 64px);
+  padding: clamp(48px, 9vh, 96px) 0;
+  border-top: var(--rule-light);
 
-  --mi: clamp(0, calc((var(--j) - var(--mEnter)) / 0.022), 1);
-  --mo: clamp(0, calc((var(--j) - var(--mExit)) / 0.016), 1);
-  opacity: calc(var(--mi) - var(--mo));
-  transform: translateY(calc((1 - var(--mi)) * 8px - var(--mo) * 8px));
+  /* THE TRANSITION IN — a plain fade and a small rise, nothing scroll-
+     scrubbed and nothing that types itself out. Same tokens Partners.tsx
+     already uses for the same job (--duration-editorial/--ease-editorial),
+     not a new curve. */
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--duration-editorial) var(--ease-editorial),
+    transform var(--duration-editorial) var(--ease-editorial);
 }
 
-/* §16 · the supporting thought — smaller, quieter, and no metadata anywhere
-   near it. Twelve of these, one per state. */
-.thoughtWrap {
+.row:first-child {
+  border-top: 0;
+}
+
+.row[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* THE TWO-IMAGE FRAME — "you can have two polar opposite images in one
+   frame". One bordered tile, two photographs side by side with a hairline
+   between them, rather than either picking one image and dropping the
+   other or building a second, competing layout for a diptych. Both photos
+   keep their own source aspect ratio; `object-fit: cover` crops only what a
+   fixed frame height always must against two different source images. */
+.frame {
+  display: flex;
+  border: var(--rule-light);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.half {
+  flex: 1 1 0;
   position: relative;
-  height: clamp(64px, 9vh, 104px);
-  margin-top: clamp(12px, 2vh, 22px);
+  min-width: 0;
 }
 
-.thought {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  font-size: clamp(14px, 1.06vw, 17px);
-  line-height: 1.62;
-  color: var(--color-n700); /* 6.27 on cream */
-
-  --ti: clamp(0, calc((var(--j) - var(--tEnter)) / 0.018), 1);
-  --to: clamp(0, calc((var(--j) - var(--tExit)) / 0.014), 1);
-  opacity: calc(var(--ti) - var(--to));
-  transform: translateY(calc((1 - var(--ti)) * 7px - var(--to) * 7px));
+.half + .half {
+  border-left: var(--rule-light);
 }
 
-/* --- §5, §6, §7 · the photographs ---------------------------------------
-   Absolutely positioned, each with a deliberate place. The container takes
-   the SOURCE ratio, so `contain` has nothing to letterbox and the whole
-   photograph is always visible. */
-.plate {
-  position: absolute;
-  left: var(--l, auto);
-  right: var(--r, auto);
-  top: var(--t, auto);
-  bottom: var(--b, auto);
-  width: var(--w);
-  aspect-ratio: var(--ar);
-  z-index: 1;
-
-  /* §8 enter · §9 exit · §21 settle, all from one scroll scalar.
-       in    the entrance,     over ~0.032 of the journey  (~800ms)
-       set   the settle after it lands, ~0.008             (~250ms)
-       out   the exit,         over ~0.020                 (~450ms) */
-  --in: clamp(0, calc((var(--j) - var(--enter)) / 0.032), 1);
-  --set: clamp(0, calc((var(--j) - var(--enter) - 0.032) / 0.008), 1);
-  --out: clamp(0, calc((var(--j) - var(--exit)) / 0.02), 1);
-
-  opacity: calc(var(--in) - var(--out));
-  transform: translate(
-      calc((1 - var(--in)) * var(--fx) + var(--out) * var(--ox)),
-      calc((1 - var(--in)) * var(--fy) + var(--out) * var(--oy))
-    )
-    /* §21 — it overshoots by a hair and settles, so it reads as a print
-       being placed rather than a layer switching on. No bounce. */
-    scale(calc(1 - (1 - var(--in)) * 0.045 + (1 - var(--set)) * var(--in) * 0.009));
-
-  /* §22 — barely there. A photograph resting on the surface, not a card. */
-  box-shadow: 0 18px 40px -30px rgba(11, 11, 11, 0.5);
-}
-
-.plate img {
+.half img {
   width: 100%;
   height: 100%;
-  /* §4 — CONTAIN, never cover. The container already carries the source
-     ratio, so nothing letterboxes and nothing is cropped. */
-  object-fit: contain;
-  display: block;
+  object-fit: cover;
 }
 
-/* the per-state text is a mobile / reduced-motion affordance only. This has
-   to come BEFORE the two media blocks below, not after — an unconditional
-   rule of equal specificity placed later in the file wins the cascade
-   regardless of the media query, which is what silently defeated the mobile
-   block's own `display: block` and left every real mobile visitor with
-   twelve photographs and none of the narrative around them. */
-.stateMsg,
-.stateThought {
-  display: none;
+.copy {
+  max-width: 42ch;
 }
 
-/* ==========================================================================
-   §27 · TABLET — fewer positions, smaller plates, simpler movement.
-   ========================================================================== */
-
-@media (max-width: 1100px) and (min-width: 901px) {
-  .anchor {
-    width: min(46vw, 460px);
-  }
-
-  .plate {
-    width: calc(var(--w) * 0.86);
-  }
+/* The step label. `kicker` (global, app/globals.css) supplies the type
+   treatment; this only adds the spacing a bare kicker doesn't carry on its
+   own, matching how Faq.module.css and Journal.module.css already pair the
+   two. */
+.step {
+  margin: 0 0 clamp(10px, 1.6vh, 16px);
 }
 
-/* ==========================================================================
-   §27 · MOBILE — a swipeable filmstrip, not a miniature desktop collage
-   and not the flat vertical stack that briefly stood in for it.
-
-   WHAT WAS HERE: the twelve states became a plain column — photograph,
-   title, thought, next photograph — with (once fixed) a fade-in as each
-   neared the viewport. The client asked twice, naming this section
-   specifically alongside Story, for the LAYOUT itself to change, not for
-   the stack to arrive more gently. This is the same real answer as Tours:
-   `scroll-snap`, not a re-implemented drag, with a centred card at full
-   size/opacity and its neighbours receding — except the object here is a
-   photograph-and-caption filmstrip, not a product card, and the chapter
-   title lives OUTSIDE the deck in one running header that crossfades
-   (`.filmHead`) rather than printing on every card.
-   ========================================================================== */
-
-.carousel {
-  display: contents;
+.msg {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.017em;
+  color: var(--color-ink);
 }
 
-.filmHead,
-.dots {
-  display: none;
+.body {
+  margin: clamp(12px, 1.8vh, 18px) 0 0;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.62;
+  color: var(--color-n700);
+  max-width: 36ch;
 }
 
-@media (max-width: 900px) {
-  .track {
-    height: auto;
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: clamp(36px, 8vh, 56px) 0;
   }
 
-  .scene {
-    position: static;
-    height: auto;
-    overflow: visible;
-    display: block;
-    padding: clamp(56px, 10vh, 96px) 0;
+  .frame {
+    aspect-ratio: 4 / 3;
   }
 
-  .anchor {
-    display: none;
-  }
-
-  /* --- the running chapter caption --------------------------------------
-     Six spans stacked in one place, exactly the desktop `.msg` pattern —
-     only the trigger changes, from `--j` scroll progress to the deck's own
-     swipe position. Absolute + opacity cross-fade, never a slideshow slide. */
-  .filmHead {
-    display: block;
-    position: relative;
-    height: clamp(34px, 9vw, 44px);
-    margin: 0 var(--pad) clamp(20px, 4vh, 32px);
-    text-align: center;
-  }
-
-  .filmHeadMsg {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: clamp(22px, 6.4vw, 30px);
-    letter-spacing: -0.017em;
-    color: var(--color-ink);
-    opacity: 0;
-    transition: opacity 260ms var(--ease-ui);
-  }
-
-  .filmHeadMsg[data-active] {
-    opacity: 1;
-  }
-
-  /* --- the deck ----------------------------------------------------------
-     Same real scroll-snap the Tours deck uses — OS touch momentum, not a
-     re-implemented drag. */
-  .carousel {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    overflow-y: visible;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scroll-padding-inline: 8vw;
-    padding: 4px 8vw 4px;
-    scrollbar-width: none;
-  }
-
-  .carousel::-webkit-scrollbar {
-    display: none;
-  }
-
-  .state {
-    display: block;
-    flex: 0 0 84vw;
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
-
-    --cardScale: 1;
-    --cardOpacity: 1;
-    transform: scale(var(--cardScale));
-    opacity: var(--cardOpacity);
-    transition: transform 60ms linear;
-  }
-
-  /* The title is the running header now, not printed per card — a card
-     repeating "We research it." twice as you swipe between its own pair of
-     states would read as a stutter, the same duplicate-title problem
-     `data-repeat` solved for the old stack, solved here by removing the
-     title from the card entirely instead. */
-  .stateMsg {
-    display: none;
-  }
-
-  .stateThought {
-    display: block;
-    margin: clamp(14px, 3vh, 20px) 2px 0;
-    font-size: clamp(14px, 4vw, 16.5px);
-    line-height: 1.6;
-    color: var(--color-n700);
-  }
-
-  .plate {
-    position: static;
-    width: 100%;
-    aspect-ratio: var(--ar);
-    opacity: 1;
-    transform: none;
-    box-shadow: none;
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  /* --- the dot rail --------------------------------------------------------
-     Twelve slim dots, a wider gap opening before every even index — the
-     rail itself reads as "six pairs" without a number or a label. */
-  .dots {
-    display: flex;
-    align-items: center;
-    width: fit-content;
-    margin: clamp(18px, 4vh, 28px) auto 0;
-    position: relative;
-  }
-
-  .dot {
-    width: 12px;
-    height: 3px;
-    border-radius: 2px;
-    margin-right: 5px;
-    background: var(--color-n300, rgba(11, 11, 11, 0.16));
-  }
-
-  .dot[data-chapter-start] {
-    margin-left: 8px;
-  }
-
-  .dot[data-chapter-start]:first-child {
-    margin-left: 0;
-  }
-
-  .dotActive {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 12px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--color-ochre-700);
-    /* Pixel position, not a step multiple — Route.tsx measures the real
-       dots because the pairing above makes their spacing uneven on
-       purpose, unlike Tours' evenly-spaced four. */
-    transform: translateX(var(--dotX, 0px));
-    transition: transform 60ms linear;
+  .msg {
+    font-size: clamp(26px, 8vw, 36px);
   }
 }
-
-/* ==========================================================================
-   §28/§63 · REDUCED MOTION — the same twelve states, read down the page,
-   with nothing travelling. The narrative survives; the choreography does not.
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .track {
-    height: auto;
-  }
-
-  .scene {
-    position: static;
-    height: auto;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(46px, 8vh, 80px);
-    padding: clamp(56px, 10vh, 96px) var(--pad);
-  }
-
-  .anchor {
-    display: none;
-  }
-
-  /* The swipe deck is itself the choreography this preference removes —
-     back to the flat column, the running header and dot rail gone with it.
-     `.carousel` returns to `display: contents` so `.state` becomes a direct
-     flex child of `.scene`'s column again, exactly Tours' same override. */
-  .carousel {
-    display: contents;
-  }
-
-  .filmHead,
-  .dots {
-    display: none;
-  }
-
-  .stateMsg,
-  .stateThought {
-    display: block;
-  }
-
-  .stateMsg {
-    margin: 0 0 clamp(8px, 1.6vh, 14px);
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(28px, 4.4vw, 52px);
-    line-height: 1;
-    letter-spacing: -0.019em;
-    color: var(--color-ink);
-  }
-
-  .stateThought {
-    margin: 0 0 clamp(16px, 3vh, 24px);
-    font-size: clamp(14px, 1.06vw, 17px);
-    line-height: 1.6;
-    color: var(--color-n700);
-    max-width: 46ch;
-  }
-
-  /* Same repetition Route.tsx marks for mobile — reduced motion also stacks
-     every state, so the same "We research it." / "We research it." defect
-     shows here independent of viewport width. */
-  .state[data-repeat] .stateMsg {
-    display: none;
-  }
-
-  /* The mobile block's fade/rise is itself a transition some readers asked
-     to lose — the CONTENT still arrives as they scroll to it (Intersection
-     Observer doesn't care about motion preference), it simply stops moving
-     to get there. `flex`/`scroll-snap-*` are reset too: `.scene` is a
-     column flex container here, and the deck's `flex: 0 0 84vw` would
-     otherwise be read as a HEIGHT (flex-basis follows the main axis, which
-     is vertical in a column), not left over from a decision, just the
-     deck's own sizing leaking into a layout it no longer participates in. */
-  .state {
-    display: block;
-    flex: none;
+  .row {
     opacity: 1;
     transform: none;
     transition: none;
-    scroll-snap-align: none;
-  }
-
-  .plate {
-    position: static;
-    width: min(100%, 720px);
-    opacity: 1;
-    transform: none;
-    box-shadow: none;
   }
 }

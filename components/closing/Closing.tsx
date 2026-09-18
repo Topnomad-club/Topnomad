@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useScroll, useMotionValueEvent } from "framer-motion";
-import { CONTACT } from "@/lib/content";
+import { CONTACT, START } from "@/lib/content";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { track } from "@/components/analytics/Analytics";
@@ -30,13 +30,18 @@ import s from "./Closing.module.css";
    underneath it (email, phone), because those stay real contact details
    even once the form is the primary path.
 
-   CALENDLY — client brief, 16 Sept, merge of / and /start: position 14 of
-   the merged page is "CLOSING + CALENDLY", the Calendly embed the retired
-   /start route carried in its own final section (see components/closing/
-   Calendly.tsx, moved here verbatim from StartCalendly.tsx). It renders
-   right after the primary CTA below — an alternate path for a visitor who
-   would rather pick a call time than fill the form, offered next to the
-   primary path, not instead of it.
+   CALENDLY — RETIMED FROM ITS OWN SECTION INTO THIS ROW, 18 SEPT: "the
+   calendar view is broken, just make it a button that links to Calendly."
+   It used to render below the primary CTA as a whole embedded-widget block
+   (see components/closing/Calendly.tsx for the full account of what that
+   was and why it's gone); it is now a second, outlined button sitting in
+   `.acts` beside "Send an Enquiry" — same row, same size, same MagneticButton
+   anatomy, distinguished only by fill vs. outline, which is what lets a
+   visitor read the pair as one decision ("fill a form, or book a call
+   directly") without either option competing with the other for the whole
+   width of the section. `.calendlyNote` underneath is the one piece of
+   reassurance copy that survived the old block, doing the same job right
+   under the button that it used to do three lines above a widget.
 
    GA4 — this section's CTA fires cta_click with location: "closing" (see
    components/analytics/Analytics.tsx for the full three-event account).
@@ -95,9 +100,11 @@ export function Closing() {
           >
             Send an Enquiry
           </MagneticButton>
+
+          <Calendly />
         </div>
 
-        <Calendly />
+        <p className={s.calendlyNote}>{START.calendly.note}</p>
 
         {/* Reachable, at reading size, as part of the composition. Not a
             ruled strip of 10px metadata at the foot of the page. */}

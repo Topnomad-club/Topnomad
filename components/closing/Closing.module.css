@@ -91,6 +91,24 @@
   transform: translateY(calc((1 - var(--in)) * 12px));
 }
 
+/* The Calendly button's own reassurance line — "Complimentary, 30 minutes."
+   Same arrival cue as `.acts` (not a beat later): it reads as part of the
+   row it sits under, not as its own separate arrival, which is what keeps
+   it feeling like a caption rather than a fourth thing on the page to wait
+   for. Same low-opacity, tracked-caps treatment `.note` already used on the
+   old embedded block (components/closing/Calendly.module.css, 16 Sept),
+   carried over rather than reinvented. */
+.calendlyNote {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(246, 243, 237, 0.62);
+
+  --in: clamp(0, calc((var(--c) - 0.62) / 0.16), 1);
+  opacity: var(--in);
+}
+
 /* Cream fill, ink label — the treatment that survives on a dark ground.
    Cream against savanna-900 is 11.86 as a surface and ink on cream is 17.77.
    The site's ochre CTA has now failed as a surface on sage (2.49),
@@ -99,6 +117,15 @@
   display: inline-flex;
   align-items: center;
   padding: 15px 26px;
+  /* Transparent, matching Calendly.module.css's `.ghost` border width
+     exactly (18 Sept, when that button joined this row) — not decorative.
+     Without it the two buttons' padding and font are identical but `.ghost`
+     is 2px taller, because its real 1px top+bottom border adds height this
+     rule otherwise doesn't. A same-row pair reading as one deliberate
+     choice needs its two options the same size; an invisible border is the
+     standard way to give a borderless sibling the exact box a bordered one
+     has. */
+  border: 1px solid transparent;
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
@@ -187,6 +214,7 @@
   .title,
   .body,
   .acts,
+  .calendlyNote,
   .reach,
   .sign {
     opacity: 1;

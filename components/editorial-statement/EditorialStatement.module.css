@@ -53,8 +53,24 @@
    documented 11.86.
    ========================================================================== */
 
+/* SHORTENED, 18 SEPT — client: "after Pan-African Psychology Union there's
+   too much white space below." Measured what that actually was: the ground
+   changes and the dance opens quickly (by --q 0.08 the crop has already
+   started), so the field itself isn't the problem. The problem is that 520vh
+   of scroll (5.2 screens) carries almost no TEXT until the closing beat near
+   the very end — most of it is the dance holding, then retreating, with
+   only "Unforgettable experiences." in between. A visitor scrolling past
+   Partners into that stretch is scrolling a long way through very little to
+   read, which is exactly what reads as dead space even though the ground is
+   dark, not literally blank.
+
+   520vh -> 380vh (a proportional cut, not a rewrite of the phase map: every
+   cue elsewhere in this file is a fraction of --q, so shortening the track
+   compresses the whole sequence at the same relative pacing — the dance
+   still opens at the same POINT in the journey, it simply takes less real
+   scrolling to get there). See the matching mobile cut below. */
 .track {
-  height: 520vh;
+  height: 380vh;
   position: relative;
   /* The cream the field rises over. §16 step 1: the page becomes quiet
      first — at --q 0 this is all the visitor can see. */
@@ -212,13 +228,24 @@
 }
 
 /* ==========================================================================
-   THE CLOSING BEAT — new, 16 Sept. Header (BEAT, promoted, not invented —
-   see EditorialStatement.tsx), then the compliance copy typed underneath it.
-   Centred, at roughly the old .quote's scale and position, because this is
-   now the scene's actual closing statement — the thing left on screen when
-   the pin releases — even though its tone is deliberately quieter than the
-   pull quote it replaced.
-   ========================================================================== */
+   THE CLOSING BEAT — new, 16 Sept; ENTRANCE REBUILT, 18 SEPT. Header (BEAT,
+   promoted, not invented — see EditorialStatement.tsx), then the compliance
+   copy underneath it. Centred, at roughly the old .quote's scale and
+   position, because this is now the scene's actual closing statement — the
+   thing left on screen when the pin releases — even though its tone is
+   deliberately quieter than the pull quote it replaced.
+
+   THIS USED TO TYPE ITSELF OUT, character by character, on a JS clock, with
+   a blinking cursor. Client, 18 Sept, having seen it: "terrible transition
+   in, not literal typing animation... just a modern transition in." Gone —
+   `.finalHeader` and `.finalBody` now animate exactly the way `.aside` and
+   `.cite` already do above in this same file: a `--q`-driven opacity and a
+   small translateY, nothing more. `.final` itself still gates when the pair
+   is ELIGIBLE to appear (once the dance and the idea have retreated); each
+   child then has its OWN slightly later cue, so the header visibly settles
+   a beat before the body follows it in — the one piece of the old staged
+   feel worth keeping, done here with two clamp() formulas instead of a
+   state machine. */
 
 .final {
   position: absolute;
@@ -229,13 +256,7 @@
   margin: 0;
   text-align: center;
   color: var(--color-cream);
-
-  /* Arrives once the dance and the idea have fully retreated (--pOut/--aOut
-     reach 1 at .58); does not need its own exit, since it is on screen when
-     the pin hands off at --q 1. */
-  --in: clamp(0, calc((var(--q) - 0.58) / 0.06), 1);
-  opacity: var(--in);
-  transform: translateY(calc(-50% + (1 - var(--in)) * 22px));
+  transform: translateY(-50%);
 }
 
 .finalHeader {
@@ -243,6 +264,13 @@
   font-size: clamp(22px, 2.6vw, 38px);
   line-height: 1.14;
   letter-spacing: -0.014em;
+
+  /* Arrives once the dance and the idea have fully retreated (--pOut/--aOut
+     reach 1 at .58); does not need its own exit, since it is on screen when
+     the pin hands off at --q 1. */
+  --in: clamp(0, calc((var(--q) - 0.58) / 0.06), 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 16px));
 }
 
 .finalBody {
@@ -251,59 +279,21 @@
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.62;
   color: rgba(246, 243, 237, 0.9); /* 10.1 on savanna-900, matches asideBody */
+
+  /* Starts settling a beat after the header (.64 vs .58) so the two read as
+     one thing arriving in sequence, not two independent fades that happen
+     to overlap. */
+  --in: clamp(0, calc((var(--q) - 0.64) / 0.06), 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 14px));
 }
 
+/* Deliberately NOT display:block — the line break between the two sentences
+   is the explicit <br/> in EditorialStatement.tsx's JSX; making this block
+   as well would double it into a blank line. This class exists only as a
+   key-bearing wrapper for React's list rendering. */
 .sentence {
-  margin: 0 0 0.5em;
-}
-
-.sentence:last-child {
-  margin-bottom: 0;
-}
-
-/* Not yet reached by the typing clock — invisible, but present in normal
-   flow. Opacity only, never a layout property (width, display): the text
-   has to reflow and wrap exactly like ordinary text from the very first
-   render, since a scroll-scrubbed reveal that made characters take up zero
-   width until "typed" would need JS to keep a trailing cursor correctly
-   positioned against a wrapping paragraph, and would need re-measuring on
-   every resize. See EditorialStatement.tsx's header for the fuller account
-   of why this beat is time-based rather than scroll-scrubbed at all. */
-.char {
-  opacity: 0;
-}
-
-/* The typing "pop". `steps(1, end)` is an instant flip, not a fade — real
-   typewriter characters appear all at once, they do not ease in. `--d`,
-   set inline per character in EditorialStatement.tsx, staggers WHEN each
-   one flips; once flipped there is nothing left to animate, so re-renders
-   after a character has appeared cost nothing and cannot re-trigger it. */
-.charActive {
-  opacity: 1;
-  transition: opacity 1ms steps(1, end);
-  transition-delay: var(--d, 0ms);
-}
-
-/* THE CURSOR. Gold, matching the trim colour used elsewhere in this scene's
-   earlier bullet treatment; a vertical bar, not a block, since a full block
-   cursor would sit on top of whichever character it follows rather than
-   beside it. Blinks on a plain fixed interval — this is decorative chrome,
-   not scroll-driven, so it is the one animation in this file with no --q in
-   it at all. */
-.cursor {
-  display: inline-block;
-  width: 0.06em;
-  height: 0.9em;
-  margin-left: 0.06em;
-  background: var(--color-gold);
-  animation: blink 750ms steps(1, end) infinite;
-  vertical-align: -0.12em;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+  display: inline;
 }
 
 /* ==========================================================================
@@ -314,8 +304,12 @@
    ========================================================================== */
 
 @media (max-width: 900px) {
+  /* Same proportional cut as the desktop rule above, 18 Sept: 420vh -> 300vh
+     (matching ratio: 520->380 desktop). Mobile is where "too much scrolling
+     through nothing" is felt hardest — a phone's viewport is shorter, so the
+     same vh figure is more actual scroll gesture per screen of content. */
   .track {
-    height: 420vh;
+    height: 300vh;
   }
 
   .finalHeader {
@@ -381,7 +375,9 @@
   .figure,
   .plate,
   .aside,
-  .final {
+  .final,
+  .finalHeader,
+  .finalBody {
     position: static;
     opacity: 1;
     transform: none;
@@ -391,22 +387,5 @@
   .plate {
     height: auto;
     width: min(84vw, 460px);
-  }
-
-  /* THE CLOSING BEAT, STATIC. §47's rule is "a designed resting state, not
-     an absence" — the compliance copy renders fully typed immediately
-     rather than waiting on the timing clock in EditorialStatement.tsx
-     (which also checks this same media query and skips straight to done,
-     so the two are never actually in conflict; this is the visual
-     guarantee even if that check were ever removed). No cursor: a static
-     composition has nothing left to type. */
-  .char,
-  .charActive {
-    opacity: 1;
-    transition: none;
-  }
-
-  .cursor {
-    display: none;
   }
 }

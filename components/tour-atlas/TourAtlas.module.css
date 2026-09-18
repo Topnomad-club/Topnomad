@@ -244,8 +244,29 @@
 }
 
 @media (max-width: 900px) {
+  /* CONTAINS THE CAROUSEL'S OWN BLEED — 18 Sept, client: "for mobile the
+     entire site should be fixed, not draggable at the sides... swiping and
+     seeing white space or nav content is banned."
+
+     `.carousel` below deliberately extends past its parent by `--pad` on
+     each side (`margin: 0 calc(var(--pad) * -1)`) so its cards can bleed to
+     the true viewport edge — a standard, correct technique for a full-bleed
+     mobile deck. The bug was never that bleed; it was that nothing local
+     STOPPED it there. Without this rule the oversized box propagated all
+     the way up to `<html>`, so the PAGE's own scrollWidth exceeded its
+     clientWidth by exactly `--pad` (measured: 18px at 375px), and
+     app/globals.css's `overflow-x: clip` on `body` was the only thing
+     between that and a horizontally draggable page — a global backstop
+     doing a job this section should have done for itself, and one iOS
+     Safari's touch rubber-banding has a documented history of not fully
+     respecting for `clip` the way it does for `hidden`. `hidden`, not
+     `clip`, is safe here specifically because nothing inside TourAtlas is
+     `position: sticky` on mobile — `.scene` two rules down is already
+     `position: static` — so none of the reason `body` had to avoid `hidden`
+     applies inside this one section. */
   .track {
     height: auto;
+    overflow-x: hidden;
   }
 
   .scene {

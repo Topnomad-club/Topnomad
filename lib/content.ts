@@ -1100,11 +1100,17 @@ export const START = {
      ApplyPage.tsx's own result screen states about the same booking link
      ("Complimentary · 30 minutes"), restated without the mid-dot per this
      file's no-em-dash-family punctuation rule. No new claim about the call
-     is invented here. */
+     is invented here.
+
+     TRIMMED, 18 SEPT — client: "the calendar view is broken, just make it a
+     button that links to Calendly." components/closing/Calendly.tsx no
+     longer embeds Calendly's inline widget at all (see that file for the
+     full account of why); `title` is now the button's own label rather than
+     a heading over an iframe, and `note` is the short reassurance caption
+     under it. `body` and `fallback` existed only to frame or rescue the
+     embed and have no role left — dropped rather than kept unused. */
   calendly: {
     title: "Or book a call directly.",
-    body: "Prefer to talk it through first? Pick a time below.",
     note: "Complimentary, 30 minutes.",
-    fallback: "Open the booking page directly",
   },
 } as const;

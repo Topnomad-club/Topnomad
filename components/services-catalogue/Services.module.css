@@ -89,7 +89,10 @@
   background: none;
   cursor: pointer;
   margin: 0;
-  padding: clamp(2px, 0.5vh, 6px) 0;
+  /* clamp(2px,…) -> clamp(6px,…), 18 Sept touch-target audit — same reasoning
+     as Academy.module.css's `.stage`: padding only, so the large-type tab
+     list keeps its own visual rhythm and only gains invisible tap area. */
+  padding: clamp(6px, 1vh, 10px) 0;
   font-family: var(--font-display);
   font-weight: 400;
   /* one size for all of them, so selecting never reflows the composition */
