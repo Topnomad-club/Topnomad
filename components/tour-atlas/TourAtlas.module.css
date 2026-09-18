@@ -169,13 +169,17 @@
      the text a readable column at 901px. */
   margin-left: min(var(--gap, 0px), 55%);
   /* `--lift` — Canal and Calm only, client, 18 Sept: "move the text up
-     by 3 inches." Same fixed-measurement request as `--gap`, same
-     narrow-width risk: uncapped, a 3in negative margin-top can lift the
-     copy clear past the top of its own grid area (and the plate's) at
-     901px. Capped the same way, against the item's own containing
-     block — `max()` because the value is negative, so the cap is a
-     floor, not a ceiling. */
-  margin-top: max(var(--lift, 0px), -55%);
+     by 3 inches", then another 4in on top (7in total, see the SHOT
+     table). A negative margin-top moving the copy UP is bounded by
+     available HEIGHT, not width — unlike `--gap`, so this cap is in
+     `vh`, not `%` (a `%` margin resolves against the containing
+     block's WIDTH even for a vertical property, which would cap this
+     against the wrong dimension entirely). Measured: at a 900px-tall
+     viewport, the copy's natural (unlifted) position sits ~535px below
+     `.scene`'s own top edge, where `.scene`'s `overflow: hidden` starts
+     clipping — 55vh leaves a real margin below that ceiling at ordinary
+     viewport heights while still allowing most of the requested lift. */
+  margin-top: max(var(--lift, 0px), -55vh);
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);

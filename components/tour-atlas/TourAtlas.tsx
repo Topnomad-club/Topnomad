@@ -92,14 +92,15 @@ const SHOT = [
        for a literal measurement, so `--gap` is a real CSS `margin-left`
        in inches (see `.copy`) — exact at any width, not proportional.
 
-       `lift: "-3in"` — client, 18 Sept: "move the text up by 3 inches."
-       Same reasoning as `--gap`: a real `margin-top` in inches, capped in
-       the CSS module the same way and for the same reason (901px is
-       this layout's own tight breakpoint; an uncapped fixed offset that
-       is safe at 1440px can push the copy above the plate's own top edge
-       at a shorter viewport). */
+       `lift: "-7in"` — client, 18 Sept: "move the text up by 3 inches",
+       then "lift the canal and calm text another 4 inches up" (3in + 4in
+       = 7in total). Same reasoning as `--gap`: a real `margin-top` in
+       inches, capped in the CSS module the same way and for the same
+       reason (901px is this layout's own tight breakpoint; an uncapped
+       fixed offset that is safe at 1440px can push the copy above the
+       plate's own top edge at a shorter viewport). */
     enter: 0.61, exit: 0.795,
-    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start", gap: "4in", lift: "-3in",
+    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start", gap: "4in", lift: "-7in",
     fx: "-24vw", fy: "0px", ox: "0px", oy: "-24vh",
   },
   {
