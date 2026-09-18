@@ -6,14 +6,75 @@ import { Nav } from "@/components/navigation/Nav";
 import { Footer } from "@/components/footer/Footer";
 import { DateRangeField } from "./DateRangeField";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
+import { track } from "@/components/analytics/Analytics";
 import {
   CONTACT,
   ENQUIRY_FIELDS,
   ENQUIRY_INTRO,
   ENQUIRY_TOPICS,
+  ENQUIRY_TOPIC_LABELS,
   type EnquiryTopic,
 } from "@/lib/content";
 import s from "./EnquiryPage.module.css";
+
+/* ENQUIRY_TOPICS is only the SELECTABLE subset now (founder's revision list,
+   item 7, 15 Sept — see lib/content.ts). "academy" and "general" are real
+   topics still reached directly by CTAs elsewhere on the site, so validity
+   of an incoming `?topic=` has to be checked against the full topic set
+   (ENQUIRY_INTRO has an entry per EnquiryTopic), not against the dropdown.
+   "trip" is deliberately excluded even though it has an ENQUIRY_INTRO entry —
+   it used to route to /apply, and no live CTA opens `topic: "trip"` any more
+   (strategy review item 11, 15 Sept, repointed "Plan Your Trip"/"Plan my
+   trip" at "general" instead — see Nav.tsx, TourAtlas.tsx). This just folds
+   any stale ?topic=trip URL into "general", exactly as it did before this
+   file's dropdown was trimmed. */
+function isReachableTopic(value: string | null): value is EnquiryTopic {
+  return !!value && value !== "trip" && value in ENQUIRY_INTRO;
+}
+
+/* Stale topics that still have to resolve to something sensible, because
+   URLs outlive the forms that generated them. A visitor can have a
+   `?topic=group` link in a sent email, a browser history entry or a
+   bookmark from before 16 Sept, when the client merged the group/event form
+   into "Services" ("group size would fall under which service" — see
+   ENQUIRY_TOPICS in lib/content.ts). "group" is no longer an EnquiryTopic at
+   all, so without this it would fail `isReachableTopic` and silently land
+   them on the catch-all "general" form — technically working, but stripped
+   of the service and size questions they were on their way to answer.
+   Mapping it to its successor keeps those links meaningful. */
+const RETIRED_TOPICS: Record<string, EnquiryTopic> = {
+  group: "service",
+};
+
+function resolveTopic(value: string | null): EnquiryTopic {
+  if (value && RETIRED_TOPICS[value]) return RETIRED_TOPICS[value];
+  return isReachableTopic(value) ? value : "general";
+}
+
+/* Fallback label for a topic a visitor can land on directly but can no
+   longer pick from the dropdown (see ENQUIRY_TOPICS in lib/content.ts).
+   Without this, a visitor arriving via the Academy CTA would see a
+   <select> whose value matches no <option> — React renders that blank, so
+   the form would silently stop announcing what it's actually for.
+   Rendering the option keeps the label honest; leaving it out of
+   ENQUIRY_TOPICS still means the visitor can't pick it, only switch away
+   from it.
+
+   READS FROM THE SAME MAP THE SERVER USES NOW (ENQUIRY_TOPIC_LABELS,
+   lib/content.ts, 18 Sept) — this used to keep its own small copy
+   (`UNLISTED_TOPIC_LABELS`), which was exactly the kind of drift that let
+   the server-side lookup fall out of sync with what this page actually
+   accepts. One map, read by both.
+
+   "general" doesn't need an entry rendered here even though the shared map
+   has one — founder's revision list item 9 (15 Sept) made "general" its own
+   dedicated form, and the topic <select> is not rendered at all when
+   topic === "general" (see below), so there is no <option> for it to
+   mislabel. Only "academy" still shares the page with a visible, switchable
+   dropdown. */
+const UNLISTED_TOPIC_LABELS: Partial<Record<EnquiryTopic, string>> = {
+  academy: ENQUIRY_TOPIC_LABELS.academy,
+};
 
 /* ==========================================================================
    /enquire — the page every button on the site now leads to. See
@@ -41,10 +102,16 @@ export function EnquiryPage() {
   const params = useSearchParams();
   const { navigate } = usePageTransition();
 
-  const initialTopic = (params.get("topic") as EnquiryTopic) || "general";
-  const [topic, setTopic] = useState<EnquiryTopic>(
-    ENQUIRY_TOPICS.some((t) => t.value === initialTopic) ? initialTopic : "general"
-  );
+  const requestedTopic = params.get("topic");
+  const [topic, setTopic] = useState<EnquiryTopic>(resolveTopic(requestedTopic));
+
+  /* How many topics this visitor could actually switch between: the
+     selectable list, plus their own current topic when it is an unlisted one
+     rendered purely so the field can show the right label. Drives whether the
+     topic select is worth rendering at all, see below. */
+  const isListed = ENQUIRY_TOPICS.some((t) => t.value === topic);
+  const switchableTopicCount =
+    ENQUIRY_TOPICS.length + (!isListed && UNLISTED_TOPIC_LABELS[topic] ? 1 : 0);
   const [values, setValues] = useState<Record<string, string>>(() => {
     const v = emptyValues();
     for (const [k, val] of params.entries()) if (!CORE_KEYS.has(k)) v[k] = val;
@@ -84,6 +151,12 @@ export function EnquiryPage() {
         body: JSON.stringify({ topic, ...values }),
       });
       if (!res.ok) throw new Error();
+      // GA4 — lead_submit fires ONLY here, a real successful send. It never
+      // fires from the honeypot short-circuit above (that is a spam trap
+      // showing a bot a fake success, not a real lead) and never from the
+      // catch block below. See components/analytics/Analytics.tsx for the
+      // full three-event account.
+      track("lead_submit");
       setStatus("success");
     } catch {
       setStatus("idle");
@@ -146,21 +219,48 @@ export function EnquiryPage() {
                   onChange={(e) => setField("company", e.target.value)}
                 />
 
-                <label className={s.field}>
-                  <span className={s.label}>What&rsquo;s this about</span>
-                  <span className={s.selectWrap}>
-                    <select
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value as EnquiryTopic)}
-                    >
-                      {ENQUIRY_TOPICS.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
+                {/* Founder's revision list item 9 (15 Sept): "Send an enquiry
+                    should have its own form" — the "general" topic reached from
+                    Closing's "Send an Enquiry" and the Footer CTA. A visitor who
+                    clicked that button has already said what they want; a
+                    dropdown inviting them to reclassify themselves is exactly
+                    the "one generic form with a selector" problem ENQUIRY_INTRO's
+                    own comment above complains about. Every other topic still
+                    reaches this page with the selector intact, so a visitor who
+                    landed on "group" or "service" (or "academy", which keeps its
+                    UNLISTED_TOPIC_LABELS fallback above) can still switch. */}
+                {/* A SELECT WITH ONE OPTION IS NOT A CHOICE. Merging the
+                    group/event form into Services on 16 Sept left
+                    ENQUIRY_TOPICS with a single entry, so a visitor on the
+                    Services form saw a dropdown they could open, read, and
+                    close again having changed nothing. It is only worth
+                    rendering when there is somewhere else to go: that means
+                    more than one selectable topic, or an unlisted topic like
+                    Academy that needs its own option rendered so it can
+                    switch AWAY (see UNLISTED_TOPIC_LABELS above). If the
+                    client later adds a second topic this reappears on its
+                    own, with no change here. */}
+                {topic !== "general" && switchableTopicCount > 1 && (
+                  <label className={s.field}>
+                    <span className={s.label}>What&rsquo;s this about</span>
+                    <span className={s.selectWrap}>
+                      <select
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value as EnquiryTopic)}
+                      >
+                        {!ENQUIRY_TOPICS.some((t) => t.value === topic) &&
+                          UNLISTED_TOPIC_LABELS[topic] && (
+                            <option value={topic}>{UNLISTED_TOPIC_LABELS[topic]}</option>
+                          )}
+                        {ENQUIRY_TOPICS.map((t) => (
+                          <option key={t.value} value={t.value}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </select>
+                    </span>
+                  </label>
+                )}
 
                 <div className={s.row}>
                   <label className={s.field}>
@@ -204,9 +304,18 @@ export function EnquiryPage() {
                       </label>
                     ) : f.type === "select" ? (
                       <label className={s.field}>
-                        <span className={s.label}>{f.label}</span>
+                        <span className={s.label}>
+                          {f.label}
+                          {/* `required` — 18 Sept, "on every form enforce
+                              validation." Reads lib/content.ts's own flag,
+                              the same one app/api/enquiry/route.ts now
+                              checks server-side, so a field that stops a
+                              visitor here stops a direct API request too. */}
+                          {f.required && <span className={s.req}> *</span>}
+                        </span>
                         <span className={s.selectWrap}>
                           <select
+                            required={f.required}
                             value={values[f.key] ?? ""}
                             onChange={(e) => setField(f.key, e.target.value)}
                           >
@@ -223,9 +332,13 @@ export function EnquiryPage() {
                       </label>
                     ) : (
                       <label className={s.field}>
-                        <span className={s.label}>{f.label}</span>
+                        <span className={s.label}>
+                          {f.label}
+                          {f.required && <span className={s.req}> *</span>}
+                        </span>
                         <input
                           type="text"
+                          required={f.required}
                           placeholder={f.placeholder}
                           value={values[f.key] ?? ""}
                           onChange={(e) => setField(f.key, e.target.value)}

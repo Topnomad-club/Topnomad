@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { APPLY_MIN_QUALIFYING_BUDGET, CONTACT } from "@/lib/content";
+import { APPLY_MIN_QUALIFYING_BUDGET, CONTACT, EMAIL_RE } from "@/lib/content";
 
 /* ==========================================================================
    /apply's endpoint. Mirrors app/api/enquiry/route.ts — same env var, same
@@ -42,10 +42,16 @@ export async function POST(req: Request) {
   const whatsapp = (body.whatsapp ?? "").trim();
   const budget = (body.budget ?? "").trim();
 
-  if (!name || !email || !whatsapp || !budget) {
+  /* WhatsApp/Telegram made optional per strategy review item 13, 15 Sept:
+     "email should be the only required contact field" across every lead
+     form on the site. `whatsapp` is still read and forwarded below when
+     given, but no longer gates the request — must match the client-side
+     validator in components/apply/ApplyPage.tsx or a visitor who passes
+     the form gets a server error the UI never warned them about. */
+  if (!name || !email || !budget) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Invalid email." }, { status: 400 });
   }
 
@@ -69,7 +75,7 @@ export async function POST(req: Request) {
     `Routing: ${routing}`,
     `Name: ${name}`,
     `Email: ${email}`,
-    `WhatsApp/Telegram: ${whatsapp}`,
+    whatsapp ? `WhatsApp/Telegram: ${whatsapp}` : null,
     body.traveller_type ? `Traveller type: ${body.traveller_type}` : null,
     body.destinations ? `Destinations: ${body.destinations}` : null,
     body.group_size ? `Group size: ${body.group_size}` : null,
@@ -90,10 +96,12 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
   try {
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
-      from: "Top Nomad applications <onboarding@resend.dev>",
+      // Verified domain sender, per revision item 12 — requires topnomads.club
+      // to be verified in the Resend dashboard; sends fail until it is.
+      from: "Top Nomad applications <info@topnomads.club>",
       to: CONTACT.email,
       replyTo: email,
-      subject: `New application — ${routing === "VALIDATED" ? "qualified" : "not qualified"} (${name})`,
+      subject: `New application: ${routing === "VALIDATED" ? "qualified" : "not qualified"} (${name})`,
       text: lines.join("\n"),
       html,
     });

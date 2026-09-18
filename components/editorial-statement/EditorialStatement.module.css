@@ -12,20 +12,37 @@
    with the video emerging out of the quote's own space, and the whole thing
    is driven by a single scroll scalar --q the way Story is driven by --p.
 
-   §16's order, and where each step lives:
-     .00-.14  1-3  the field arrives · the ground changes · space expands
-     .16-.40   4-5  the quote resolves through its own mask, line by line
-     .42-.48   7    the second beat lands under it
-     .48-.58   8    the statement simply HOLDS, complete and still
-     .58-.66        the typography leaves entirely (§17)
-     .66-.80   6    the video opens out of a slit where the words were
-     .80-.93   8    the caption, and the footage holds
-     .86-1.0   9    the plate expands and the scene hands off (§42)
+   RETIMED, 16 SEPT — client: "after the 'Unforgettable experiences' text
+   animates then animate in [the compliance copy]... as a block... like a
+   typewriter." The compliance copy no longer opens the scene; it closes it.
+   §16's original order put the quote first because the quote WAS this
+   scene's reason for existing. Once the quote's content changed (16 Sept,
+   same day, earlier instruction) to three lines of exclusivity fine print,
+   opening the scene with it stopped making sense — fine print announced as
+   loudly as a pull quote reads as a mismatch between form and content. This
+   retime fixes the mismatch by moving it to where fine print belongs: last,
+   quiet, after the actual pitch.
 
-   RETIMED WHEN THE QUOTE WENT FROM TWO LINES TO THREE. The third line does
-   not finish rising until .40, so every later phase moved back with it —
-   leaving the cues where they were would have started the quote's exit
-   while its last line was still arriving.
+   Current order, in --q:
+     .000-.035      the field arrives, ground changes savanna-900
+     .035-.16       the dance opens out of a slit (§17)
+     .16-.22        the dance grows
+     .20-.30        the dance shifts left, clearing room beside it
+     .22-.32        "Unforgettable experiences." arrives into that room (§21)
+     .32-.50        HOLD — dance and idea sit together, complete and still
+     .50-.58        EXIT — both retreat together (one thing leaves before
+                     the next arrives, same rule the old quote->dance
+                     handoff used)
+     .58-.62        the closing header settles (BEAT, promoted — see
+                     EditorialStatement.tsx)
+     .62-1.0        the compliance copy types out underneath it, on a fixed
+                     clock rather than scroll (see EditorialStatement.tsx for
+                     why), then the scene holds until it hands off
+
+   The dance now opens far earlier than before (.035 vs the old .66) because
+   nothing precedes it needing to exit first — the old order had to hold the
+   quote fully legible, then fully gone, before the video could begin; this
+   order has nothing in front of the video at all.
 
    THE GROUND IS SAVANNA-900, SHARED WITH THE CLOSING.
    §2A.7 is explicit: "Adding a section means sharing an existing ground,
@@ -57,78 +74,28 @@
    edge and takes the viewport — the same physical language as the page
    transition's colour panels and as Inspiration 03's expanding bands, so
    the site keeps one vocabulary for "a colour field is taking over". */
+/* THE RISE COMPLETES AT --q 0.04, NOT 0.14. Client, 16 Sept: "the space
+   between the hero section and the first copy is too much, remove that white
+   dead space."
+
+   0.14 was correct while Story led the page — this section was then a
+   mid-page pivot, and §16 step 1 ("the page becomes quiet first") earned its
+   own long beat of empty cream before the ground changed. Founder's item 10
+   moved this section directly under the hero, and that beat stopped being a
+   pause and became a hole: the hero headline is gone by ~200px, the cream
+   sheet has taken the screen by ~480px, and at 0.14 the first line of the
+   quote was not legible until ~786px — roughly 240px of blank cream, and
+   ~580px with nothing to read at all, immediately after the fold.
+
+   The quiet beat is not lost; the hero takeover now performs it. This just
+   stops the page performing it twice in a row. */
 .field {
   position: absolute;
   inset: 0;
   z-index: 1;
   background: var(--color-savanna-900);
-  transform: scaleY(clamp(0, calc(var(--q) / 0.14), 1));
+  transform: scaleY(clamp(0, calc(var(--q) / 0.04), 1));
   transform-origin: bottom;
-}
-
-/* --- §16 steps 4-5 · the quote resolves through a mask ------------------ */
-
-.quote {
-  position: absolute;
-  z-index: 3;
-  left: var(--pad);
-  right: var(--pad);
-  top: 50%;
-  margin: 0;
-  text-align: center;
-  color: var(--color-cream);
-
-  /* §17: the surrounding typography moves away as the footage grows. It
-     does not merely fade — it leaves, which is what makes the video read as
-     having displaced it. */
-  /* THE QUOTE IS COMPLETELY GONE BEFORE THE FOOTAGE STARTS OPENING. Its
-     exit ends at .66 and the crop begins at .66. Overlapping them left the
-     half-faded statement printed across the dancer for a beat — the same
-     defect as Story's block handoff, and just as unreadable. One thing
-     leaves, then the next arrives. */
-  --out: clamp(0, calc((var(--q) - 0.56) / 0.08), 1);
-  opacity: calc(1 - var(--out));
-  transform: translateY(calc(-50% - var(--out) * 46px));
-}
-
-.lines {
-  margin: 0;
-  font-size: clamp(34px, 6.4vw, 104px);
-  line-height: 1.02;
-  letter-spacing: -0.038em;
-  max-width: 14em;
-  margin-inline: auto;
-}
-
-/* Each line is clipped and its words rise into the frame — the same gesture
-   as the hero headline, at a different scale. One page, one language. */
-.line {
-  display: block;
-  overflow: hidden;
-}
-
-.lineInner {
-  display: block;
-  --r: clamp(0, calc((var(--q) - var(--cue, 0.16)) / 0.15), 1);
-  transform: translateY(calc((1 - var(--r)) * 106%));
-}
-
-/* §16 step 7 — "citation appears only if actually necessary". This one is,
-   but not as an attribution: it is the second beat that turns the statement
-   toward the footage about to open underneath it. It arrives after the quote
-   has fully set, and stays quiet.
-
-   The line it replaced explained the pricing policy, which put a footnote
-   about money directly above a masquerade and read as that clip's caption. */
-.cite {
-  display: block;
-  margin-top: clamp(18px, 2.4vw, 32px);
-  font-style: normal;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(246, 243, 237, 0.62); /* 8.9 on savanna-900 */
-  opacity: clamp(0, calc((var(--q) - 0.42) / 0.06), 1);
 }
 
 /* --- §17 · the dance emerges from the composition -----------------------
@@ -158,23 +125,31 @@
   height: 72vh;
   aspect-ratio: 3 / 4;
 
-  --open: clamp(0, calc((var(--q) - 0.64) / 0.12), 1);
+  /* RETIMED, 16 SEPT — see the file header. The dance used to wait for the
+     quote to fully exit at .64; there is no longer anything ahead of it to
+     wait for, so it opens almost as soon as the ground has changed. */
+  --open: clamp(0, calc((var(--q) - 0.05) / 0.11), 1);
   /* The horizontal edges open first, so the footage arrives as a wide thin
      slit and then unfolds vertically — "expands from a crop" rather than
      growing from a point. */
   --openX: clamp(0, calc(var(--open) / 0.45), 1);
-  /* §42's handoff — "quote contracts, image expands, tour scene takes over" */
-  --grow: clamp(0, calc((var(--q) - 0.76) / 0.08), 1);
-  /* §21 — once the footage has fully established, it moves aside to make
-     room for the idea. Left, so the reading order runs image → words. */
-  --move: clamp(0, calc((var(--q) - 0.84) / 0.12), 1);
+  --grow: clamp(0, calc((var(--q) - 0.16) / 0.06), 1);
+  /* §21 — once the footage has grown, it moves aside to make room for the
+     idea. Left, so the reading order runs image → words. */
+  --move: clamp(0, calc((var(--q) - 0.20) / 0.10), 1);
+  /* THE EXIT — new, 16 Sept. The dance and the idea beside it now retreat
+     TOGETHER once they have held, to clear the scene for the closing beat
+     below rather than staying on screen underneath it. Same "one thing
+     leaves before the next arrives" rule the old quote->dance handoff used,
+     just applied to a different pair. */
+  --pOut: clamp(0, calc((var(--q) - 0.50) / 0.08), 1);
 
   /* CLOSED MEANS CLOSED — 50%/50%, which is zero area and therefore
      genuinely invisible. The first version held the crop at 47%/34%, which
      left a small strip of the footage sitting in the middle of the frame
      from the very first scroll position, announcing the video through the
-     entire quiet opening and the whole quote. §16 step 1 is that the page
-     becomes quiet FIRST; a permanently visible sliver is the opposite.
+     entire quiet opening. §16 step 1 is that the page becomes quiet FIRST; a
+     permanently visible sliver is the opposite.
 
      Zero area is why CulturalLoop's load trigger cannot live in here — see
      EditorialStatement.tsx. */
@@ -182,11 +157,12 @@
     calc((1 - var(--open)) * 50%) calc((1 - var(--openX)) * 50%)
   );
 
+  opacity: calc(1 - var(--pOut));
   transform: translate(
       calc(-50% + var(--move) * -22vw),
       calc(-50% + var(--move) * -2vh)
     )
-    scale(calc(1 + var(--grow) * 0.24 - var(--move) * 0.06));
+    scale(calc(1 + var(--grow) * 0.24));
 }
 
 .plate video,
@@ -202,7 +178,10 @@
 /* §21 · THE IDEA THE FOOTAGE MAKES ROOM FOR.
    It arrives only after the video has moved, and from the side the video
    left — so the movement reads as the image physically clearing space for
-   the words rather than the two simply appearing together. */
+   the words rather than the two simply appearing together. RETIMED, 16
+   Sept, to sit right after --move rather than at the very end of the
+   scene — see the file header for the new order — and given the same
+   --pOut exit as the plate, so the two retreat together. */
 .aside {
   position: absolute;
   z-index: 3;
@@ -211,8 +190,9 @@
   width: min(34vw, 460px);
   color: var(--color-cream);
 
-  --in: clamp(0, calc((var(--q) - 0.88) / 0.09), 1);
-  opacity: var(--in);
+  --in: clamp(0, calc((var(--q) - 0.22) / 0.10), 1);
+  --aOut: clamp(0, calc((var(--q) - 0.50) / 0.08), 1);
+  opacity: calc(var(--in) * (1 - var(--aOut)));
   transform: translateY(calc(-50% + (1 - var(--in)) * 22px));
 }
 
@@ -220,7 +200,7 @@
   margin: 0;
   font-size: clamp(28px, 3.4vw, 58px);
   line-height: 1.0;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.019em;
 }
 
 .asideBody {
@@ -229,6 +209,101 @@
   line-height: 1.62;
   color: rgba(246, 243, 237, 0.9); /* 10.1 on savanna-900 */
   max-width: 30ch;
+}
+
+/* ==========================================================================
+   THE CLOSING BEAT — new, 16 Sept. Header (BEAT, promoted, not invented —
+   see EditorialStatement.tsx), then the compliance copy typed underneath it.
+   Centred, at roughly the old .quote's scale and position, because this is
+   now the scene's actual closing statement — the thing left on screen when
+   the pin releases — even though its tone is deliberately quieter than the
+   pull quote it replaced.
+   ========================================================================== */
+
+.final {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  right: var(--pad);
+  top: 50%;
+  margin: 0;
+  text-align: center;
+  color: var(--color-cream);
+
+  /* Arrives once the dance and the idea have fully retreated (--pOut/--aOut
+     reach 1 at .58); does not need its own exit, since it is on screen when
+     the pin hands off at --q 1. */
+  --in: clamp(0, calc((var(--q) - 0.58) / 0.06), 1);
+  opacity: var(--in);
+  transform: translateY(calc(-50% + (1 - var(--in)) * 22px));
+}
+
+.finalHeader {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 38px);
+  line-height: 1.14;
+  letter-spacing: -0.014em;
+}
+
+.finalBody {
+  margin: clamp(16px, 2.2vh, 26px) auto 0;
+  max-width: 30em;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.62;
+  color: rgba(246, 243, 237, 0.9); /* 10.1 on savanna-900, matches asideBody */
+}
+
+.sentence {
+  margin: 0 0 0.5em;
+}
+
+.sentence:last-child {
+  margin-bottom: 0;
+}
+
+/* Not yet reached by the typing clock — invisible, but present in normal
+   flow. Opacity only, never a layout property (width, display): the text
+   has to reflow and wrap exactly like ordinary text from the very first
+   render, since a scroll-scrubbed reveal that made characters take up zero
+   width until "typed" would need JS to keep a trailing cursor correctly
+   positioned against a wrapping paragraph, and would need re-measuring on
+   every resize. See EditorialStatement.tsx's header for the fuller account
+   of why this beat is time-based rather than scroll-scrubbed at all. */
+.char {
+  opacity: 0;
+}
+
+/* The typing "pop". `steps(1, end)` is an instant flip, not a fade — real
+   typewriter characters appear all at once, they do not ease in. `--d`,
+   set inline per character in EditorialStatement.tsx, staggers WHEN each
+   one flips; once flipped there is nothing left to animate, so re-renders
+   after a character has appeared cost nothing and cannot re-trigger it. */
+.charActive {
+  opacity: 1;
+  transition: opacity 1ms steps(1, end);
+  transition-delay: var(--d, 0ms);
+}
+
+/* THE CURSOR. Gold, matching the trim colour used elsewhere in this scene's
+   earlier bullet treatment; a vertical bar, not a block, since a full block
+   cursor would sit on top of whichever character it follows rather than
+   beside it. Blinks on a plain fixed interval — this is decorative chrome,
+   not scroll-driven, so it is the one animation in this file with no --q in
+   it at all. */
+.cursor {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  background: var(--color-gold);
+  animation: blink 750ms steps(1, end) infinite;
+  vertical-align: -0.12em;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* ==========================================================================
@@ -243,12 +318,13 @@
     height: 420vh;
   }
 
-  .lines {
-    /* Sized so the longest line still sets on ONE line at 390px. A line
-       that wraps inside its own clip breaks the mask — the second row
-       would be revealed by a clip cut for a single row. */
-    font-size: clamp(26px, 7.6vw, 42px);
-    max-width: 13em;
+  .finalHeader {
+    font-size: clamp(20px, 6vw, 30px);
+  }
+
+  .finalBody {
+    max-width: 34ch;
+    font-size: clamp(14px, 4vw, 16px);
   }
 
   .plate {
@@ -302,26 +378,35 @@
     display: none;
   }
 
-  .quote,
   .figure,
   .plate,
-  .aside {
+  .aside,
+  .final {
     position: static;
     opacity: 1;
     transform: none;
     clip-path: none;
   }
 
-  .lineInner {
-    transform: none;
-  }
-
-  .cite {
-    opacity: 1;
-  }
-
   .plate {
     height: auto;
     width: min(84vw, 460px);
+  }
+
+  /* THE CLOSING BEAT, STATIC. §47's rule is "a designed resting state, not
+     an absence" — the compliance copy renders fully typed immediately
+     rather than waiting on the timing clock in EditorialStatement.tsx
+     (which also checks this same media query and skips straight to done,
+     so the two are never actually in conflict; this is the visual
+     guarantee even if that check were ever removed). No cursor: a static
+     composition has nothing left to type. */
+  .char,
+  .charActive {
+    opacity: 1;
+    transition: none;
+  }
+
+  .cursor {
+    display: none;
   }
 }

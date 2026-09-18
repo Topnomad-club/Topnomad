@@ -110,7 +110,7 @@
 .title {
   font-size: clamp(30px, 3.6vw, 60px);
   line-height: 1;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.019em;
   margin: 0;
 
   --in: clamp(0, calc((var(--a) - 0.4) / 0.16), 1);
@@ -156,7 +156,7 @@
   /* one size for every stage, so selecting never reflows the column */
   font-size: clamp(26px, 2.9vw, 46px);
   line-height: 1.12;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.016em;
   color: rgba(246, 243, 237, 0.82); /* 5.10 on terracotta-700 */
   transform-origin: left center;
   /* One indent step, declared once. Mobile narrows it rather than dropping

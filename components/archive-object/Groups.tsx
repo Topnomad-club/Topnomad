@@ -89,7 +89,7 @@ export function Groups() {
           <MagneticButton
             as="button"
             className={s.cta}
-            onClick={() => open({ topic: "group" })}
+            onClick={() => open({ topic: "service" })}
           >
             {GROUPS.cta}
           </MagneticButton>

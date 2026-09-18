@@ -21,6 +21,15 @@ import s from "./TourAtlas.module.css";
    `seq` is on every record and is never read (§1, §27). There are no
    `Lagos · Half day` sublabels either — §27 names that exact string as
    something not to add.
+
+   `tour.fromPrice` — strategy review item 14 (16 Sept), see the note above
+   the TOURS array in lib/content.ts. It exists on TOUR-01 only; the other
+   three tours render no price line at all rather than a placeholder, so its
+   absence has to be silent. It sits below the body copy as a supporting
+   detail, in the same small/muted register the CTA label already uses —
+   never as a headline, and never as anything but plain text next to the
+   existing "Plan my trip" button, which still opens /apply either way — the
+   price is information, not a buy button.
    ========================================================================== */
 
 /* enter/exit windows, plus each destination's own composition.
@@ -41,16 +50,41 @@ const SHOT = [
   },
   {
     /* Makers & Markets — plate lower left, slides in from the side;
-       words upper right */
+       words upper right.
+
+       `cj: "end"` is what gives this one its text-to-image distance. Its
+       copy area begins on column line 7, which is exactly the plate's right
+       edge, so the default `start` hugged the words against the photograph
+       (measured: zero gap, against ~216px on The Rock Road). Hugging the
+       far end of the same area instead pushes the copy out to the page
+       margin and opens the gap, without narrowing the column the text gets
+       to use — which is what shrinking the area would have done, and which
+       bites hardest at 901-1100px where the columns are already narrow. */
     enter: 0.40, exit: 0.585,
-    pa: "5 / 1 / 13 / 7", ca: "2 / 7 / 8 / 13", cv: "start",
+    pa: "5 / 1 / 13 / 7", ca: "2 / 7 / 8 / 13", cv: "start", cj: "end",
     fx: "-24vw", fy: "0px", ox: "0px", oy: "24vh",
   },
   {
     /* Badagry Passage — plate wide across the top, falls from above;
-       words beneath it, left */
+       words beneath it, left.
+
+       THE ONLY STACKED COMPOSITION, so its separation is vertical and the
+       fix has to be too — `cj` does nothing here. The plate ended on row
+       line 8 and the copy area begins on row line 8, so the words started
+       exactly where the photograph stopped. The plate now ends one row
+       earlier (line 7), opening ~68px at a 900px viewport.
+
+       ONE ROW, not the ~216px the side-by-side tours get, and that is a
+       judgement worth knowing about. The grid is 810px tall against 1313px
+       wide, so a row is 67.5px where a column is 109px; matching the
+       horizontal figure would cost three rows, cutting this plate from 473px
+       to ~270px tall and letterboxing a photograph whose subject (a boat on
+       open water) sits in the middle of the frame under `object-fit: cover`.
+       One row buys real separation at no cost to the image. If it still
+       reads tight against the other three, the next step is line 6, which
+       doubles the gap and shortens the plate to ~337px. */
     enter: 0.61, exit: 0.795,
-    pa: "1 / 3 / 8 / 12", ca: "8 / 1 / 13 / 7", cv: "start",
+    pa: "1 / 3 / 7 / 12", ca: "8 / 1 / 13 / 7", cv: "start",
     fx: "0px", fy: "-28vh", ox: "-14vw", oy: "0px",
   },
   {
@@ -71,6 +105,10 @@ export function TourAtlas() {
   const track = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const carousel = useRef<HTMLDivElement>(null);
+  /* "Plan my trip" goes to /apply, the gated invite flow. Strategy review
+     item 11 (15 Sept) had it repointed at the one-step enquiry form; the
+     client reversed that on 16 Sept and asked for the previous form back.
+     See the fuller note in Nav.tsx. */
   const { navigate } = usePageTransition();
 
   const { scrollYProgress } = useScroll({
@@ -216,8 +254,8 @@ export function TourAtlas() {
             Four trips, start to finish.
           </h2>
           <p className={s.introBody}>
-            Three around Lagos — a half day, a full day and a long day out on the
-            water — and a three-day route from Abuja. Planned, driven and hosted
+            Three around Lagos, a half day, a full day and a long day out on the
+            water, and a three-day route from Abuja. Planned, driven and hosted
             by us.
           </p>
         </div>
@@ -242,6 +280,12 @@ export function TourAtlas() {
                   "--pa": g.pa,
                   "--ca": g.ca,
                   "--cv": g.cv,
+                  /* Only Makers & Markets sets `cj` (see the SHOT table).
+                     Omitting the property entirely everywhere else lets
+                     `.copy`'s `var(--cj, start)` fall back, rather than
+                     writing "start" onto three elements that never needed
+                     it. */
+                  ...(g.cj ? { "--cj": g.cj } : {}),
                   "--fx": g.fx,
                   "--fy": g.fy,
                   "--ox": g.ox,
@@ -283,12 +327,20 @@ export function TourAtlas() {
               <div className={s.copy}>
                 <h3 className={`display ${s.title}`}>{tour.title}</h3>
                 <p className={s.body}>{tour.body}</p>
+                {tour.fromPrice && (
+                  <p className={s.price}>From {tour.fromPrice}</p>
+                )}
+                {/* "Plan my trip" opens /apply, the gated invite flow. The
+                    September strategy review (item 11) had this repointed at
+                    the one-step enquiry form on 15 Sept; the client reversed
+                    that on 16 Sept and asked for the previous form back. See
+                    the same note in Nav.tsx. */}
                 <MagneticButton
                   as="button"
                   className={s.cta}
                   onClick={() => navigate("/apply")}
                 >
-                  Plan my trip
+                  Plan your trip
                 </MagneticButton>
               </div>
             </article>

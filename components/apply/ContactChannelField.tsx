@@ -202,7 +202,7 @@ export function ContactChannelField({
       {showFormatError && (
         <p className={s.formatError}>
           {channel === "whatsapp"
-            ? "That doesn't look like a full number — include the area code."
+            ? "That doesn't look like a full number. Include the area code."
             : "Telegram usernames are 5+ characters, start with a letter, and use only letters, numbers and underscores."}
         </p>
       )}

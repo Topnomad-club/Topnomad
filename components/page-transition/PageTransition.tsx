@@ -64,9 +64,11 @@ const DESTINATION_LEAD: Record<string, string> = {
      on the page routes here now (25 Aug), which is also this system's first
      live trigger; every entry above it predates a route that exists. */
   "/enquire": "var(--color-ochre-700)",
-  /* /apply's own lead — "Plan Your Trip" now goes here instead of /enquire
-     (27 Aug), so it needed a colour of its own rather than inheriting
-     /enquire's by falling through to `null`. */
+  /* /apply's own lead. "Plan Your Trip" and every tour's "Plan my trip"
+     route here (27 Aug). Strategy review item 11 briefly moved those CTAs to
+     /enquire on 15 Sept; the client reversed that on 16 Sept, so this is
+     once again the busiest transition on the site — see ApplyPage.tsx's
+     header for the full history. */
   "/apply": "var(--color-terra-700)",
 };
 

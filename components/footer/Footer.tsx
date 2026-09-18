@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useScroll, useMotionValueEvent, useReducedMotion } from "framer-motion";
-import { NAV, SOCIALS } from "@/lib/content";
+import { NAV, SOCIALS, NEWSLETTER } from "@/lib/content";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import s from "./Footer.module.css";
 
 /* ==========================================================================
@@ -178,6 +179,21 @@ export function Footer() {
             </li>
           ))}
         </ul>
+
+        {/* THE PERMANENT INLINE HOME — strategy review item 17 / founder's
+            revision list item 4.iii (16 Sept). The pop-up
+            (components/newsletter/NewsletterPopup.tsx) only ever shows once
+            per visitor; this is where anyone who dismissed it, or who never
+            triggered it at all, can still find the same zero-commitment
+            opt-in. Same field, same copy, same endpoint — see
+            lib/content.ts NEWSLETTER and app/api/newsletter/route.ts. */}
+        <div className={s.newsletter}>
+          <p className={`display ${s.newsletterTitle}`}>{NEWSLETTER.title}</p>
+          <p className={s.newsletterBody}>{NEWSLETTER.body}</p>
+          <div className={s.newsletterForm}>
+            <NewsletterForm variant="dark" />
+          </div>
+        </div>
 
         <div className={s.bottom}>
           <p className={s.colophon}>Top Nomad © 2026. Handled, not booked.</p>

@@ -1,5 +1,3 @@
-import { Nav } from "@/components/navigation/Nav";
-import { HeroText } from "./HeroText";
 import s from "./Hero.module.css";
 
 /* THE HERO IS NOW VIDEO, NOT A PHOTOGRAPH — client-provided footage, 26 Aug
@@ -38,7 +36,14 @@ import s from "./Hero.module.css";
  *
  * No separate mobile composition exists the way HERO-01-M was a
  * separately-shot 4:5 photograph — one continuous clip, object-fit: cover
- * with object-position doing the work at narrow widths instead. */
+ * with object-position doing the work at narrow widths instead.
+ *
+ * THE HERO CARRIES NO TEXT — client brief, 16 Sept, merge of / and /start:
+ * "The hero carries no text. No headline, no subheadline, no button. Video
+ * and the brand mark only." HeroText.tsx is UNMOUNTED, not deleted — see
+ * that file's own header for where its headline role went (the new OFFER
+ * section, components/offer/Offer.tsx, the first thing below the fold) and
+ * why the file is kept rather than removed. */
 export function Hero() {
   return (
     <section className={s.hero} id="top">
@@ -77,13 +82,18 @@ export function Hero() {
       <div className={s.scrollFade} aria-hidden="true" />
 
       <div className={s.scrimT} aria-hidden="true" />
-      {/* The headline is centred in the frame now, not bottom-anchored, so
-          the dark pool it needs sits behind the middle of the frame rather
-          than along the bottom edge. */}
-      <div className={s.scrimMid} aria-hidden="true" />
 
-      <Nav />
-      <HeroText />
+      {/* THE NAV IS NO LONGER RENDERED HERE — see app/page.tsx, which mounts
+          it as a sibling of the whole takeover. Founder's revision list item
+          2, 15 Sept: the bar has to stay reachable for the life of the page.
+          `.hero` is `position: sticky`, and a sticky box ALWAYS establishes a
+          stacking context, so a nav mounted inside it had its `z-index: 40`
+          scoped to that context — the cream `.sheet` (z-index 5, a sibling of
+          `.heroTrack`) then painted straight over it, and the menu button
+          stopped being hittable the moment the sheet arrived. Making the bar
+          `position: fixed` was necessary but not sufficient; fixed escapes
+          `overflow: hidden`, it does not escape a stacking context. Mounting
+          it outside the hero is what actually fixes it. */}
     </section>
   );
 }

@@ -74,7 +74,7 @@
    anchor while imagery changes around it". §40: it does not move. */
 .head {
   font-size: clamp(28px, 3.3vw, 56px);
-  letter-spacing: -0.034em;
+  letter-spacing: -0.019em;
   line-height: 1.02;
   max-width: 13em;
   margin: 0;
@@ -279,7 +279,7 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(17px, 1.5vw, 23px);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.011em;
   color: var(--color-ink);
 }
 

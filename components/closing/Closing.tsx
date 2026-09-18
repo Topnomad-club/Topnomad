@@ -5,6 +5,8 @@ import { useScroll, useMotionValueEvent } from "framer-motion";
 import { CONTACT } from "@/lib/content";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { track } from "@/components/analytics/Analytics";
+import { Calendly } from "./Calendly";
 import s from "./Closing.module.css";
 
 /* ==========================================================================
@@ -26,7 +28,22 @@ import s from "./Closing.module.css";
    mailtos directly — every CTA on the page now opens the one enquiry sheet
    instead. This section keeps the ability to reach the team directly
    underneath it (email, phone), because those stay real contact details
-   even once the form is the primary path. */
+   even once the form is the primary path.
+
+   CALENDLY — client brief, 16 Sept, merge of / and /start: position 14 of
+   the merged page is "CLOSING + CALENDLY", the Calendly embed the retired
+   /start route carried in its own final section (see components/closing/
+   Calendly.tsx, moved here verbatim from StartCalendly.tsx). It renders
+   right after the primary CTA below — an alternate path for a visitor who
+   would rather pick a call time than fill the form, offered next to the
+   primary path, not instead of it.
+
+   GA4 — this section's CTA fires cta_click with location: "closing" (see
+   components/analytics/Analytics.tsx for the full three-event account).
+   The button's own label stays "Send an Enquiry", approved copy per
+   founder's revision list item 9 — the event exists to compare THIS
+   placement of the enquiry-opening action against the OFFER section's
+   "Plan my trip" (components/offer/Offer.tsx), not to relabel the button. */
 
 export function Closing() {
   const section = useRef<HTMLElement>(null);
@@ -71,11 +88,16 @@ export function Closing() {
           <MagneticButton
             as="button"
             className={s.fill}
-            onClick={() => open({ topic: "general" })}
+            onClick={() => {
+              track("cta_click", { location: "closing" });
+              open({ topic: "general" });
+            }}
           >
             Send an Enquiry
           </MagneticButton>
         </div>
+
+        <Calendly />
 
         {/* Reachable, at reading size, as part of the composition. Not a
             ruled strip of 10px metadata at the foot of the page. */}
@@ -84,7 +106,7 @@ export function Closing() {
           <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
         </p>
 
-        <p className={s.sign}>Top Nomad — curated travel across Africa.</p>
+        <p className={s.sign}>Top Nomad: curated travel across Africa.</p>
       </div>
     </section>
   );

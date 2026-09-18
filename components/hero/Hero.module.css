@@ -123,21 +123,14 @@
   pointer-events: none;
 }
 
-/* Two scrims: a soft dark pool behind the centred headline, and a lighter
-   one at the top for the nav icons to sit against. */
-.scrimMid {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* Follows the headline to the lower third — was 50% 50% when the text
-     sat dead-centre. */
-  background: radial-gradient(
-    ellipse 62% 40% at 50% 78%,
-    rgba(11, 11, 11, 0.52) 0%,
-    rgba(11, 11, 11, 0.24) 55%,
-    transparent 85%
-  );
-}
+/* `.scrimMid` lived here — a radial dark pool behind the centred headline
+   (Hero.module.css history: it followed the text "to the lower third" of
+   the frame). REMOVED, client brief 16 Sept, merge of / and /start: the
+   hero carries no text at all now (see Hero.tsx's header and HeroText.tsx),
+   so a pool of darkness sitting behind nothing was no longer scrim for
+   anything — it just muddied the video's lower third for no reason. `.scrimT`
+   below stays: it exists for the nav icons, which still render over this
+   frame, not for the headline. */
 
 .scrimT {
   position: absolute;
@@ -178,10 +171,21 @@
    than before rather than snapping in. Nav is deliberately NOT delayed
    (Nav.module.css) — this hold is specifically for the hero's own words,
    not the chrome. */
+/* 0.88 -> 0.98 FOR RALEWAY BOLD, 16 Sept. Negative leading like 0.88 is a
+   serif move: Instrument Serif has a small x-height relative to its cap, so
+   "Africa" over "Handled." could be set tighter than solid and still show a
+   clear band of space between the rows. Raleway's x-height is large and its
+   bold stems are heavy, so the same figure runs the descender of one line
+   into the ascender of the next. 0.98 is still tight enough to read as a
+   deliberately packed headline rather than default leading.
+
+   Each line is masked and animated separately (see `.line` below), so a
+   collision here would not just look tight — it would clip mid-glyph as the
+   rows rise past each other. */
 .title {
   font-size: clamp(52px, 11.5vw, 196px);
-  letter-spacing: -0.046em;
-  line-height: 0.88;
+  letter-spacing: -0.026em;
+  line-height: 0.98;
   text-shadow: 0 4px 28px rgba(11, 11, 11, 0.4);
 }
 

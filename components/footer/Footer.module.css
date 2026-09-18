@@ -191,6 +191,36 @@
   transform: translate(0, 0);
 }
 
+/* --- the newsletter: the permanent inline opt-in ------------------------
+   See Footer.tsx for why this exists alongside the pop-up. Sits between the
+   socials and the colophon, sized down from the socials' reading scale —
+   this is the quiet fallback, not a second featured block. */
+
+.newsletter {
+  grid-column: 1 / -1;
+  max-width: 420px;
+  margin-top: clamp(48px, 7vh, 84px);
+
+  --in: clamp(0, calc((var(--f) - 0.46) / 0.28), 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 10px));
+}
+
+.newsletterTitle {
+  font-size: clamp(19px, 2.2vw, 24px);
+  letter-spacing: -0.011em;
+  line-height: 1.1;
+  margin: 0 0 8px;
+  color: var(--color-cream);
+}
+
+.newsletterBody {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(246, 243, 237, 0.68);
+}
+
 /* --- the close --------------------------------------------------------- */
 
 .bottom {
@@ -277,6 +307,7 @@
   .mark,
   .sitemap ul,
   .socials li,
+  .newsletter,
   .bottom {
     opacity: 1;
     transform: none;

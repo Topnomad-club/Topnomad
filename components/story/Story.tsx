@@ -68,15 +68,15 @@ const BLOCKS = [
     exit: 0.455,
     text: "What they all needed was the same thing, and none of them wanted to say it out loud: somebody reliable on the other end. Somebody who had already driven the route, seen the room, met the guide, and would pick up the phone if the plan moved.",
     mobileText:
-      "What they all wanted, quietly: somebody reliable on the other end — who had driven the route, seen the room, met the guide.",
+      "What they all wanted, quietly: somebody reliable on the other end, who had driven the route, seen the room, met the guide.",
   },
   {
     enter: 0.5,
     reveal: 0.515,
     exit: 0.705,
-    text: "So that is what we built. Not a marketplace, and not a booking engine — there is nothing here to add to a basket. You tell us what you have in mind, we go and find out what it actually involves, and we come back with something real and priced honestly.",
+    text: "So that is what we built. Not a marketplace, and not a booking engine: there is nothing here to add to a basket. You tell us what you have in mind, we go and find out what it actually involves, and we come back with something real and priced honestly.",
     mobileText:
-      "So that is what we built. Not a marketplace — nothing here to add to a basket. You tell us what you have in mind, and we come back with something real.",
+      "So that is what we built. Not a marketplace, nothing here to add to a basket. You tell us what you have in mind, and we come back with something real.",
   },
   {
     enter: 0.75,
