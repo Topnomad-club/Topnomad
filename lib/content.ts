@@ -135,17 +135,17 @@ export const TOURS: readonly Tour[] = [
     title: "Makers & Markets",
     place: "Lagos",
     length: "Full day",
-    body: "Studios, workshops and the cloth markets, with introductions arranged in advance so you are a guest rather than a customer. The day people most often ask us to run again for someone else.",
+    body: "A culture you experience through your hands. Studios, workshops and the cloth markets, with introductions arranged in advance so you are a guest rather than a customer. The day people most often ask us to run again for someone else.",
     image: "/assets/TOUR-02.png",
     alt: "Hands sorting through a deep stack of folded printed fabrics in a shaded market stall.",
   },
   {
     id: "TOUR-03",
     seq: "03",
-    title: "Badagry Passage",
+    title: "Canal and Calm",
     place: "Lagos",
     length: "Full day",
-    body: "A long day west along the coast and out onto the water, handled quietly and with a guide who knows how to hold the room. We brief every traveller properly before this one, because it is not a sightseeing trip.",
+    body: "A quiet Shandong destination for travelers who need to slow down, breathe and experience China beyond the usual itinerary.",
     image: "/assets/TOUR-03.png",
     alt: "A small wooden passenger boat crossing a calm lagoon, passengers seen from behind.",
   },
@@ -155,7 +155,7 @@ export const TOURS: readonly Tour[] = [
     title: "The Rock Road",
     place: "Abuja & beyond",
     length: "3 days",
-    body: "Out of the capital and into the landscape, with the stays checked in person and the driving broken up so the road is part of it rather than the price of it. Our longest standing route.",
+    body: "Out of the capital city, Abuja and into the landscapes, with the stays checked in person and the driving broken up so the road is part of it rather than the price of it. Our longest standing route.",
     image: "/assets/TOUR-04.png",
     alt: "An empty tarmac road running toward a vast granite monolith under a wide sky.",
   },
@@ -1222,18 +1222,21 @@ export const ENQUIRY_INTRO: Record<EnquiryTopic, { title: string; body: string }
    top of this file apply exactly as they do everywhere else. */
 export const START = {
   hero: {
-    /* Headline states the transformation, not a new claim: "handled" is
-       already the brand's own word (app/layout.tsx title: "Africa,
-       handled."); "come home" is Story.tsx's own framing of who this is
-       for ("Friends in the diaspora who wanted to come home..."). */
-    headline: "Come home. We'll handle the logistics.",
-    /* The pain point is Story.tsx BLOCKS[0]'s own sentence, condensed, not
-       a new stat or fear invented for this page: "Friends in the diaspora
-       who wanted to come home without spending the first three days of the
-       trip on logistics." The close is Story.tsx BLOCKS[2]'s own line,
-       verbatim: "we come back with something real and priced honestly." */
+    /* DEMO — PAS (Problem/Agitation/Solution) rewrite, requested by the
+       client as a lead-conversion draft to preview only; NOT yet approved
+       copy, and left uncommitted for that reason. No new claim or number is
+       introduced: the agitation line quotes the exact real client account
+       already approved and live in ApplyPage.tsx's insight paragraph
+       ("Most international travel is business-related" section) —
+       "Day one, the car broke down, abandoned to find our own
+       transportation while the paid tour left us stranded." The solution
+       clause reuses APPLY_TRUST's own wording ("A dedicated response team
+       for the duration of your trip") and Story.tsx BLOCKS[2]'s close
+       ("we come back with something real and priced honestly") verbatim,
+       same as the previous version of this headline/subheadline did. */
+    headline: "Most trips fall apart on day one. We make sure yours doesn't.",
     subheadline:
-      "Diaspora travellers tell us the same thing: they don't want to lose the first three days of the trip to routes, stays and drivers. Tell us what you have in mind, and we come back with something real, priced honestly.",
+      "A client once told us what day one can look like elsewhere: “the car broke down, abandoned to find our own transportation while the paid tour left us stranded.” We vet every partner, drive every route and check every stay before it reaches your itinerary, with a dedicated response team reachable for the duration of your trip. Tell us what you have in mind, and we come back with something real, priced honestly.",
     cta: "Plan your trip", // client brief, 16 Sept; relabelled from "Plan my trip" 16 Sept so every vetted-form CTA reads identically
   },
 

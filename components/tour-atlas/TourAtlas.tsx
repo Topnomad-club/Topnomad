@@ -251,7 +251,7 @@ export function TourAtlas() {
             Lagos, at a half day, a full day and a long day on the water. */}
         <div className={s.intro}>
           <h2 id="tours-h" className={`display ${s.introTitle}`}>
-            Four trips, start to finish.
+            Curated tours, start to finish.
           </h2>
           <p className={s.introBody}>
             Three around Lagos, a half day, a full day and a long day out on the
