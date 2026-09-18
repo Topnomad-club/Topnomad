@@ -168,6 +168,14 @@
      exactly at 1440px (384px asked, ~370px allowed) while still leaving
      the text a readable column at 901px. */
   margin-left: min(var(--gap, 0px), 55%);
+  /* `--lift` — Canal and Calm only, client, 18 Sept: "move the text up
+     by 3 inches." Same fixed-measurement request as `--gap`, same
+     narrow-width risk: uncapped, a 3in negative margin-top can lift the
+     copy clear past the top of its own grid area (and the plate's) at
+     901px. Capped the same way, against the item's own containing
+     block — `max()` because the value is negative, so the cap is a
+     floor, not a ceiling. */
+  margin-top: max(var(--lift, 0px), -55%);
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);
