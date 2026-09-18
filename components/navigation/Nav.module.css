@@ -32,7 +32,20 @@
    ========================================================================== */
 
 .wrap {
-  position: absolute;
+  /* FOUNDER'S REVISION LIST ITEM 2, 15 SEPT — "The menu bar should be
+     clickable as you scroll throughout the website, not just in the hero
+     section." `position: fixed` (was `absolute`, which positioned the bar
+     inside `.hero`'s own `overflow: hidden` box — §11's `.heroTrack`
+     unsticks and scrolls away with the rest of that box well before the
+     page ends) pins the bar to the real viewport for the life of the page,
+     not just while the hero's sticky track is holding the screen. It also
+     removes the second bug the same diagnosis turned up: the old rule
+     further down faded `.wrap` to opacity 0 without ever removing it, and
+     because only `.wrap` itself carries `pointer-events: none` — its
+     `.menuBtn`/`.mark`/`.navCta` children all set `pointer-events: auto`
+     — the bar carried on sitting there, invisible, over whatever the hero
+     had already been replaced by. */
+  position: fixed;
   top: clamp(16px, 2.2vw, 30px);
   left: 0;
   right: 0;
@@ -54,17 +67,54 @@
   }
 }
 
-/* §11 step 4 — the chrome leaves with the hero content as the cream surface
-   rises over it. */
-.wrap {
-  opacity: calc(1 - clamp(0, calc(var(--k, 0) / 0.34), 1));
-  transform: translateY(calc(clamp(0, calc(var(--k, 0) / 0.34), 1) * -18px));
-}
-
 @media (prefers-reduced-motion: reduce) {
   .wrap {
     animation: none;
   }
+}
+
+/* --- THE DOCK — item 2, 15 Sept ----------------------------------------
+   Requirement from the revision item's own diagnosis: keep §6 stage B's
+   entrance (the bare pill arriving over the video, nothing else on it)
+   untouched, and don't just hard-stick the bar from frame one either — so
+   this block only decides what happens AFTER the takeover, once the reader
+   has actually scrolled past the hero.
+
+   Reusing `--k` (written by HeroTakeover.tsx onto `.heroTrack`/`.sheet`,
+   and inherited here because Nav is mounted inside that tree in Hero.tsx)
+   rather than adding a second scroll listener — one owner of "where is the
+   reader in the takeover," same rule HeroTakeover.tsx states for scroll
+   position generally. `--k` is never set on /apply or /enquire (no hero
+   there), so `var(--k, 0)` resolves to 0 and `--dock` below stays 0 for
+   the life of those pages — this whole block is inert there, which is
+   exactly why the fixed-position change above doesn't need to touch their
+   already-working `.navWrap` sticky bar.
+
+   THE CREAM ICONS NEVER CHANGE COLOUR. That is what keeps this CSS-only:
+   a colour swap can't be driven by a plain calc()/clamp() ramp the way an
+   opacity or a blur radius can, and re-deriving it would mean tracking
+   which of the page's seven grounds (savanna-900, cream, cream, sage,
+   terracotta-700, savanna→savanna-900, gold) is currently behind the bar.
+   Instead only a frosted band fades in behind the unchanged cream mark/
+   icons/CTA, using savanna-900 — the same dark ground the page's own two
+   dark beats (EditorialStatement, Closing) already carry, so the docked
+   chrome reads as one more surface in this palette rather than a new
+   material invented for the nav:
+     - opaque enough at its 0.82 peak, plus blur, to still read as a
+       separate surface over the page's two savanna-900 sections, where a
+       merely-translucent band would disappear into an equally dark field;
+     - dark enough everywhere else (the cream/sage/terracotta-700/gold
+       grounds in between) that cream stays comfortably legible on it
+       without per-section tracking.
+   The hairline's 0.3 alpha is `--rule-dark`'s own cream value, just scaled
+   by `--dock` instead of fixed — the same number this codebase already
+   uses for a hairline on dark chrome, not a new one. */
+.wrap {
+  --dock: clamp(0, calc((var(--k, 0) - 0.32) / 0.18), 1);
+  background-color: rgba(44, 51, 30, calc(var(--dock) * 0.82));
+  backdrop-filter: blur(calc(var(--dock) * 12px));
+  border-bottom: 1px solid rgba(246, 243, 237, calc(var(--dock) * 0.3));
+  box-shadow: 0 2px 10px rgba(11, 11, 11, calc(var(--dock) * 0.3));
 }
 
 .menuBtn {
@@ -337,7 +387,7 @@
   font-family: var(--font-display);
   font-size: clamp(34px, 11vw, 58px);
   line-height: 1.06;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.017em;
   padding: 8px 0;
   border-bottom: 1px solid rgba(246, 243, 237, 0.18);
 }

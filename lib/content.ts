@@ -10,27 +10,63 @@
    layout."
 
    Standing constraints that govern every string in this file:
-     · quote-first — no prices anywhere, every CTA leads to an enquiry
-     · no fabricated proof — no counters, no testimonials, no partner names
+     · pricing — strategy review item 14 (16 Sept) partially overrides the
+       original quote-first rule: the four FIXED, pre-designed tours (TOURS
+       below) may carry a "from" price, because they are not custom-quoted.
+       Bespoke trips, group/event enquiries, Academy and solo services stay
+       quote-only — every CTA on those still leads to an enquiry, no
+       exceptions. The client supplied exactly one figure, "$75.45", for the
+       entry-level tour only (TOUR-01); the other three tours span a full
+       day to three days and were given no figure, so none is shown for
+       them — see the note above the TOURS array.
+     · proof — strategy review item 15 (16 Sept) narrows, but does not lift,
+       the original "no fabricated proof" rule. The client supplied
+       exactly two real, named partners (see PARTNERS) and nothing else —
+       real partner names are now permitted because these two are real and
+       client-supplied, not invented to fill a layout. Counters and
+       testimonials remain forbidden outright: the client supplied none, and
+       none may be fabricated, estimated or placeholdered to stand in for
+       them. Do not add a third "kind" of proof (a trips-run figure, a
+       years-operating figure, a photo credited as a past trip) without the
+       client supplying it first.
      · Academy says PREPARE and TRAIN, never CERTIFY
+    · no em-dashes in visitor-facing copy (founder's revision list item 1,
+      16 Sept): commas, colons, semicolons or full stops instead
    ========================================================================== */
 
 /* --- Navigation ------------------------------------------------------
-   Locked by the client 12 August. These point at pages that do not exist
-   yet; the landing page ships first and the routes follow. Contact appears
-   and deliberately leads nowhere for now.                                */
+   Locked by the client 12 August, REVISED per founder's revision list item 4
+   (16 Sept), parts i/ii/v:
+     i.   "How it runs" is retired as a nav destination and replaced with
+          "Blog" — an on-page section built from the existing Journal
+          component/copy (see JOURNAL below and components/journal/Journal.tsx),
+          landing at #blog. There is still no dedicated blog route; this is
+          the same "point at a real on-page id" pattern every other nav entry
+          already uses, not a promise of pages that do not exist.
+     ii.  "Story" is relabelled "About us" — a nav-facing label change only.
+          The anchor still targets #story; Story.tsx's own heading is
+          approved body copy ("We started by solving this for our own
+          circle."), not a nav-style label, so it is untouched.
+     v.   Nav order set to Tours → Academy → Services → Blog → About us,
+          exactly as specified. This is NAV order, not page order — the
+          physical section order on the page is unchanged except for Route
+          moving under Story (see item 4.iv, app/page.tsx) and Blog's new
+          section; reshuffling every section to match the nav is a much
+          larger change than this item asked for.
+   Contact still appears nowhere in this list and deliberately leads nowhere
+   for now. */
 export const NAV = [
-  { label: "Story", href: "#story" },
   { label: "Tours", href: "#tours" },
-  { label: "How it runs", href: "#route" },
   { label: "Academy", href: "#academy" },
   { label: "Services", href: "#services" },
+  { label: "Blog", href: "#blog" },
+  { label: "About us", href: "#story" },
 ] as const;
 
 /* No `href` — every CTA on the page opens the enquiry sheet directly rather
    than navigating anywhere (client's direction, 25 Aug: every button leads
    to the one form). See components/enquiry/. */
-export const NAV_CTA = { label: "Plan Your Trip" } as const;
+export const NAV_CTA = { label: "Plan your trip" } as const;
 
 /* --- The four trust points, as marginalia (§14) ---------------------- */
 export const TRUST = [
@@ -54,8 +90,34 @@ export const TRUST = [
 
 /* --- Tours (§16–18) --------------------------------------------------
    TOUR-03 keeps its asset ID although its visual concept changed from a
-   doorway to Lagoon Passage (§39). Do not rename the asset.            */
-export const TOURS = [
+   doorway to Lagoon Passage (§39). Do not rename the asset.
+
+   `fromPrice` — strategy review item 14 (16 Sept). The client supplied one
+   figure, "starting from $75.45", for four tours that range from a half day
+   to three days. Attaching that number to all four would state a price for
+   the 3-day route the client never gave, which §12 forbids outright. It is
+   set on TOUR-01 only — the half-day entry-level trip a "starting from"
+   floor most plausibly describes — and left unset on TOUR-02 through
+   TOUR-04. Do NOT add a price to the other three without a real figure from
+   the client for each.
+
+   The field is optional (`readonly fromPrice?: string` on the `Tour` type
+   below) rather than present-but-empty on every record, so a tour without
+   one renders no price at all — TourAtlas checks `tour.fromPrice` and skips
+   the element entirely rather than falling back to a placeholder. */
+type Tour = {
+  readonly id: string;
+  readonly seq: string;
+  readonly title: string;
+  readonly place: string;
+  readonly length: string;
+  readonly body: string;
+  readonly image: string;
+  readonly alt: string;
+  readonly fromPrice?: string;
+};
+
+export const TOURS: readonly Tour[] = [
   {
     id: "TOUR-01",
     seq: "01",
@@ -65,6 +127,7 @@ export const TOURS = [
     body: "A morning above the treeline and an afternoon at the water, with the drive between them timed so you are never sitting in the worst of the traffic. The easiest first day for anyone who has just landed.",
     image: "/assets/TOUR-01.png",
     alt: "A rope-and-plank walkway running high through rainforest canopy, one figure walking ahead in morning haze.",
+    fromPrice: "$75.45",
   },
   {
     id: "TOUR-02",
@@ -104,7 +167,7 @@ export const TOURS = [
    and the heading already says what this is.                             */
 export const GROUPS = {
   title: "Bring the whole delegation.",
-  body: "Conference leisure days, family reunions, team offsites and milestone trips. Group logistics are where shared itineraries usually come apart — one contact, one plan, and everybody moving together is the whole job.",
+  body: "Conference leisure days, family reunions, team offsites and milestone trips. Group logistics are where shared itineraries usually come apart: one contact, one plan, and everybody moving together is the whole job.",
   cta: "Plan a group trip",
   image: "/assets/GROUPS-01.png",
   alt: "Three travellers boarding a plain white coach on a tree-lined street, seen from behind, mid-movement.",
@@ -120,7 +183,7 @@ export const ACADEMY_STAGES = [
   {
     key: "prepare",
     label: "Prepare",
-    body: "We look at where you are now and measure it honestly against the standard your guests already expect. No scoring, no certificate — a clear picture of the gap.",
+    body: "We look at where you are now and measure it honestly against the standard your guests already expect. No scoring, no certificate: a clear picture of the gap.",
     detail: "Where you are now",
   },
   {
@@ -144,9 +207,19 @@ export const ACADEMY_STAGES = [
 ] as const;
 
 /* --- The route (§21–22) ----------------------------------------------
-   Six stations. The nav calls this "How it runs" and both prior builds set
-   the six-step journey here; §21's "destination → destination" is the
-   spatial treatment applied to it — each step is a station on the line. */
+   Six stations. Both prior builds set the six-step journey here; §21's
+   "destination → destination" is the spatial treatment applied to it — each
+   step is a station on the line.
+
+   NO LONGER ITS OWN NAV DESTINATION — founder's revision list item 4.iv
+   (16 Sept): "the 'how it runs' section should be merged into the 'about
+   us'." The nav previously called this "How it runs" and pointed at #route;
+   that entry is gone (see NAV above). The section itself, its id (#route)
+   and its content are unchanged — only its page position moved, to
+   immediately after Story, so that following the "About us" link (#story)
+   lands the visitor at Story with this section as the very next thing they
+   scroll into, reading as one continuous stretch of the page. See
+   app/page.tsx's colour-rhythm comment for the ground consequence. */
 export const ROUTE = [
   {
     seq: "01",
@@ -314,7 +387,7 @@ export const SERVICES = [
   {
     key: "guiding",
     label: "Guiding",
-    body: "Guides briefed on you before you land — what you came for, and what to leave out.",
+    body: "Guides briefed on you before you land: what you came for, and what to leave out.",
     image: "/assets/TOUR-01.png",
     alt: "Two people walking a rope-and-plank canopy walkway through rainforest, seen from behind.",
     w: 1402,
@@ -322,7 +395,89 @@ export const SERVICES = [
   },
 ] as const;
 
-/* --- Journal (§26) ---------------------------------------------------- */
+/* --- Partners (strategy review item 15, 16 Sept) ----------------------
+   THIS IS THE ENTIRE SET. The strategy review flagged that nothing on the
+   page proves any trip has actually happened — no client quote, no
+   trips-run or years-operating figure, no named partner, no photo from a
+   real past trip. The client was asked for proof and supplied exactly two
+   named organisations, on 16 Sept:
+     · FCTA Tourism Department (FCTA = Federal Capital Territory
+       Administration, Abuja, Nigeria — the government body for Nigeria's
+       capital territory)
+     · Pan-African Psychology Union
+   Nothing else was supplied. No quote, no testimonial, no number, no
+   photograph. Do NOT add any of those without the client providing the
+   real thing — see the standing constraint at the top of this file.
+
+   The label is deliberately neutral. The client described no legal or
+   commercial relationship beyond "we work with these two organisations",
+   so the copy says exactly that and nothing stronger — no "trusted by", no
+   "accredited by", no "in partnership with". One of the two is a
+   government body; overstating that relationship is a real liability, not
+   just an overclaim. */
+export const PARTNERS = {
+  label: "We work with",
+  names: ["FCTA Tourism Department", "Pan-African Psychology Union"],
+} as const;
+
+/* --- FAQ (founder's revision list item 11, 16 Sept) --------------------
+   ITEM 11, verbatim: "Add a frequently asked questions segment." That is
+   the entire brief — no questions and no answers were supplied, so sourcing
+   is the discipline here, not an afterthought. §12's standing rule ("Do not
+   invent business claims or alter approved copy simply to fill a layout")
+   applies to every line below: each answer is a restatement of a claim the
+   site already makes elsewhere, and the source is cited in a comment next
+   to its entry.
+
+   Obvious FAQ questions were deliberately LEFT OUT because no approved
+   source states them anywhere on the site — refund windows, a response-time
+   SLA, a visa guarantee, a deposit amount, a group-size minimum. Answering
+   any of those would mean inventing the exact kind of business claim §12
+   forbids. They are logged as needing client input in the task report for
+   this item, not answered here with a guess. */
+export const FAQ = [
+  {
+    q: "What actually happens after I get in touch?",
+    a: "You tell us the dates, group size and the sort of thing you want to see: a conversation, not a form. From there we check every partner, drive every route and see every stay before it reaches your itinerary, then come back with a real, priced plan.",
+    // Source: ROUTE — "You tell us" / "We research it" / "We quote it" (lib/content.ts, ROUTE seq 01-03)
+  },
+  {
+    q: "Do you help with visas and paperwork?",
+    a: "Yes. Documentation is guided from application through to approval, so the admin never lands on you.",
+    // Source: ROUTE — "Visa & papers" (lib/content.ts, ROUTE seq 04)
+  },
+  {
+    q: "Can I change my dates once something is booked?",
+    a: "Yes. Easy date changes, and a cancellation policy written in plain language rather than buried in fine print.",
+    // Source: TRUST — "Flexible & clear" (lib/content.ts)
+  },
+  {
+    q: "Are your tours a fixed price, or do I need to ask for a quote?",
+    a: "Canopy & Coast, our entry-level tour, is shown from $75.45. Every other tour, plus bespoke trips, group and event plans, and solo services, is quoted once we know exactly what it involves: nothing else on the site carries a set price.",
+    // Source: TOURS TOUR-01.fromPrice + the pricing rule in this file's header comment (16 Sept, strategy review item 14)
+  },
+  {
+    q: "Does the Top Nomad Academy certify our staff?",
+    a: "No. The Academy prepares and trains your team against the standard your guests already expect; it does not certify anyone. Assessment sits with the relevant national body, not with us.",
+    // Source: this file's header ("Academy says PREPARE and TRAIN, never CERTIFY") + ACADEMY_STAGES + Academy.tsx's closing note
+  },
+  {
+    q: "Who do you work with?",
+    a: "The FCTA Tourism Department and the Pan-African Psychology Union.",
+    // Source: PARTNERS (lib/content.ts) — stated exactly as approved, nothing about the nature of the relationship
+  },
+] as const;
+
+/* --- Journal (§26) ------------------------------------------------------
+   RE-ENABLED as the "Blog" nav destination — founder's revision list item 4,
+   parts i/v (16 Sept). It was previously kept out of the tree (see the old
+   note in app/page.tsx, still there for the history) because its three
+   articles all linked to `#journal`, a landing-page-only anchor promising
+   per-article content that did not exist. That objection is resolved by
+   components/journal/Journal.tsx no longer rendering those as links at all —
+   the section itself is now a real, honest nav destination (#blog), but the
+   individual "Read" affordances on each card are plain text, not anchors to
+   nowhere. The three articles' copy is unchanged. */
 export const JOURNAL = [
   {
     id: "JOURNAL-01",
@@ -356,10 +511,63 @@ export const JOURNAL = [
 /* --- Contact ---------------------------------------------------------
    Confirmed real by the client, not placeholders. WhatsApp removed as a
    contact channel site-wide, client's direction 25 Aug — the phone number
-   below is the one number given, not a WhatsApp deep link. */
+   below is the one number given, not a WhatsApp deep link. Email switched
+   from the topnomadsclub@gmail.com address to the Resend-backed domain
+   mailbox, per revision item 12 on the founder's revision list — the
+   domain must stay verified in Resend or sends from the API routes below
+   will fail.
+
+   PHONE CHANGED, 18 SEPT: the client gave the new number as the local
+   format "09124868201". Re-grouped into the same international, spaced
+   style the old number already used here (+234, then 3-3-4) rather than
+   pasted in verbatim, so the display stays consistent with the rest of the
+   site's house style — the digits are exactly what was given, only the
+   punctuation changed. This is the ONLY place the number is defined;
+   Closing.tsx reads CONTACT.phone for both the visible text and the `tel:`
+   link (which strips the spaces itself), so nothing else needed touching. */
 export const CONTACT = {
-  email: "topnomadsclub@gmail.com",
-  phone: "+234 905 750 7003",
+  email: "info@topnomads.club",
+  phone: "+234 912 486 8201",
+} as const;
+
+/* --- Newsletter opt-in -------------------------------------------------
+   Strategy review item 17 / founder's revision list item 4.iii (16 Sept).
+   Item 17: "Add a zero-commitment signup. An email or WhatsApp broadcast
+   opt-in, separate from the full quote form, for visitors who aren't ready
+   to commit yet... Right now it's all-or-nothing." Item 4.iii: "Have a
+   pop-up on the landing page that tells you to join our newsletter after
+   scrolling on the site for 15-30 seconds." Same feature, two briefs — one
+   mechanism, two surfaces: a landing-page-only pop-up
+   (components/newsletter/NewsletterPopup.tsx) and a permanent inline copy
+   in the Footer (components/footer/Footer.tsx), both posting the one field
+   below to app/api/newsletter/route.ts.
+
+   EMAIL ONLY — NO NAME, PHONE OR TOPIC. That is the entire point of
+   "zero-commitment": nothing here should read as a shorter enquiry form.
+
+   NO FREQUENCY, NO DISCOUNT, NO BENEFIT PROMISE. The client supplied none
+   of those, and the standing "do not invent business claims" rule at the
+   top of this file applies here exactly as it does everywhere else — the
+   copy says plainly what this is (a way to hear from Top Nomad without
+   starting an enquiry) and nothing more. */
+export const NEWSLETTER = {
+  eyebrow: "Not ready to enquire yet?",
+  title: "Hear from us, without starting an enquiry.",
+  body: "Leave your email and we'll get in touch from time to time. No form, no commitment.",
+  placeholder: "you@email.com",
+  cta: "Keep me posted",
+  success: "You're on the list. Thank you.",
+  error: `That didn't send. Try again, or email us directly at ${CONTACT.email}.`,
+  /* Distinct from `error` above on purpose — added 18 Sept alongside the
+     validation pass. This form sets `noValidate` (see NewsletterForm.tsx
+     for why) and previously had nothing in its place, so an empty or
+     malformed address went straight to the server, which would reject it
+     and show `error` — the SEND-failed message, worded as if a real attempt
+     had been made and failed. Nothing was sent; the address just wasn't one
+     yet. */
+  invalidEmail: "Enter a real email address first.",
+  dismiss: "Not now",
+  popupTitle: "Before you go…",
 } as const;
 
 /* ==========================================================================
@@ -419,33 +627,45 @@ export const APPLY_TRAVELLER_TYPES = [
   },
 ] as const;
 
+/* Founder's revision list, item 5 (15 Sept): "remove the words in brackets and
+   just leave the number of travellers". The bracketed descriptors (corporate /
+   retreat, MICE / large incentive) are gone; the labels read as plain traveller
+   counts, consistent with the rows above them. The `value`s are untouched on
+   purpose — they are what the API emails to the team, so renaming them would
+   silently change the record, not just the wording the visitor sees. */
 export const APPLY_GROUP_SIZES = [
   { value: "1", label: "Solo traveller" },
   { value: "2-4", label: "2–4 travellers" },
   { value: "5-9", label: "5–9 travellers" },
-  { value: "10-20", label: "10–20 (corporate / retreat)" },
-  { value: "20+", label: "20+ (MICE / large incentive)" },
+  { value: "10-20", label: "10–20 travellers" },
+  { value: "20+", label: "20+ travellers" },
 ] as const;
 
 export const APPLY_PURPOSES = [
   { value: "Conference/event", label: "Conference / Event" },
   { value: "Business meetings", label: "Business Meetings" },
   { value: "Cultural leisure", label: "Cultural & Leisure" },
-  { value: "Incentive trip", label: "Incentive / Reward" },
+  /* Founder's revision list, item 6 (15 Sept): "Change incentives to others".
+     It is the catch-all, so it stays last. The `value` is renamed alongside
+     the label here — unlike APPLY_GROUP_SIZES above, this value is not a
+     stable code but free prose emailed verbatim as "Trip purpose: <value>"
+     (app/api/tnc-intake/route.ts), so leaving it as "Incentive trip" would
+     have kept sending the team the exact wording just retired. */
+  { value: "Others", label: "Others" },
 ] as const;
 
 export const APPLY_CONCERNS = [
   { value: "Unreliable ground transport", label: "Unreliable ground transport, or being left by a driver" },
-  { value: "Accommodation bait-and-switch", label: "Accommodation bait-and-switch — a downgraded hotel" },
+  { value: "Accommodation bait-and-switch", label: "Accommodation bait-and-switch: a downgraded hotel" },
   { value: "Safety and security", label: "Safety & security" },
   { value: "Visa bureaucracy", label: "Visa / border bureaucracy" },
   { value: "No local emergency contact", label: "No local emergency contact or backup plan" },
-  { value: "Poor infrastructure", label: "Poor infrastructure — electricity, roads" },
+  { value: "Poor infrastructure", label: "Poor infrastructure: electricity, roads" },
 ] as const;
 export const APPLY_CONCERNS_MAX = 3;
 
 export const APPLY_BUDGETS = [
-  { value: "< $2k", label: "Under $2,000", hint: "Exploratory — access to free resources" },
+  { value: "< $2k", label: "Under $2,000", hint: "Exploratory: access to free resources" },
   { value: "$2k-$5k", label: "$2,000 – $5,000", hint: "Standard concierge service" },
   { value: "$5k-$10k", label: "$5,000 – $10,000", hint: "VIP logistics & full audit" },
   { value: "> $10k", label: "Above $10,000", hint: "White-glove, end-to-end management" },
@@ -455,7 +675,7 @@ export const APPLY_BUDGETS = [
 export const APPLY_MIN_QUALIFYING_BUDGET = "< $2k";
 
 export const APPLY_CONCIERGE_LEVELS = [
-  { value: "Essential", label: "Essential — non-negotiable" },
+  { value: "Essential", label: "Essential: non-negotiable" },
   { value: "Highly valued", label: "Highly valued" },
   { value: "Nice to have", label: "Nice to have" },
 ] as const;
@@ -468,8 +688,10 @@ export const APPLY_PREMIUM_SERVICES = [
   { value: "End-to-end group planning", label: "End-to-end planning for corporate groups" },
 ] as const;
 
+/* Founder revision list item 3: dropped the "Multi-country trip" pseudo-entry —
+   picking up to APPLY_DESTINATIONS_MAX real countries already covers a
+   multi-country trip, so the placeholder just duplicated that. */
 export const APPLY_COUNTRIES = [
-  "Multi-country trip",
   "Algeria", "Angola", "Benin", "Botswana", "Burkina Faso", "Burundi",
   "Cabo Verde", "Cameroon", "Central African Republic", "Chad", "Comoros",
   "Congo", "Côte d'Ivoire", "Djibouti", "Egypt", "Equatorial Guinea",
@@ -483,11 +705,21 @@ export const APPLY_COUNTRIES = [
 ] as const;
 export const APPLY_DESTINATIONS_MAX = 3;
 
+/* Strategy review item 12 (15 Sept): "Invite-only membership. Not every
+   application proceeds to consultation." dropped outright — the strategy
+   doc calls this the single most damaging line on the site, and here it sat
+   in a trust list beside three genuine service promises where it did no
+   persuasive work at all. The compliance line's "high-net-worth travellers"
+   clause is also dropped — its real, checkable claim (compliance-first
+   logistics for corporate and MICE travel) is kept; the wealth-signalling
+   is not replaced with anything, per the same item. No new claim was
+   invented to fill either gap; three items instead of four is correct
+   (.trustList in ApplyPage.module.css is a plain flex column with a gap,
+   not a fixed-count grid, so nothing breaks). */
 export const APPLY_TRUST = [
   "Every route audited. Every partner vetted before we recommend them.",
   "A dedicated response team for the duration of your trip.",
-  "Compliance-first logistics for corporate, MICE, and high-net-worth travellers.",
-  "Invite-only membership. Not every application proceeds to consultation.",
+  "Compliance-first logistics for corporate and MICE travel.",
 ] as const;
 
 /* Confirmed live by the client, 27 Aug — not a placeholder. */
@@ -591,21 +823,72 @@ export const SOCIALS = [
    selector at the top. Every option below is drawn from copy already
    approved elsewhere on the page (TOURS, GROUPS, SERVICES), not invented
    for the form. */
-export type EnquiryTopic = "trip" | "group" | "academy" | "service" | "general";
+export type EnquiryTopic = "trip" | "academy" | "service" | "general";
 
-/* "A trip" is deliberately absent — trip planning routes to /apply now, and
-   EnquiryPage already folds any stale ?topic=trip URL into "general". */
+/* "A trip" is deliberately absent. It used to route to /apply, but strategy
+   review item 11 (15 Sept) repointed every "Plan Your Trip"/"Plan my trip"
+   CTA at this same "general" form instead (see Nav.tsx, TourAtlas.tsx) —
+   no live call site opens `topic: "trip"` any more. EnquiryPage still folds
+   any stale ?topic=trip URL into "general", for links out in the wild from
+   before that change.
+
+   ============================================================================
+   THIS IS THE SELECTABLE SUBSET, NOT THE FULL SET OF TOPICS. Read this before
+   touching either this array or EnquiryTopic above.
+
+   Founder's revision list, item 7 (15 Sept): "Remove Academy readiness and
+   something else" — from the dropdown. "academy" and "general" are removed
+   HERE ONLY. They are still real, live topics: EnquiryTopic keeps both,
+   ENQUIRY_FIELDS and ENQUIRY_INTRO still carry full entries for both, and
+   both are still reached directly —
+     · components/academy/Academy.tsx opens `topic: "academy"`
+     · components/closing/Closing.tsx and components/footer/Footer.tsx open
+       `topic: "general"`
+     · item 9 on the same revision list made "general" the dedicated
+       "Send an Enquiry" form, reached the same way.
+   Do NOT delete the academy/general entries from EnquiryTopic, ENQUIRY_FIELDS
+   or ENQUIRY_INTRO to "finish the job" — that would break every CTA above and
+   pre-empt item 9. The founder's instruction is that a visitor can no longer
+   PICK these two from the dropdown; it says nothing about the pages ceasing
+   to exist. The two are handled differently there, for a reason worth knowing
+   before you edit either: "academy" still shares the page with the visible
+   dropdown, so EnquiryPage renders a correct-but-unpickable option for it —
+   otherwise the <select> would sit blank and stop announcing what the form is
+   for. "general" renders no dropdown at all, because item 9 made it a
+   dedicated form rather than one setting of a shared one.
+   ============================================================================ */
+/* ONE ENTRY NOW. Client, 16 Sept: "change 'a solo service' to 'services' and
+   merge the 'group/events' form together with the 'solo service' form. Group
+   size would fall under which service."
+
+   "group" is gone as a separate topic: a group enquiry and a solo-service
+   enquiry were asking the same two questions in a different order, and
+   splitting them made a visitor classify themselves before the form would
+   help them. One "Services" topic now asks WHICH service and then HOW MANY
+   PEOPLE, which is the same information without the upfront choice. Stale
+   `?topic=group` URLs and the Groups section's own CTA both resolve here,
+   see components/enquiry/EnquiryPage.tsx. */
 export const ENQUIRY_TOPICS: { value: EnquiryTopic; label: string }[] = [
-  { value: "group", label: "A group or event" },
-  { value: "academy", label: "Academy readiness training" },
-  { value: "service", label: "A solo service" },
-  { value: "general", label: "Something else" },
+  { value: "service", label: "Services" },
 ];
 
+/* `required` — added 18 Sept, client: "on every form enforce validation."
+   Every topic-specific field here used to render with no `required`
+   attribute at all, and app/api/enquiry/route.ts never checked them either
+   — a visitor could submit the Services form having never chosen a service,
+   and the server would happily accept and forward a blank line. Both the
+   client render (EnquiryPage.tsx) and the server check
+   (app/api/enquiry/route.ts) now read this ONE flag, so the two can never
+   drift into checking different things.
+
+   DATES IS THE DELIBERATE EXCEPTION — left `undefined` (optional) on every
+   topic that carries it. DateRangeField's own design already keeps a
+   "flexible" way out for a visitor who has not picked days yet (see that
+   file); making the field required would fight a decision already made. */
 export type EnquiryField =
-  | { key: string; label: string; type: "text"; placeholder?: string }
-  | { key: string; label: string; type: "select"; options: readonly string[] }
-  | { key: string; label: string; type: "daterange" };
+  | { key: string; label: string; type: "text"; placeholder?: string; required?: boolean }
+  | { key: string; label: string; type: "select"; options: readonly string[]; required?: boolean }
+  | { key: string; label: string; type: "daterange"; required?: boolean };
 
 const TRIP_OPTIONS = [...TOURS.map((t) => t.title), "Not sure yet"] as const;
 const SERVICE_OPTIONS = SERVICES.map((s) => s.label) as readonly string[];
@@ -630,59 +913,198 @@ export const ENQUIRY_FIELDS: Record<EnquiryTopic, readonly EnquiryField[]> = {
       options: ["1", "2", "3-4", "5+"],
     },
   ],
-  group: [
-    {
-      key: "occasion",
-      label: "Occasion",
-      type: "select",
-      options: [
-        "Conference leisure day",
-        "Family reunion",
-        "Team offsite",
-        "Milestone trip",
-        "Other",
-      ],
-    },
+  /* `group` was a topic of its own until 16 Sept. Its two remaining fields
+     (group size, dates) are now part of `service` below, which is what the
+     client meant by "group size would fall under which service". Nothing was
+     dropped in the merge: the Occasion select had already gone (founder's
+     revision list item 8, 15 Sept). */
+  academy: [
+    { key: "business", label: "Business name", type: "text", required: true },
+    { key: "role", label: "Your role", type: "text", required: true },
+  ],
+  /* THE MERGED TOPIC. Order matters and is the client's own: which service
+     first, then how many people ("group size would fall under which
+     service"), then when. A solo traveller and a twenty-person delegation
+     now fill in the same form and simply answer the size question
+     differently.
+
+     The size bands are the client's, verbatim, 16 Sept: 1 person / 2-5 / 6-15
+     / 20+. They are NOT the old group bands (2-5, 6-10, 11-20, 20+) with a
+     solo option bolted on: the middle of the range was deliberately widened,
+     and "1 person" now exists because this form is no longer group-only.
+     Note 16-19 falls between the last two bands as the client wrote them;
+     flagged rather than silently "corrected", since inventing a band they
+     did not ask for would change what their team receives. */
+  service: [
+    { key: "service", label: "Which service", type: "select", options: SERVICE_OPTIONS, required: true },
     {
       key: "size",
-      label: "Group size",
+      label: "How many people",
       type: "select",
-      options: ["2-5", "6-10", "11-20", "20+"],
+      options: ["1 person", "2-5 persons", "6-15 persons", "20+ persons"],
+      required: true,
     },
-    DATES_FIELD,
-  ],
-  academy: [
-    { key: "business", label: "Business name", type: "text" },
-    { key: "role", label: "Your role", type: "text" },
-  ],
-  service: [
-    { key: "service", label: "Which service", type: "select", options: SERVICE_OPTIONS },
     DATES_FIELD,
   ],
   general: [],
 };
+
+/* THE FULL TOPIC LABEL SET — 18 Sept, "on every form enforce validation."
+   Replaces two things that used to drift independently: EnquiryPage.tsx's
+   own `UNLISTED_TOPIC_LABELS` (covering only "academy", because "general"
+   didn't need a dropdown option) and app/api/enquiry/route.ts's `TOPIC_LABEL`,
+   which was built from `ENQUIRY_TOPICS` — the SELECTABLE subset, not the
+   full topic set. That was a real bug, not just a naming risk: once
+   `ENQUIRY_TOPICS` was trimmed to one entry ("service") on 16 Sept, the
+   server started rejecting every Academy and every "general" submission
+   with "Missing required fields", even with a perfectly valid name and
+   email, because its label lookup returned nothing for either topic. The
+   Academy CTA and the Closing/Footer "Send an Enquiry" CTA had been quietly
+   unable to reach the team since. One map, read by both the label fallback
+   and the server, so the two can't disagree about which topics are real. */
+export const ENQUIRY_TOPIC_LABELS: Record<EnquiryTopic, string> = {
+  trip: "A trip",
+  academy: "Academy readiness training",
+  service: "Services",
+  general: "General enquiry",
+};
+
+/* Shared everywhere an email needs checking — both API routes and every
+   client-side form — so "what counts as a valid email" can never quietly
+   differ between where a visitor is stopped and where the server would
+   have stopped them anyway. Added 18 Sept alongside the validation pass;
+   each form previously carried its own copy of this same pattern. */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* The per-topic framing that makes /enquire read as five destinations
    sharing one mechanism, not one form with a dropdown bolted on top. */
 export const ENQUIRY_INTRO: Record<EnquiryTopic, { title: string; body: string }> = {
   trip: {
     title: "Tell us about the trip.",
-    body: "Which route, roughly when, how many of you — we go and find out what it actually involves, and come back with something real.",
+    body: "Which route, roughly when, how many of you: we go and find out what it actually involves, and come back with something real.",
   },
-  group: {
-    title: "Tell us about the group.",
-    body: "Conference leisure days, family reunions, team offsites, milestone trips — one contact, one plan, everybody moving together.",
-  },
+  /* `group`'s framing is folded into `service` below, 16 Sept. Both halves of
+     it survive there: the services themselves, and the group/event occasions
+     the old copy listed. */
   academy: {
     title: "Tell us where you're starting from.",
     body: "We look at where you are now and measure it honestly against the standard your guests already expect. We train and prepare; industry assessment sits with the relevant national body, not with us.",
   },
   service: {
     title: "Tell us what you need.",
-    body: "Hotels, transfers, reservations, guiding — vetted, seen in person, and secured before it reaches your itinerary.",
+    body: "Hotels, transfers, reservations, guiding: vetted, seen in person, and secured before it reaches your itinerary. For one traveller or a whole delegation, conference leisure days, family reunions, team offsites and milestone trips included.",
   },
   general: {
     title: "Tell us what you're planning.",
     body: "Every trip is quoted, not picked off a shelf. Tell us roughly what you have in mind and we will come back with something real.",
   },
 };
+
+/* ==========================================================================
+   /start — client brief, 16 Sept: "traveltech concierge service targeting
+   people in the diaspora looking for authentic travel experiences... Plan
+   my trip / register now... hero with pain point + 3 benefits + social
+   proof section + FAQ + CTA. No filler." A second, deliberately separate
+   door into the business for paid traffic — self-serve tone, NOT the
+   invite-only/gated framing APPLY_TRUST and EditorialStatement carry
+   elsewhere on the site (that framing is a considered choice for the
+   homepage's qualification funnel; it would work against a page whose only
+   job is to get a cold visitor into the one-step enquiry form).
+
+   Every line below is sourced, not authored fresh — see each field's own
+   comment. Nothing here states a price, a stat, a count or a testimonial;
+   the standing "no fabricated proof" / "no invented claims" rules at the
+   top of this file apply exactly as they do everywhere else. */
+export const START = {
+  hero: {
+    /* Headline states the transformation, not a new claim: "handled" is
+       already the brand's own word (app/layout.tsx title: "Africa,
+       handled."); "come home" is Story.tsx's own framing of who this is
+       for ("Friends in the diaspora who wanted to come home..."). */
+    headline: "Come home. We'll handle the logistics.",
+    /* The pain point is Story.tsx BLOCKS[0]'s own sentence, condensed, not
+       a new stat or fear invented for this page: "Friends in the diaspora
+       who wanted to come home without spending the first three days of the
+       trip on logistics." The close is Story.tsx BLOCKS[2]'s own line,
+       verbatim: "we come back with something real and priced honestly." */
+    subheadline:
+      "Diaspora travellers tell us the same thing: they don't want to lose the first three days of the trip to routes, stays and drivers. Tell us what you have in mind, and we come back with something real, priced honestly.",
+    cta: "Plan your trip", // client brief, 16 Sept; relabelled from "Plan my trip" 16 Sept so every vetted-form CTA reads identically
+  },
+
+  /* Three of TRUST's four points, client brief 16 Sept: "3 benefits."
+     "Flexible & clear" (date changes, cancellation policy) is the one
+     dropped. It answers a LATER-funnel worry, from someone who has already
+     committed and is now wondering what happens if plans move; it does
+     nothing for a cold visitor's first-glance decision to trust an unknown
+     concierge service with a trip home. The other three all speak directly
+     to that first-glance decision: trust in a place they may not know well
+     any more (Vetted & local), the fear of being stranded once they've
+     travelled (Responsive), and the exact pain point above, logistics
+     (Done for you). "Flexible & clear" is still real and still on the
+     site (TRUST, and FAQ's "Can I change my dates" answer) — just not
+     re-stated here. Wording is tightened for a landing-page register; no
+     claim TRUST does not already make is added. */
+  benefits: [
+    {
+      title: "Vetted & local",
+      body: "Trusted partners and a team on the ground everywhere we operate.",
+      // Source: TRUST[0] (lib/content.ts)
+    },
+    {
+      title: "Responsive",
+      body: "Fast replies before you travel, and someone reachable while you're there.",
+      // Source: TRUST[2] (lib/content.ts)
+    },
+    {
+      title: "Done for you",
+      body: "Research, bookings and quality control handled on our side, not yours.",
+      // Source: TRUST[3] (lib/content.ts)
+    },
+  ] as const,
+
+  /* SOCIAL PROOF. The only real proof that exists — see PARTNERS above for
+     the full record of what was and was not supplied. This page reuses
+     PARTNERS directly (components/partners/Partners.tsx) rather than
+     duplicating its copy here; no new proof language is introduced. */
+
+  /* FAQ. Client brief only says "FAQ" — no new questions were written for
+     this page; these are FAQ entries (see FAQ above), shown as a subset.
+     DROPPED: "Does the Top Nomad Academy certify our staff?" — this page
+     targets diaspora leisure travellers, not tourism businesses, so an
+     Academy/B2B question is off-topic filler on a page whose brief is "no
+     filler." DROPPED: "Who do you work with?" — its answer is just the two
+     PARTNERS names, which the Social Proof section on this same page
+     already shows; repeating it as a Q&A a few hundred pixels away is
+     redundant, not new information. The remaining four are the ones a
+     diaspora traveller weighing a ~$2,000 concierge trip actually asks:
+     what happens next, visas, date flexibility, and pricing. */
+  faqQuestions: [
+    "What actually happens after I get in touch?",
+    "Do you help with visas and paperwork?",
+    "Can I change my dates once something is booked?",
+    "Are your tours a fixed price, or do I need to ask for a quote?",
+  ] as const,
+
+  finalCta: {
+    /* Verbatim from Closing.tsx / ENQUIRY_INTRO.general — the page's own
+       approved closing line, reused rather than a new one written to fill
+       this section. */
+    title: "Tell us what you're planning.",
+    body: "Every trip is quoted, not picked off a shelf. Tell us roughly what you have in mind and we will come back with something real.",
+    cta: "Plan your trip", // same label as the offer CTA, repeated not varied
+  },
+
+  /* Calendly — confirmed live by the client, 27 Aug (see APPLY_BOOKING_URL
+     above). Framing text kept to the one real, already-approved detail
+     ApplyPage.tsx's own result screen states about the same booking link
+     ("Complimentary · 30 minutes"), restated without the mid-dot per this
+     file's no-em-dash-family punctuation rule. No new claim about the call
+     is invented here. */
+  calendly: {
+    title: "Or book a call directly.",
+    body: "Prefer to talk it through first? Pick a time below.",
+    note: "Complimentary, 30 minutes.",
+    fallback: "Open the booking page directly",
+  },
+} as const;

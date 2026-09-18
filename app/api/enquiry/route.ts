@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { CONTACT, ENQUIRY_TOPICS, type EnquiryTopic } from "@/lib/content";
+import {
+  CONTACT,
+  EMAIL_RE,
+  ENQUIRY_FIELDS,
+  ENQUIRY_TOPIC_LABELS,
+  type EnquiryTopic,
+} from "@/lib/content";
 
 /* ==========================================================================
    THE ENQUIRY ENDPOINT. One route behind the one form — see
@@ -13,11 +19,18 @@ import { CONTACT, ENQUIRY_TOPICS, type EnquiryTopic } from "@/lib/content";
    success — a missing key or a failed send returns a real error and the
    client shows a real "that didn't send" message with a mailto fallback,
    never a fake confirmation. See the client for why that matters.
-   ========================================================================== */
 
-const TOPIC_LABEL: Record<EnquiryTopic, string> = Object.fromEntries(
-  ENQUIRY_TOPICS.map((t) => [t.value, t.label])
-) as Record<EnquiryTopic, string>;
+   FIXED, 18 SEPT — THIS ROUTE USED TO REJECT ACADEMY AND GENERAL. The label
+   lookup below used to be built from `ENQUIRY_TOPICS`, which is the
+   SELECTABLE-DROPDOWN subset (just "service" as of 16 Sept), not the full
+   set of real topics EnquiryPage.tsx actually accepts. A visitor arriving
+   via the Academy CTA or the Closing/Footer "Send an Enquiry" button — both
+   entirely valid, both rendering their own correct form — would submit a
+   perfectly valid name and email and be told "Missing required fields",
+   because their topic had no entry in that lookup at all. `ENQUIRY_TOPIC_LABELS`
+   (lib/content.ts) is the full set both this route and the client read from
+   now, so this can't happen again for a topic that genuinely exists. */
+const TOPIC_LABEL = ENQUIRY_TOPIC_LABELS;
 
 /* Fields that are never topic-specific — everything else in the body is
    read back as "whatever the form asked for this topic". */
@@ -45,8 +58,29 @@ export async function POST(req: Request) {
   if (!name || !email || !TOPIC_LABEL[topic]) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Invalid email." }, { status: 400 });
+  }
+
+  /* THE TOPIC'S OWN REQUIRED FIELDS — new, 18 Sept. Until now this route
+     checked name and email and stopped; whatever ENQUIRY_FIELDS[topic]
+     asked for beyond that (which service, how many people, a business
+     name) was read back generically into the email if present and simply
+     omitted if not — a visitor could leave "Which service" unselected and
+     the team would receive an enquiry with no service on it at all. The
+     `required` flag on EnquiryField (lib/content.ts) is the one place this
+     is now decided; EnquiryPage.tsx's `required` attribute and this check
+     read the exact same flag, so a request that slips past the browser
+     (or skips it entirely, direct-posting to this route) is still held to
+     the same rule the form itself shows. */
+  const missingField = ENQUIRY_FIELDS[topic]?.find(
+    (f) => f.required && !String(body[f.key] ?? "").trim()
+  );
+  if (missingField) {
+    return NextResponse.json(
+      { error: `Missing required field: ${missingField.label}.` },
+      { status: 400 }
+    );
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -77,10 +111,12 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l)).replace(/\n/g, "<
   try {
     const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
-      from: "Top Nomad enquiries <onboarding@resend.dev>",
+      // Verified domain sender, per revision item 12 — requires topnomads.club
+      // to be verified in the Resend dashboard; sends fail until it is.
+      from: "Top Nomad enquiries <info@topnomads.club>",
       to: CONTACT.email,
       replyTo: email,
-      subject: `New enquiry — ${TOPIC_LABEL[topic]} (${name})`,
+      subject: `New enquiry: ${TOPIC_LABEL[topic]} (${name})`,
       text: lines.join("\n"),
       html,
     });

@@ -1,0 +1,90 @@
+/* Ground: savanna-900, the same dark field Closing.module.css itself uses —
+   this file was already written for that ground even before the merge (it
+   sat on the same colour standalone on /start), so nothing here changes now
+   that it renders as a literal child of Closing.tsx instead of a sibling
+   section that happened to match. */
+
+/* NO WIDTH CAP OF ITS OWN. This carried `max-width: 620px`, inherited from
+   the standalone /start page where it sat in a narrower column. Inside
+   Closing's `.inner` that column is `min(66%, 900px)` — 857px at a 1440
+   viewport — and every sibling (`.acts`, `.reach`, `.sign`) spans all of it.
+   The booking block stopped 237px short of them, so it read as a panel
+   dropped into the column rather than part of it. Client, 16 Sept: "the
+   Calendly link bar isn't fully fitted in its column."
+
+   `.inner` already owns the measure for this whole block, which is the right
+   place for it: one element decides the column width and everything in it
+   agrees. A second cap here could only ever disagree. */
+.wrap {
+  margin-top: clamp(32px, 6vh, 56px);
+  width: 100%;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--color-cream);
+}
+
+.body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(246, 243, 237, 0.85);
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(246, 243, 237, 0.62);
+}
+
+/* 630px reserved up front — Calendly's own documented inline-widget default
+   height — so nothing on the page shifts once the script and iframe land
+   (client brief: "must not shift layout when it loads"). */
+.widget {
+  position: relative;
+  margin-top: 16px;
+  min-height: 630px;
+  background: rgba(246, 243, 237, 0.06);
+  border: var(--rule-dark);
+}
+
+.embed {
+  min-height: 630px;
+  width: 100%;
+}
+
+/* Column, not a row: the status line sits ABOVE the link rather than beside
+   it, because they are two different things. The link is the guaranteed way
+   out (it works whether or not Calendly's script ever arrives); the status is
+   transient and disappears the moment the load is known to have failed. */
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.fallbackStatus {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(246, 243, 237, 0.62);
+}
+
+.fallbackLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-cream);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

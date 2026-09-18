@@ -21,11 +21,28 @@ import {
   APPLY_TRAVELLER_TYPES,
   APPLY_TRUST,
   CONTACT,
+  EMAIL_RE,
 } from "@/lib/content";
 import { ease, duration } from "@/motion/easing";
 import s from "./ApplyPage.module.css";
 
 /* ==========================================================================
+   THIS IS WHAT EVERY "PLAN YOUR TRIP" / "PLAN MY TRIP" CTA OPENS, AND THE
+   CLIENT HAS RULED ON IT TWICE. The September strategy review (item 11)
+   called this gated three-step flow the single item costing the most leads —
+   full name, email and a WhatsApp/Telegram number before anything is shared,
+   plus "invite-only membership" copy against a homepage promising "a
+   conversation, not a form" — and on 15 Sept those CTAs were repointed at
+   the one-step enquiry form. On 16 Sept the client REVERSED that and asked
+   for this form back, and in the same breath moved the exclusivity copy the
+   review wanted deleted onto the landing page as its opening statement (see
+   LINES in components/editorial-statement/EditorialStatement.tsx).
+
+   So the gate is the positioning, deliberately. Do not repoint these CTAs
+   again without the client asking. The conversion argument against it is
+   recorded above and in Website Documents/Top_Nomad_Dev_Brief_2.html if it
+   ever needs re-reading.
+
    /apply — "Request an Invitation." Rebuilt from the client's own spec
    (TNC_Consultation_Form_v4.html, 27 Aug) into this site's own design
    system, structured around the layout the client asked to replicate: a
@@ -80,8 +97,17 @@ export function ApplyPage() {
     0: () => {
       const e: Record<string, boolean> = {};
       if (!values.name?.trim()) e.name = true;
-      if (!values.email?.trim() || !values.email.includes("@")) e.email = true;
-      if (!values.whatsapp?.trim()) e.whatsapp = true;
+      /* `.includes("@")` used to be the whole check — it passed "a@b" with
+         no domain, no TLD, nothing after the @ at all. Switched to the same
+         EMAIL_RE every other form and both API routes already validate
+         against, 18 Sept: "on every form enforce validation" means the same
+         rule everywhere, not a looser one here by accident. */
+      if (!values.email?.trim() || !EMAIL_RE.test(values.email.trim())) e.email = true;
+      /* WhatsApp/Telegram is no longer required — strategy review item 13,
+         15 Sept: "email should be the only required contact field" across
+         every lead form on the site. Kept out of this gate entirely so it
+         can never block Continue; must stay in sync with the same relaxed
+         check in app/api/tnc-intake/route.ts. */
       if (!values.travellerType) e.travellerType = true;
       setErrors(e);
       return Object.keys(e).length === 0;
@@ -149,7 +175,7 @@ export function ApplyPage() {
          have said. Flagged to the visitor as an unsent record, not
          papered over as a normal result. */
       setSendError(
-        `We couldn't reach our server, so this hasn't been recorded yet. Your result below is provisional — please also reach us directly at ${CONTACT.email}.`
+        `We couldn't reach our server, so this hasn't been recorded yet. Your result below is provisional: please also reach us directly at ${CONTACT.email}.`
       );
       setStatus(values.budget === APPLY_MIN_QUALIFYING_BUDGET ? "declined" : "validated");
     }
@@ -337,7 +363,7 @@ function StepHeader({ index }: { index: number }) {
   return (
     <div className={s.stepHeader}>
       <p className={s.stepCount}>
-        Step {index + 1} of {APPLY_STEPS.length} — {step.label}
+        Step {index + 1} of {APPLY_STEPS.length}: {step.label}
       </p>
       <h1 className={`display ${s.stepTitle}`}>{step.title}</h1>
       <p className={s.stepDesc}>{step.desc}</p>
@@ -603,7 +629,14 @@ function StepProfile({
         </Field>
       </div>
 
-      <Field label="WhatsApp / Telegram" required error={errors.whatsapp}>
+      {/* No longer required — strategy review item 13, 15 Sept. Label
+          matches the enquiry form's own "Phone (optional)" convention
+          (components/enquiry/EnquiryPage.tsx) rather than inventing a new
+          way of marking an optional field. `errors.whatsapp` is never set
+          by the validator above now, so this can still surface a format
+          error from ContactChannelField itself without ever blocking on
+          emptiness. */}
+      <Field label="WhatsApp / Telegram (optional)" error={errors.whatsapp}>
         <ContactChannelField onChange={set("whatsapp")} error={errors.whatsapp} />
       </Field>
 
@@ -617,7 +650,7 @@ function StepProfile({
       </Field>
 
       <p className={s.insight}>
-        <strong>We hear you.</strong> Poor service delivery is a recurring complaint — from customs to
+        <strong>We hear you.</strong> Poor service delivery is a recurring complaint: from customs to
         hotels, many experiences are marred by untrained staff. We fix that before you arrive.
       </p>
     </>
@@ -645,7 +678,9 @@ function StepItinerary({
     <>
       <StepHeader index={1} />
 
-      <Field label="Destinations" required hint={`Up to ${APPLY_DESTINATIONS_MAX}`} error={errors.destinations}>
+      {/* Founder revision list item 3: fold the "Up to N" hint into the label
+          itself, in brackets, instead of a separate hint line below the field. */}
+      <Field label={`Destinations (select up to ${APPLY_DESTINATIONS_MAX} countries)`} required error={errors.destinations}>
         <DestinationPicker selected={destinations} setSelected={setDestinations} error={errors.destinations} />
       </Field>
 
@@ -673,7 +708,7 @@ function StepItinerary({
       </Field>
 
       <p className={s.insight}>
-        <strong>A real client experience:</strong> "Day one, the car broke down — abandoned to find our
+        <strong>A real client experience:</strong> "Day one, the car broke down, abandoned to find our
         own transportation while the paid tour left us stranded." We guarantee a response team for the
         duration of your journey.
       </p>
@@ -733,7 +768,7 @@ function ResultScreen({ status, sendError }: { status: Status; sendError: string
         <h1 className={`display ${s.resultTitle}`}>You&rsquo;re a strong fit for Top Nomads Club.</h1>
         <p className={s.resultBody}>
           Your travel profile and investment align with our curated concierge service. Book your private
-          consultation below — our team will review your profile before the call.
+          consultation below. Our team will review your profile before the call.
         </p>
         {sendError && <p className={s.resultWarning}>{sendError}</p>}
         <a href={APPLY_BOOKING_URL} target="_blank" rel="noreferrer" className={s.resultCta}>
@@ -755,7 +790,7 @@ function ResultScreen({ status, sendError }: { status: Status; sendError: string
          CONSULTATION at the concierge tier, not the conversation itself,
          and the copy has to say that plainly rather than reading as a
          door closing. Client's direction, 27 Aug. */}
-      <h1 className={`display ${s.resultTitle}`}>Thank you — this has reached our team.</h1>
+      <h1 className={`display ${s.resultTitle}`}>Thank you. This has reached our team.</h1>
       <p className={s.resultBody}>
         Our concierge consultations are built around a higher investment tier, so we
         won&rsquo;t book a paid call for this one just yet. What you&rsquo;ve told us here still

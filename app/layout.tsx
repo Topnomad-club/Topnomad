@@ -1,37 +1,51 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Raleway } from "next/font/google";
+import { Raleway } from "next/font/google";
 import "./globals.css";
 import { PageTransition } from "@/components/page-transition/PageTransition";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
+import { Analytics } from "@/components/analytics/Analytics";
 
-/* Type is locked: Instrument Serif display, Raleway UI/body. Do not
-   substitute (authority §29, BRIEF DQ1). Self-hosted via next/font so there
-   is no external request and no layout shift. */
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-});
+/* ONE TYPEFACE NOW: RALEWAY, DISPLAY AND BODY.
 
+   This reverses a standing instruction, so the history matters. The previous
+   rule here read "Type is locked: Instrument Serif display, Raleway UI/body.
+   Do not substitute (authority §29, BRIEF DQ1)." The client's own social
+   media kit (Ozome Agency, Aug 2025) then specified something different:
+   Raleway Bold as the PRIMARY typeface, with Maison Neue secondary, and the
+   social artwork is sans throughout with no serif anywhere. Asked to resolve
+   the conflict on 16 Sept, the client chose the kit — the site matches the
+   Instagram grid rather than the other way round.
+
+   Instrument Serif is therefore gone, not merely unused: leaving the import
+   would keep shipping a font file nothing renders.
+
+   MAISON NEUE IS NOT HERE, deliberately. The kit names it as the secondary
+   face, but it is a commercial licence (Milieu Grotesque), not a Google
+   font, and this project holds no licence for it. If one is bought it
+   should be self-hosted via next/font/local and wired to --font-sans; until
+   then Raleway carries both roles, which is what the kit's own "primary"
+   designation asks for anyway.
+
+   700 IS NEW. The kit specifies Raleway BOLD for display, and this file
+   previously loaded 400/500/600 only — headings would otherwise have been
+   synthesised by the browser, which fakes weight by smearing the outline. */
 const raleway = Raleway({
   variable: "--font-raleway",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://topnomads.club"),
-  title: "Top Nomad — Africa, handled.",
+  title: "Top Nomad: Africa, handled.",
   description:
     "Curated travel across Africa. Tours, travel services and readiness training for tourism businesses. Every route researched, every stay booked, every detail checked.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Top Nomad — Africa, handled.",
+    title: "Top Nomad: Africa, handled.",
     description:
-      "Curated travel across Africa. Every route researched, every stay booked, every detail checked — before any of it reaches you.",
+      "Curated travel across Africa. Every route researched, every stay booked, every detail checked. Before any of it reaches you.",
     url: "/",
     siteName: "Top Nomad",
     images: [{ url: "/assets/topnomad_hero_image.png", width: 1088, height: 608 }],
@@ -59,9 +73,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${raleway.variable}`}
+      className={raleway.variable}
     >
       <body>
+        {/* GA4-ready, not GA4-live — see components/analytics/Analytics.tsx.
+            Renders nothing until NEXT_PUBLIC_GA_ID is set (.env.example),
+            which it is not as of 16 Sept. Site-wide, not /start-only, so
+            one env var covers every route once a property exists. */}
+        <Analytics />
         <PageTransition>
           <EnquiryProvider>{children}</EnquiryProvider>
         </PageTransition>

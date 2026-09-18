@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { NAV, NAV_CTA, CONTACT } from "@/lib/content";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
 import { ease, duration } from "@/motion/easing";
+import { stagger } from "@/motion/tokens";
 import s from "./Nav.module.css";
 
 /* The navigation is quiet and physical. Hover is CSS wherever CSS can do it
@@ -33,6 +34,16 @@ import s from "./Nav.module.css";
    already built to carry them and already speaks the transition system's
    own colour-panel language. */
 export function Nav({ light = false }: { light?: boolean } = {}) {
+  /* NAV_CTA OPENS /apply — THE GATED INVITE FLOW — AND THAT IS DELIBERATE.
+     The September strategy review (item 11) argued the opposite: that the
+     three-step application behind every "Plan Your Trip" is what costs the
+     site leads, and that the button should open the one-step enquiry form
+     instead. That was implemented on 15 Sept and then REVERSED by the client
+     on 16 Sept, who asked for the previous form back. The exclusivity copy
+     the same review wanted removed is now the page's own opening statement
+     (see LINES in EditorialStatement.tsx), so the gate is the positioning,
+     not an oversight. Do not "fix" this back to the enquiry form without the
+     client asking for it. */
   const { navigate } = usePageTransition();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -179,6 +190,36 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
                         }
                   }
                 >
+                  {/* STRATEGY REVIEW ITEM 16, 16 SEPT — "The hamburger menu
+                      opens as a blank panel for close to a second before the
+                      nav links render." It measured out exactly that: a
+                      0.16s base delay before the FIRST link even started,
+                      each subsequent item pushed 0.05s further, and each one
+                      then taking a full 0.5s to fade/slide in — so the last
+                      link (i=4) didn't finish until 0.16+4*0.05+0.5 = 0.86s,
+                      and the CTA after it ran to 0.16+5*0.05+0.5 = 0.91s.
+                      The panel's own clip-path reveal (`duration.panelIn`,
+                      380ms) was long done by then, so visitors sat looking
+                      at a fully-painted, empty colour field for most of a
+                      second — read as the page freezing, not loading, per
+                      the review.
+
+                      Fix is to stop inventing delay/duration numbers and let
+                      the links start WITH the panel instead of after it: no
+                      base delay (the first link now begins at the same
+                      instant as the panel's clip-path), a per-item stagger
+                      of `stagger.tight` (30ms — the fast end of the 30-80ms
+                      house range in motion/tokens.ts, chosen so five links
+                      plus the CTA don't outlast the panel), and each item's
+                      own fade/slide shortened to the existing `duration.hover`
+                      (220ms) instead of the old unsourced 500ms. Last item
+                      (the CTA, 6th stagger slot) now starts at
+                      5*0.03 = 0.15s and is visually settled by ~0.37s —
+                      panel and links now read as arriving together, and
+                      `ease.entrance`'s front-loaded curve (documented
+                      elsewhere in this codebase to look done well before its
+                      nominal duration elapses) means it settles sooner than
+                      that number suggests. */}
                   <div>
                     {NAV.map((item, i) => (
                       <motion.a
@@ -190,8 +231,8 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
                           opacity: 1,
                           y: 0,
                           transition: {
-                            delay: reduce ? 0 : 0.16 + i * 0.05,
-                            duration: 0.5,
+                            delay: reduce ? 0 : i * stagger.tight,
+                            duration: duration.hover,
                             ease: ease.entrance,
                           },
                         }}
@@ -216,12 +257,14 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
                       opacity: 1,
                       y: 0,
                       transition: {
-                        delay: reduce ? 0 : 0.16 + NAV.length * 0.05,
-                        duration: 0.5,
+                        delay: reduce ? 0 : NAV.length * stagger.tight,
+                        duration: duration.hover,
                         ease: ease.entrance,
                       },
                     }}
-                    onClick={() => go("/apply")}
+                    onClick={() => {
+                      go("/apply");
+                    }}
                   >
                     {NAV_CTA.label}
                   </motion.button>

@@ -63,7 +63,13 @@
   --color-info: #295473;
 
   /* --- Type ----------------------------------------------------------- */
-  --font-display: var(--font-instrument-serif), Georgia, serif;
+  /* Display and body are the SAME family now — Raleway, per the client's
+     social media kit and their ruling of 16 Sept (see app/layout.tsx for the
+     full history and why Maison Neue is absent). The token is kept rather
+     than collapsed into --font-sans because twelve stylesheets reference
+     --font-display by name, and the distinction is still real: display type
+     is Raleway at 700, body at 400-600. */
+  --font-display: var(--font-raleway), system-ui, sans-serif;
   --font-sans: var(--font-raleway), system-ui, sans-serif;
 
   /* --- Motion ---------------------------------------------------------
@@ -159,11 +165,24 @@ video {
 /* Display type. Measures are set in em ON THE HEADING ITSELF, never ch on a
    wrapper — ch resolves against the 16px body font, not the display size,
    which squeezed headlines to ~170px and seven lines in an earlier build. */
+/* RETUNED FOR RALEWAY BOLD, 16 Sept. Every value here was set for Instrument
+   Serif and none of them survive the swap unchanged:
+
+   · 400 → 700. The kit specifies Raleway Bold; at 400 a sans display line
+     reads as body copy set large, which is the single most common way a
+     serif-to-sans swap goes wrong.
+   · -0.032em → -0.018em. Instrument Serif is a narrow, high-contrast face
+     whose letters tolerate heavy negative tracking. Raleway Bold is wider
+     and far heavier in the stem, so the same figure closes the counters and
+     collides round pairs (the "oo" in "Nomad", "rs" in "travellers").
+   · 1 → 1.06. A serif at line-height 1 sits comfortably because its
+     x-height is small relative to the cap; Raleway's is large, so lines set
+     solid nearly touch. 1.06 is the smallest value that clears them. */
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.032em;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
 

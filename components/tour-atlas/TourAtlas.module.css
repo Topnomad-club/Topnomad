@@ -66,7 +66,7 @@
   max-width: 13em;
   font-size: clamp(34px, 5.2vw, 84px);
   line-height: 0.98;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.02em;
   color: var(--color-ink); /* 17.77 on cream */
 }
 
@@ -137,7 +137,16 @@
 .copy {
   grid-area: var(--ca);
   align-self: var(--cv, end);
-  justify-self: start;
+  /* WHICH END OF ITS OWN AREA THE COPY HUGS. This was hardcoded `start`,
+     which is correct only while the plate sits to the RIGHT of the words:
+     the text then falls away from the image and leaves the gap that reads as
+     deliberate. Makers & Markets puts the plate on the LEFT, so `start` hugged
+     the copy straight up against the photograph's edge — measured zero
+     separation, against roughly 216px on The Rock Road. Mirroring the
+     existing `--cv` rather than adding a per-tour margin keeps every
+     composition decision in one place: the SHOT table in TourAtlas.tsx.
+     Client, 16 Sept: match The Rock Road's text-to-image distance. */
+  justify-self: var(--cj, start);
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);
@@ -151,7 +160,7 @@
   margin: 0;
   font-size: clamp(34px, 5vw, 82px);
   line-height: 0.96;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.02em;
   /* §26 — the title answers the pointer by a couple of pixels */
   transform: translateX(calc(var(--px) * 0.34));
 }
@@ -162,6 +171,19 @@
   line-height: 1.62;
   color: var(--color-n700); /* 6.27 on cream */
   max-width: 34ch;
+}
+
+/* §14 (strategy review, 16 Sept) — the "from" price on TOUR-01 only (see
+   lib/content.ts). Reuses .body's margin-top rhythm and colour and .cta's
+   font-size/weight — a supporting line, not a new type size or a headline.
+   When `tour.fromPrice` is absent the component renders nothing here, so a
+   priceless card simply has one fewer line before its CTA; nothing shifts
+   to fill the gap because .copy's height is intrinsic, not fixed. */
+.price {
+  margin: clamp(14px, 2vh, 22px) 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-n700); /* 6.27 on cream, same as .body */
 }
 
 .cta {

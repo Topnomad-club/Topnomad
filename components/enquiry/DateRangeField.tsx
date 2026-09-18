@@ -106,7 +106,7 @@ export function DateRangeField({
 
   const setFlexible = () => {
     setRange(undefined);
-    onChange("Flexible — still deciding");
+    onChange("Flexible, still deciding");
     setOpen(false);
   };
 

@@ -273,7 +273,7 @@
 .stepTitle {
   margin: 0 0 8px;
   font-size: clamp(26px, 3vw, 36px);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.017em;
   line-height: 1.1;
 }
 
@@ -704,7 +704,7 @@
 
 .resultTitle {
   font-size: clamp(28px, 3.4vw, 38px);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.017em;
   line-height: 1.1;
   margin: 0 0 12px;
 }
