@@ -598,7 +598,7 @@ export const APPLY_STEPS: { id: ApplyStepId; label: string; title: string; desc:
   {
     id: "itinerary",
     label: "Itinerary",
-    title: "Your Africa journey",
+    title: "Your curated journey",
     desc: "Help us understand the scope and purpose so we can match you with the right team.",
   },
   {

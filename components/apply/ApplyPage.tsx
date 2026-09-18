@@ -750,7 +750,7 @@ function StepInvestment({
       </Field>
 
       <p className={s.insight}>
-        <strong>Most international travel to Nigeria is business-related.</strong> We specialise in
+        <strong>Most international travel is business-related.</strong> We specialise in
         converting business itineraries into seamless, curated experiences that go beyond the boardroom.
       </p>
     </>
