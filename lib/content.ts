@@ -143,11 +143,11 @@ export const TOURS: readonly Tour[] = [
     id: "TOUR-03",
     seq: "03",
     title: "Canal and Calm",
-    place: "Lagos",
+    place: "Shandong, China",
     length: "Full day",
     body: "A quiet Shandong destination for travelers who need to slow down, breathe and experience China beyond the usual itinerary.",
     image: "/assets/TOUR-03.png",
-    alt: "A small wooden passenger boat crossing a calm lagoon, passengers seen from behind.",
+    alt: "A traveller with a backpack and camera pausing on a canal-side path in Shandong, China, watching a wooden boat drift beneath a stone bridge lined with willow trees.",
   },
   {
     id: "TOUR-04",
