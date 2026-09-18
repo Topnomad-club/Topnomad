@@ -65,27 +65,23 @@ const SHOT = [
     fx: "-24vw", fy: "0px", ox: "0px", oy: "24vh",
   },
   {
-    /* Badagry Passage — plate wide across the top, falls from above;
-       words beneath it, left.
+    /* Canal and Calm — plate upper left, slides in from the side;
+       words lower right.
 
-       THE ONLY STACKED COMPOSITION, so its separation is vertical and the
-       fix has to be too — `cj` does nothing here. The plate ended on row
-       line 8 and the copy area begins on row line 8, so the words started
-       exactly where the photograph stopped. The plate now ends one row
-       earlier (line 7), opening ~68px at a 900px viewport.
-
-       ONE ROW, not the ~216px the side-by-side tours get, and that is a
-       judgement worth knowing about. The grid is 810px tall against 1313px
-       wide, so a row is 67.5px where a column is 109px; matching the
-       horizontal figure would cost three rows, cutting this plate from 473px
-       to ~270px tall and letterboxing a photograph whose subject (a boat on
-       open water) sits in the middle of the frame under `object-fit: cover`.
-       One row buys real separation at no cost to the image. If it still
-       reads tight against the other three, the next step is line 6, which
-       doubles the gap and shortens the plate to ~337px. */
+       REBUILT FROM A STACKED LAYOUT, 18 Sept — client: "the other pictures
+       sit side by side while canal and calm sits under the picture... fix
+       it to sit beside the text like the other images." This slot used to
+       be the section's one deliberately stacked composition (plate wide
+       across the top, words beneath it), tuned for Badagry Passage's own
+       photograph, a boat on open water. That photograph is gone — this
+       card now carries a portrait-weighted travel shot — and the client's
+       own screenshots show every other card side-by-side at their browser
+       width, so this one now matches: plate left, copy right, same as the
+       other three's side-by-side pattern rather than the old top/bottom
+       split. */
     enter: 0.61, exit: 0.795,
-    pa: "1 / 3 / 7 / 12", ca: "8 / 1 / 13 / 7", cv: "start",
-    fx: "0px", fy: "-28vh", ox: "-14vw", oy: "0px",
+    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start",
+    fx: "-24vw", fy: "0px", ox: "0px", oy: "-24vh",
   },
   {
     /* The Rock Road — plate lower right, drifts in diagonally;
