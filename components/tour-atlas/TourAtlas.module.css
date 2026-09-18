@@ -147,6 +147,13 @@
      composition decision in one place: the SHOT table in TourAtlas.tsx.
      Client, 16 Sept: match The Rock Road's text-to-image distance. */
   justify-self: var(--cj, start);
+  /* `--gap` — Canal and Calm only, client, 18 Sept: a literal "2 inch
+     space between the text and the image", not a proportional one. A
+     real `margin-left` in `in` units holds that measurement at any
+     viewport width, which `--cj`'s "push to the far end of a wide area"
+     trick (used above by Makers & Markets) does not — that one scales
+     with the column, this one is asked for as a fixed distance. */
+  margin-left: var(--gap, 0px);
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);
@@ -350,6 +357,11 @@
     max-width: none;
     padding: 0 2px;
     margin-top: clamp(16px, 3vh, 22px);
+    /* `--gap` (Canal and Calm's 2in desktop text-to-image space) is a
+       side-by-side measurement — this deck stacks every card vertically,
+       so it must not carry over and shove one card's text off to the
+       side while the other three start flush left. */
+    margin-left: 0;
     opacity: 1;
     transform: none;
   }
@@ -455,6 +467,10 @@
     max-width: none;
     padding: 0 var(--pad);
     margin-top: clamp(18px, 3.4vh, 28px);
+    /* Same reasoning as the mobile carousel's own override above — this
+       is the vertically-stacked reduced-motion layout, not the desktop
+       side-by-side one `--gap` was written for. */
+    margin-left: 0;
     opacity: 1;
     transform: none;
   }
