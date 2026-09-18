@@ -703,7 +703,11 @@ function StepItinerary({
         <RadioCards name="purpose" options={APPLY_PURPOSES} value={values.purpose} onChange={set("purpose")} columns={2} />
       </Field>
 
-      <Field label="Biggest concerns about travelling in Africa" hint={`Select up to ${APPLY_CONCERNS_MAX}`}>
+      {/* "in Africa" dropped, 19 Sept — the client widened APPLY_COUNTRIES
+          (lib/content.ts) to every country the same day, so a label naming
+          one continent for a form that no longer scopes to one would be
+          stale the moment it shipped. */}
+      <Field label="Biggest concerns about travelling" hint={`Select up to ${APPLY_CONCERNS_MAX}`}>
         <CheckCards name="concern" options={APPLY_CONCERNS} selected={concerns} onToggle={toggleConcern} />
       </Field>
 
