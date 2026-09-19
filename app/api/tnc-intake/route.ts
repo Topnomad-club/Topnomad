@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { APPLY_MIN_QUALIFYING_BUDGET, CONTACT, EMAIL_RE } from "@/lib/content";
+import { sendFailureAlert } from "@/lib/notifyFailure";
 
 /* ==========================================================================
    /apply's endpoint. Mirrors app/api/enquiry/route.ts — same env var, same
@@ -93,8 +94,8 @@ export async function POST(req: Request) {
 ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")}
 </div>`;
 
+  const resend = new Resend(apiKey);
   try {
-    const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
@@ -105,9 +106,18 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
       text: lines.join("\n"),
       html,
     });
-    if (error) console.error("Resend error:", error);
+    if (error) {
+      console.error("Resend error:", error);
+      await sendFailureAlert(resend, "Application", error.message ?? "Resend returned an error", body);
+    }
   } catch (err) {
     console.error("Application email failed to send:", err);
+    await sendFailureAlert(
+      resend,
+      "Application",
+      err instanceof Error ? err.message : "Unknown error",
+      body
+    );
   }
 
   /* The routing decision returns regardless of whether the notification

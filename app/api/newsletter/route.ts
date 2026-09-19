@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { CONTACT, EMAIL_RE } from "@/lib/content";
+import { sendFailureAlert } from "@/lib/notifyFailure";
 
 /* ==========================================================================
    THE NEWSLETTER ENDPOINT — strategy review item 17 / founder's revision
@@ -55,8 +56,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not configured." }, { status: 500 });
   }
 
+  const resend = new Resend(apiKey);
   try {
-    const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
       // Verified domain sender, same as the enquiry route — requires
       // topnomads.club to stay verified in the Resend dashboard, or sends
@@ -76,11 +77,20 @@ export async function POST(req: Request) {
     });
     if (error) {
       console.error("Resend error:", error);
+      await sendFailureAlert(resend, "Newsletter", error.message ?? "Resend returned an error", {
+        email,
+      });
       return NextResponse.json({ error: "Send failed." }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Newsletter signup send failed:", err);
+    await sendFailureAlert(
+      resend,
+      "Newsletter",
+      err instanceof Error ? err.message : "Unknown error",
+      { email }
+    );
     return NextResponse.json({ error: "Send failed." }, { status: 502 });
   }
 }

@@ -7,6 +7,7 @@ import {
   ENQUIRY_TOPIC_LABELS,
   type EnquiryTopic,
 } from "@/lib/content";
+import { sendFailureAlert } from "@/lib/notifyFailure";
 
 /* ==========================================================================
    THE ENQUIRY ENDPOINT. One route behind the one form — see
@@ -108,8 +109,8 @@ export async function POST(req: Request) {
 ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l)).replace(/\n/g, "<br/>")}</p>`).join("\n")}
 </div>`;
 
+  const resend = new Resend(apiKey);
   try {
-    const resend = new Resend(apiKey);
     const { error } = await resend.emails.send({
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
@@ -122,11 +123,18 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l)).replace(/\n/g, "<
     });
     if (error) {
       console.error("Resend error:", error);
+      await sendFailureAlert(resend, "Enquiry", error.message ?? "Resend returned an error", body);
       return NextResponse.json({ error: "Send failed." }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Enquiry send failed:", err);
+    await sendFailureAlert(
+      resend,
+      "Enquiry",
+      err instanceof Error ? err.message : "Unknown error",
+      body
+    );
     return NextResponse.json({ error: "Send failed." }, { status: 502 });
   }
 }
