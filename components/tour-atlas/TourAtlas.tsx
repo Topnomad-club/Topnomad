@@ -9,14 +9,25 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import s from "./TourAtlas.module.css";
 
 /* ==========================================================================
-   TOURS — §22-§27. A cream stage with entering images.
+   TOURS — REDESIGNED, 19 Sept. A cream stage with a fixed frame the four
+   destinations take turns filling.
 
-   §23 is the instruction this file is built around: "Each tour should have a
-   slightly different visual placement. Do not build one layout and swap four
-   images into it." So the geometry below is per-destination — where the
-   plate sits, how large it is, which edge it falls in from, which edge it
-   leaves toward, and where the words go around it. No two are the same, and
-   no two travel the same way (§25).
+   THIS SUPERSEDES §22-§27's "each destination gets its own bespoke
+   placement" brief outright, on the client's own direction: "the scroll
+   effect style is messy and flashy, maintain one layout... for the scroll
+   effect make it fluid and premium." That brief made sense when it was
+   written — four fixed photographs, art-directed once — but this section
+   had since picked up a photo swap, a relocation to a different country,
+   and a string of one-off fixed-inch margin patches for that one card
+   (still visible in git history), and the visible result was four
+   differently-shaped image boxes with a different fall-in direction each,
+   which is what "messy and flashy" was describing. A single shared frame
+   removes the whole failure class: every photograph gets the SAME
+   aspect-ratio box (no more per-card crop surprises — the "cutouts" the
+   client flagged were different-shaped grid areas cropping each source
+   photo differently), the SAME position, and the SAME motion. The
+   difference from one destination to the next is now entirely in the
+   photograph and the words, which is where it belongs.
 
    `seq` is on every record and is never read (§1, §27). There are no
    `Lagos · Half day` sublabels either — §27 names that exact string as
@@ -32,84 +43,15 @@ import s from "./TourAtlas.module.css";
    price is information, not a buy button.
    ========================================================================== */
 
-/* enter/exit windows, plus each destination's own composition.
-     pa       the plate's grid area   (row / col / row-end / col-end)
-     ca, cv   the copy's grid area, and where it sits inside it
-     fx,fy    the offset it falls in FROM
-     ox,oy    the offset it leaves TOWARD  (§25: a different edge)
-
-   The two areas are always disjoint, so the words can never cross the
-   photograph and the copy can never fall off the bottom of the screen —
-   which is exactly what percentage coordinates did at 1366x730. */
+/* Four equal windows across the track, back to back with a small crossfade
+   overlap (see `.dest`'s `--in`/`--out` ramps in the CSS module) — a fluid
+   handoff rather than a hard cut, and identical for every card rather than
+   each one arriving and leaving on its own schedule. */
 const SHOT = [
-  {
-    /* Canopy & Coast — plate upper right, falls from above; words lower left */
-    enter: 0.19, exit: 0.375,
-    pa: "1 / 6 / 9 / 13", ca: "8 / 1 / 13 / 6", cv: "end",
-    fx: "0px", fy: "-26vh", ox: "12vw", oy: "0px",
-  },
-  {
-    /* Makers & Markets — plate lower left, slides in from the side;
-       words upper right.
-
-       `cj: "end"` is what gives this one its text-to-image distance. Its
-       copy area begins on column line 7, which is exactly the plate's right
-       edge, so the default `start` hugged the words against the photograph
-       (measured: zero gap, against ~216px on The Rock Road). Hugging the
-       far end of the same area instead pushes the copy out to the page
-       margin and opens the gap, without narrowing the column the text gets
-       to use — which is what shrinking the area would have done, and which
-       bites hardest at 901-1100px where the columns are already narrow. */
-    enter: 0.40, exit: 0.585,
-    pa: "5 / 1 / 13 / 7", ca: "2 / 7 / 8 / 13", cv: "start", cj: "end",
-    fx: "-24vw", fy: "0px", ox: "0px", oy: "24vh",
-  },
-  {
-    /* Canal and Calm — plate upper left, slides in from the side;
-       words lower right.
-
-       REBUILT FROM A STACKED LAYOUT, 18 Sept — client: "the other pictures
-       sit side by side while canal and calm sits under the picture... fix
-       it to sit beside the text like the other images." This slot used to
-       be the section's one deliberately stacked composition (plate wide
-       across the top, words beneath it), tuned for Badagry Passage's own
-       photograph, a boat on open water. That photograph is gone — this
-       card now carries a portrait-weighted travel shot — and the client's
-       own screenshots show every other card side-by-side at their browser
-       width, so this one now matches: plate left, copy right, same as the
-       other three's side-by-side pattern rather than the old top/bottom
-       split.
-
-       `gap: "4in"` — client, 18 Sept: "create a 2 inch space between the
-       text and the image", then "add another 2 inches, it's too close
-       still" (4in total). The copy area starts on column line 7, the
-       plate's own right edge, so the default `start` alignment (see
-       `.copy` in the CSS module) would hug the words straight against the
-       photograph — the same zero-gap case Makers & Markets already hit
-       and fixed with `cj: "end"`. That fix pushes text to the far end of
-       a wide area, which opens a gap but one that scales with viewport
-       width rather than naming a fixed distance. Here the client asked
-       for a literal measurement, so `--gap` is a real CSS `margin-left`
-       in inches (see `.copy`) — exact at any width, not proportional.
-
-       `lift: "-7in"` — client, 18 Sept: "move the text up by 3 inches",
-       then "lift the canal and calm text another 4 inches up" (3in + 4in
-       = 7in total). Same reasoning as `--gap`: a real `margin-top` in
-       inches, capped in the CSS module the same way and for the same
-       reason (901px is this layout's own tight breakpoint; an uncapped
-       fixed offset that is safe at 1440px can push the copy above the
-       plate's own top edge at a shorter viewport). */
-    enter: 0.61, exit: 0.795,
-    pa: "1 / 1 / 9 / 7", ca: "8 / 7 / 13 / 13", cv: "start", gap: "4in", lift: "-7in",
-    fx: "-24vw", fy: "0px", ox: "0px", oy: "-24vh",
-  },
-  {
-    /* The Rock Road — plate lower right, drifts in diagonally;
-       words upper left */
-    enter: 0.82, exit: 9,
-    pa: "4 / 6 / 13 / 13", ca: "1 / 1 / 7 / 6", cv: "start",
-    fx: "20vw", fy: "12vh", ox: "0px", oy: "0px",
-  },
+  { enter: 0.16, exit: 0.36 },
+  { enter: 0.38, exit: 0.58 },
+  { enter: 0.60, exit: 0.80 },
+  { enter: 0.82, exit: 9 },
 ];
 
 const PULL = 8; /* §26 — 4-8px drift, and no more */
@@ -296,24 +238,6 @@ export function TourAtlas() {
                 {
                   "--enter": g.enter,
                   "--exit": g.exit,
-                  "--pa": g.pa,
-                  "--ca": g.ca,
-                  "--cv": g.cv,
-                  /* Only Makers & Markets sets `cj` (see the SHOT table).
-                     Omitting the property entirely everywhere else lets
-                     `.copy`'s `var(--cj, start)` fall back, rather than
-                     writing "start" onto three elements that never needed
-                     it. */
-                  ...(g.cj ? { "--cj": g.cj } : {}),
-                  /* Only Canal and Calm sets `gap` (see the SHOT table) —
-                     same reasoning as `cj` above: omit rather than write
-                     "0px" onto the three cards that never asked for one. */
-                  ...(g.gap ? { "--gap": g.gap } : {}),
-                  ...(g.lift ? { "--lift": g.lift } : {}),
-                  "--fx": g.fx,
-                  "--fy": g.fy,
-                  "--ox": g.ox,
-                  "--oy": g.oy,
                 } as React.CSSProperties
               }
             >
@@ -337,8 +261,8 @@ export function TourAtlas() {
                     {...getImageProps({
                       src: tour.image,
                       alt: tour.alt,
-                      width: 1402,
-                      height: 1122,
+                      width: 1200,
+                      height: 900,
                       sizes: "(max-width: 900px) 92vw, 54vw",
                       quality: 80,
                     }).props}

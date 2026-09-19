@@ -1,19 +1,17 @@
 /* ==========================================================================
-   TOURS — a cream stage with entering images (§22-§27).
+   TOURS — REDESIGNED, 19 Sept: one fixed frame, four destinations taking
+   turns filling it. See TourAtlas.tsx's own header for why the previous
+   "each destination gets its own bespoke placement" system (§22-§27) was
+   replaced outright rather than patched again — client: "the scroll effect
+   style is messy and flashy, maintain one layout... for the scroll effect
+   make it fluid and premium."
 
-   The previous build made each destination a full-bleed photograph with the
-   copy on a scrim over it, wiped in from the right. §22 asks for something
-   else: a CREAM stage, images that enter as objects, and text occupying the
-   negative space around them.
-
-   §23 is the part that matters most — "Each tour should have a slightly
-   different visual placement. Do not build one layout and swap four images
-   into it." So each destination has its own geometry: where the plate sits,
-   how big it is, which edge it arrives from, and where the words go. The
-   composition changing IS part of the interaction.
-
-   Text sits on cream, so it needs no scrim and no contrast engineering:
-   ink 17.77, n700 6.27.
+   A CREAM stage, one photograph and one block of words side by side, same
+   position and same size for every card — the plate's `aspect-ratio` is
+   fixed, not derived from a per-card grid span, so every source photograph
+   (landscape, near-square, whatever shape it actually is) gets cropped the
+   same predictable way instead of four different ones. Text sits on cream,
+   so it needs no scrim and no contrast engineering: ink 17.77, n700 6.27.
 
    §27: no `Lagos · Half day` sublabels. They were metadata, and the brief
    bans exactly that string as an example.
@@ -79,49 +77,45 @@
 }
 
 /* --- one destination ----------------------------------------------------
-   Each carries its own window and its own geometry, passed in from the
-   component. Present only while it is the active state. */
-/* EACH COMPOSITION IS A GRID, NOT A SET OF COORDINATES.
-   The first version placed the plate and the words with percentage top/left
-   values. Those drift against each other as the viewport aspect changes: at
-   1366x730 the Badagry title crossed the bottom of its own photograph and
-   the CTA fell off the screen, while the same numbers were clean at
-   1440x893. Percentages of the height and widths in vw do not stay in step.
-
-   Giving every destination a 12x12 grid and assigning the plate and the copy
-   DISJOINT areas makes collision structurally impossible — the browser does
-   the arithmetic, at any size. The compositions still differ (§23); they are
-   now expressed as areas rather than as coordinates. */
+   Every card shares ONE frame — same two-column split, same size, same
+   vertical centring, same crossfade — so nothing about the composition
+   itself changes between destinations, only the photograph and the words
+   inside it. `--in`/`--out` are wider ramps than the old per-card ones
+   (0.14/0.10 vs 0.10/0.07) — a slower, gentler crossfade is what "fluid"
+   means in practice; the old ramps were tuned for a hard directional
+   entrance and read as abrupt once that entrance was removed. */
 .dest {
   position: absolute;
   inset: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(12, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 110px);
   padding: clamp(26px, 5vh, 62px) var(--pad);
 
-  --in: clamp(0, calc((var(--t) - var(--enter)) / 0.10), 1);
-  --out: clamp(0, calc((var(--t) - var(--exit)) / 0.07), 1);
+  --in: clamp(0, calc((var(--t) - var(--enter)) / 0.14), 1);
+  --out: clamp(0, calc((var(--t) - var(--exit)) / 0.10), 1);
   --live: calc(var(--in) - var(--out));
 
   opacity: var(--live);
   pointer-events: none;
 }
 
-/* §24 · the image begins outside its final frame and falls into it.
-   --fx/--fy are the direction it comes from; every destination gets a
-   different one (§25: "do not make every image travel left → right"). */
+/* §24, kept — the image still arrives rather than simply appearing — but
+   ONE motion now, not four: a gentle rise and settle, same distance and
+   same direction for every card. The pointer parallax (`--px`/`--py`) is
+   the same subtle 4-8px drift this section always had (§26); it is the
+   ONLY thing that still moves the plate sideways. */
 .plate {
-  grid-area: var(--pa);
   overflow: hidden;
   min-height: 0;
   min-width: 0;
+  aspect-ratio: 4 / 3;
 
-  /* falls in, then settles — the overshoot damps out rather than bouncing */
   transform: translate(
-    calc((1 - var(--in)) * var(--fx) + var(--out) * var(--ox) + var(--px)),
-    calc((1 - var(--in)) * var(--fy) + var(--out) * var(--oy) + var(--py))
+    var(--px),
+    calc((1 - var(--in)) * 28px + var(--out) * -18px + var(--py))
   );
   transition: transform 120ms linear;
 }
@@ -133,60 +127,21 @@
   transform: scale(1.04);
 }
 
-/* --- the words, in the negative space the plate leaves ------------------ */
+/* --- the words, beside the plate, always the same distance from it ------
+   The old per-card `--gap`/`--lift` margin hacks (see git history) existed
+   because four different grid areas put the copy a different distance from
+   the plate on every card, and one of those distances kept needing a fixed
+   correction. With one shared frame the distance is just `.dest`'s own
+   `gap`, so every card is already the same — nothing left to patch. */
 .copy {
-  grid-area: var(--ca);
-  align-self: var(--cv, end);
-  /* WHICH END OF ITS OWN AREA THE COPY HUGS. This was hardcoded `start`,
-     which is correct only while the plate sits to the RIGHT of the words:
-     the text then falls away from the image and leaves the gap that reads as
-     deliberate. Makers & Markets puts the plate on the LEFT, so `start` hugged
-     the copy straight up against the photograph's edge — measured zero
-     separation, against roughly 216px on The Rock Road. Mirroring the
-     existing `--cv` rather than adding a per-tour margin keeps every
-     composition decision in one place: the SHOT table in TourAtlas.tsx.
-     Client, 16 Sept: match The Rock Road's text-to-image distance. */
-  justify-self: var(--cj, start);
-  /* `--gap` — Canal and Calm only, client, 18 Sept: a literal "2 inch
-     space between the text and the image" (later doubled to 4in — "still
-     too close"), not a proportional one. A real `margin-left` in `in`
-     units holds that measurement at any viewport width, which `--cj`'s
-     "push to the far end of a wide area" trick (used above by Makers &
-     Markets) does not — that one scales with the column, this one is
-     asked for as a fixed distance.
-
-     CAPPED AT 55% — measured at 901px (the DESKTOP breakpoint's own
-     narrow end, already flagged tight elsewhere in this file): 4in of
-     fixed margin left the copy area's remaining width at ~118px, with
-     its right edge past the viewport edge and clipped by `.scene`'s
-     `overflow: hidden` — the text was not just cramped, part of it was
-     unreachable. A percentage margin on a grid item resolves against
-     that item's OWN grid area (CSS Grid's containing-block rule for grid
-     items), so `min()` against a percentage caps the gap relative to
-     the actual space this card has at any width, rather than against
-     the viewport as a whole. 55% reproduces the requested 4in almost
-     exactly at 1440px (384px asked, ~370px allowed) while still leaving
-     the text a readable column at 901px. */
-  margin-left: min(var(--gap, 0px), 55%);
-  /* `--lift` — Canal and Calm only, client, 18 Sept: "move the text up
-     by 3 inches", then another 4in on top (7in total, see the SHOT
-     table). A negative margin-top moving the copy UP is bounded by
-     available HEIGHT, not width — unlike `--gap`, so this cap is in
-     `vh`, not `%` (a `%` margin resolves against the containing
-     block's WIDTH even for a vertical property, which would cap this
-     against the wrong dimension entirely). Measured: at a 900px-tall
-     viewport, the copy's natural (unlifted) position sits ~535px below
-     `.scene`'s own top edge, where `.scene`'s `overflow: hidden` starts
-     clipping — 55vh leaves a real margin below that ceiling at ordinary
-     viewport heights while still allowing most of the requested lift. */
-  margin-top: max(var(--lift, 0px), -55vh);
+  align-self: center;
   max-width: 46ch;
   min-width: 0;
   color: var(--color-ink);
 
-  --ci: clamp(0, calc((var(--t) - var(--enter) - 0.03) / 0.07), 1);
+  --ci: clamp(0, calc((var(--t) - var(--enter) - 0.04) / 0.11), 1);
   opacity: var(--ci);
-  transform: translateY(calc((1 - var(--ci)) * 18px));
+  transform: translateY(calc((1 - var(--ci)) * 20px));
 }
 
 .title {
@@ -370,24 +325,16 @@
   }
 
   .plate {
-    grid-area: auto;
     width: 100%;
-    margin-left: 0;
-    aspect-ratio: 1402 / 1122;
+    aspect-ratio: 4 / 3;
     border-radius: 14px;
     transform: none;
   }
 
   .copy {
-    grid-area: auto;
     max-width: none;
     padding: 0 2px;
     margin-top: clamp(16px, 3vh, 22px);
-    /* `--gap` (Canal and Calm's 2in desktop text-to-image space) is a
-       side-by-side measurement — this deck stacks every card vertically,
-       so it must not carry over and shove one card's text off to the
-       side while the other three start flush left. */
-    margin-left: 0;
     opacity: 1;
     transform: none;
   }
@@ -481,22 +428,16 @@
   }
 
   .plate {
-    grid-area: auto;
     width: calc(100% - var(--pad) * 2);
     margin: 0 var(--pad);
-    aspect-ratio: 1402 / 1122;
+    aspect-ratio: 4 / 3;
     transform: none;
   }
 
   .copy {
-    grid-area: auto;
     max-width: none;
     padding: 0 var(--pad);
     margin-top: clamp(18px, 3.4vh, 28px);
-    /* Same reasoning as the mobile carousel's own override above — this
-       is the vertically-stacked reduced-motion layout, not the desktop
-       side-by-side one `--gap` was written for. */
-    margin-left: 0;
     opacity: 1;
     transform: none;
   }
