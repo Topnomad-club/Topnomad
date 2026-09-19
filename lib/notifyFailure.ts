@@ -1,11 +1,11 @@
 import { Resend } from "resend";
-import { CONTACT } from "@/lib/content";
+import { FORMS_RECIPIENT } from "@/lib/content";
 
 /* ==========================================================================
    FORM-FAILURE ALERTS — client, 19 Sept: "All forms... if the messages
    fail for some reason it's handled gracefully and the email gets a
    specialized email that the form failed." Every form route already sends
-   its real submission to CONTACT.email; this is the second line, called
+   its real submission to FORMS_RECIPIENT; this is the second line, called
    when that first send comes back with an error or throws.
 
    Reuses the SAME Resend client already constructed in the calling route,
@@ -33,7 +33,7 @@ export async function sendFailureAlert(
 
     await resend.emails.send({
       from: "Top Nomad system <info@topnomads.club>",
-      to: CONTACT.email,
+      to: FORMS_RECIPIENT,
       subject: `⚠️ ${form} form failed to send`,
       text: [
         `A visitor's ${form} submission could not be delivered normally.`,

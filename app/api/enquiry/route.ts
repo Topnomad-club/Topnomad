@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import {
-  CONTACT,
   EMAIL_RE,
   ENQUIRY_FIELDS,
   ENQUIRY_TOPIC_LABELS,
+  FORMS_RECIPIENT,
   type EnquiryTopic,
 } from "@/lib/content";
 import { sendFailureAlert } from "@/lib/notifyFailure";
@@ -115,7 +115,7 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l)).replace(/\n/g, "<
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
       from: "Top Nomad enquiries <info@topnomads.club>",
-      to: CONTACT.email,
+      to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New enquiry: ${TOPIC_LABEL[topic]} (${name})`,
       text: lines.join("\n"),

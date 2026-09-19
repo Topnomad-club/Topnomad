@@ -530,6 +530,17 @@ export const CONTACT = {
   phone: "+234 912 486 8201",
 } as const;
 
+/* WHERE FORM SUBMISSIONS ARE ACTUALLY DELIVERED — client, 19 Sept, urgent:
+   "All forms should go to topnomadsclub@gmail.com." Kept as its own
+   constant rather than changing CONTACT.email itself, because CONTACT.email
+   is also the address shown TO VISITORS — the footer/nav mailto links and
+   the "that didn't send, email us directly at..." fallback copy. The
+   client's request was about where the TEAM receives submissions, not what
+   address the public sees; changing CONTACT.email would have swapped the
+   outward-facing branded address for a personal Gmail address with no
+   request to do that. Every API route's `to:` field reads this instead. */
+export const FORMS_RECIPIENT = "topnomadsclub@gmail.com";
+
 /* --- Newsletter opt-in -------------------------------------------------
    Strategy review item 17 / founder's revision list item 4.iii (16 Sept).
    Item 17: "Add a zero-commitment signup. An email or WhatsApp broadcast

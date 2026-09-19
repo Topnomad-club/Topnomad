@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { APPLY_MIN_QUALIFYING_BUDGET, CONTACT, EMAIL_RE } from "@/lib/content";
+import { APPLY_MIN_QUALIFYING_BUDGET, EMAIL_RE, FORMS_RECIPIENT } from "@/lib/content";
 import { sendFailureAlert } from "@/lib/notifyFailure";
 
 /* ==========================================================================
@@ -100,7 +100,7 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
       from: "Top Nomad applications <info@topnomads.club>",
-      to: CONTACT.email,
+      to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New application: ${routing === "VALIDATED" ? "qualified" : "not qualified"} (${name})`,
       text: lines.join("\n"),

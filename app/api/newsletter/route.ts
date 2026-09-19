@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { CONTACT, EMAIL_RE } from "@/lib/content";
+import { EMAIL_RE, FORMS_RECIPIENT } from "@/lib/content";
 import { sendFailureAlert } from "@/lib/notifyFailure";
 
 /* ==========================================================================
@@ -13,7 +13,7 @@ import { sendFailureAlert } from "@/lib/notifyFailure";
    THIS NOTIFIES THE TEAM BY EMAIL — IT DOES NOT SUBSCRIBE ANYONE TO A REAL
    LIST. There is no mailing-list/broadcast provider (Mailchimp, Klaviyo,
    Resend Audiences, or similar) wired up in this project, and this route
-   does not invent one. Every submission becomes one email to CONTACT.email
+   does not invent one. Every submission becomes one email to FORMS_RECIPIENT
    that the team can add to an actual list by hand until a real provider is
    chosen. Do not describe this route as "subscribing" anyone anywhere in
    the client-facing copy (see lib/content.ts NEWSLETTER) — it emails the
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       // topnomads.club to stay verified in the Resend dashboard, or sends
       // fail until it is.
       from: "Top Nomad newsletter <info@topnomads.club>",
-      to: CONTACT.email,
+      to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New newsletter signup: ${email}`,
       text: [
