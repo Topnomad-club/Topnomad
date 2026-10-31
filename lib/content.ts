@@ -418,16 +418,18 @@ export const SERVICES = [
    government body; overstating that relationship is a real liability, not
    just an overclaim.
 
-   THIRD NAME ADDED, 31 Oct: the client supplied "Liaocheng City
-   Ambassador, China" (title chosen by the client, from the flyer round).
-   Same neutral "We work with" label, same rule: no description of the
-   relationship beyond that. */
+   TWO NAMES ADDED, 31 Oct (flyer round). The client first supplied
+   "Liaocheng City Ambassador, China", then corrected the title to
+   "Overseas Tourism Promotion Ambassador of Liaocheng", and added the
+   European Cultural Centre. Same neutral "We work with" label, same rule:
+   no description of the relationship beyond that. */
 export const PARTNERS = {
   label: "We work with",
   names: [
     "FCTA Tourism Department",
     "Pan-African Psychology Union",
-    "Liaocheng City Ambassador, China",
+    "Overseas Tourism Promotion Ambassador of Liaocheng",
+    "European Cultural Centre",
   ],
 } as const;
 
@@ -474,7 +476,7 @@ export const FAQ = [
   },
   {
     q: "Who do you work with?",
-    a: "The FCTA Tourism Department, the Pan-African Psychology Union and the Liaocheng City Ambassador, China.",
+    a: "The FCTA Tourism Department, the Pan-African Psychology Union, the Overseas Tourism Promotion Ambassador of Liaocheng and the European Cultural Centre.",
     // Source: PARTNERS (lib/content.ts) — stated exactly as approved, nothing about the nature of the relationship
   },
 ] as const;
