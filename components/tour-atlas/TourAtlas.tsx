@@ -207,15 +207,16 @@ export function TourAtlas() {
             reader knows a half day from a three-day route before scrolling
             into them. UPDATED, client direction: TOUR-03 moved from a Lagos
             lagoon crossing ("Badagry Passage") to a Shandong, China route
-            ("Canal and Calm") — this line now reads two around Lagos, one
-            through Shandong, and the Abuja route, matching TOURS in
-            lib/content.ts. */}
+            ("Canal and Calm"), and on 31 Oct TOUR-02 ("Makers & Markets")
+            moved from Lagos to Turkey. This line now reads a half day in
+            Lagos, a full day in Turkey, the Shandong route and the Abuja
+            route, matching TOURS in lib/content.ts. */}
         <div className={s.intro}>
           <h2 id="tours-h" className={`display ${s.introTitle}`}>
             Curated tours, start to finish.
           </h2>
           <p className={s.introBody}>
-            Two around Lagos, a half day and a full day, a quiet route through
+            A half day in Lagos, a full day in Turkey, a quiet route through
             Shandong, China, and a three-day route from Abuja. Planned, driven
             and hosted by us.
           </p>

@@ -133,7 +133,9 @@ export const TOURS: readonly Tour[] = [
     id: "TOUR-02",
     seq: "02",
     title: "Makers & Markets",
-    place: "Lagos",
+    /* Lagos → Turkey, client direction 31 Oct (flyer round). The body copy
+       and alt text carry no city name, so only this field changed. */
+    place: "Turkey",
     length: "Full day",
     body: "A culture you experience through your hands. Studios, workshops and the cloth markets, with introductions arranged in advance so you are a guest rather than a customer. The day people most often ask us to run again for someone else.",
     image: "/assets/TOUR-02.png",
