@@ -416,10 +416,19 @@ export const SERVICES = [
    so the copy says exactly that and nothing stronger — no "trusted by", no
    "accredited by", no "in partnership with". One of the two is a
    government body; overstating that relationship is a real liability, not
-   just an overclaim. */
+   just an overclaim.
+
+   THIRD NAME ADDED, 31 Oct: the client supplied "Liaocheng City
+   Ambassador, China" (title chosen by the client, from the flyer round).
+   Same neutral "We work with" label, same rule: no description of the
+   relationship beyond that. */
 export const PARTNERS = {
   label: "We work with",
-  names: ["FCTA Tourism Department", "Pan-African Psychology Union"],
+  names: [
+    "FCTA Tourism Department",
+    "Pan-African Psychology Union",
+    "Liaocheng City Ambassador, China",
+  ],
 } as const;
 
 /* --- FAQ (founder's revision list item 11, 16 Sept) --------------------
@@ -465,7 +474,7 @@ export const FAQ = [
   },
   {
     q: "Who do you work with?",
-    a: "The FCTA Tourism Department and the Pan-African Psychology Union.",
+    a: "The FCTA Tourism Department, the Pan-African Psychology Union and the Liaocheng City Ambassador, China.",
     // Source: PARTNERS (lib/content.ts) — stated exactly as approved, nothing about the nature of the relationship
   },
 ] as const;
