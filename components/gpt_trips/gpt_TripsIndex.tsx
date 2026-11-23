@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { campaigns, formatNaira } from "@/lib/gpt_campaigns";
+import { campaigns } from "@/lib/gpt_campaigns";
+import { Money, CurrencyNote, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
+import { baseBudget, displayBudget, formatPrice, currencyDigits } from "@/lib/gpt_currency";
 import { campaignCustomTripUrl } from "../gpt_campaign/gpt_campaignRequests";
 import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
@@ -15,6 +17,8 @@ function Arrow() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="
 function SearchIcon() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>; }
 
 function FilterFields({ value, change, prefix }: { value: TripFilters; change: (next: TripFilters) => void; prefix: string }) {
+  const pricing = useCurrencyPricing();
+  const step = String(10 ** -currencyDigits(pricing.currency));
   const toggle = (field: "countries" | "regions", item: string, checked: boolean) => change({ ...value, [field]: checked ? [...value[field], item] : value[field].filter((entry) => entry !== item) });
   return <div className={styles.filterFields}>
     <fieldset><legend>Country</legend><div className={styles.checks}>
@@ -23,17 +27,20 @@ function FilterFields({ value, change, prefix }: { value: TripFilters; change: (
     <fieldset><legend>Region</legend><div className={styles.checks}>
       {TRIP_REGIONS.map((region) => <label key={region}><input type="checkbox" name="region" value={region} checked={value.regions.includes(region)} onChange={(event) => toggle("regions", region, event.target.checked)} />{region}</label>)}
     </div></fieldset>
-    <fieldset className={styles.budget}><legend>Budget per person</legend><p>Full package price in NGN, not the deposit.</p>
-      <div><label htmlFor={`${prefix}-min`}>Minimum (₦)<input id={`${prefix}-min`} name="min" type="number" min="0" max="9999999999" step="1" inputMode="numeric" value={value.min} onChange={(event) => change({ ...value, min: event.target.value })} /></label>
-      <label htmlFor={`${prefix}-max`}>Maximum (₦)<input id={`${prefix}-max`} name="max" type="number" min="0" max="9999999999" step="1" inputMode="numeric" value={value.max} onChange={(event) => change({ ...value, max: event.target.value })} /></label></div>
+    <fieldset className={styles.budget} disabled={pricing.ngnRate === null}><legend>Budget per person</legend><p>Full package price in {pricing.currency}, not the deposit.{pricing.ngnRate === null && " Budget filtering is temporarily unavailable."}</p>
+      <input type="hidden" name="budgetCurrency" value={pricing.currency} />
+      <div><label htmlFor={`${prefix}-min`}>Minimum ({pricing.currency})<input id={`${prefix}-min`} name="min" type="number" min="0" max="999999999999" step={step} inputMode="decimal" value={value.min} onChange={(event) => change({ ...value, min: event.target.value })} /></label>
+      <label htmlFor={`${prefix}-max`}>Maximum ({pricing.currency})<input id={`${prefix}-max`} name="max" type="number" min="0" max="999999999999" step={step} inputMode="decimal" value={value.max} onChange={(event) => change({ ...value, max: event.target.value })} /></label></div>
     </fieldset>
   </div>;
 }
 
 export default function TripsIndex({ initialFilters }: { initialFilters: TripFilters }) {
+  const pricing = useCurrencyPricing();
+  const localDraft = useCallback((value: TripFilters) => ({ ...value, min: displayBudget(value.min, pricing), max: displayBudget(value.max, pricing) }), [pricing]);
   const featured = campaigns[0];
   const [filters, setFilters] = useState(initialFilters);
-  const [draft, setDraft] = useState(initialFilters);
+  const [draft, setDraft] = useState(() => localDraft(initialFilters));
   const [search, setSearch] = useState(initialFilters.q);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(tripBudgetError(initialFilters));
@@ -43,30 +50,32 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   const resultsRef = useRef<HTMLUListElement>(null);
   const revealedCards = useRef(new Set<string>());
   const mounted = useRef(false);
-  const results = filterTrips(filters);
+  const results = filterTrips(filters, campaigns, pricing);
   const activeCount = filters.countries.length + filters.regions.length + Number(Boolean(filters.min || filters.max));
   const signature = tripFilterParams(filters).toString();
 
   const commit = useCallback((next: TripFilters, replace = false) => {
     const clean = parseTripFilters(tripFilterParams(next));
-    setFilters(clean); setDraft(clean); setSearch(clean.q); setError("");
+    setFilters(clean); setDraft(localDraft(clean)); setSearch(clean.q); setError("");
     const query = tripFilterParams(clean).toString();
     const url = `/campaigns${query ? `?${query}` : ""}${window.location.hash}`;
     if (window.location.pathname + window.location.search + window.location.hash !== url) {
       window.history[replace ? "replaceState" : "pushState"](window.history.state, "", url);
     }
-  }, []);
+  }, [localDraft]);
 
   useEffect(() => {
     setReady(true);
+    // Normalize a native GET's local budget once, before any history traversal.
+    if (new URLSearchParams(window.location.search).has("budgetCurrency")) commit(initialFilters, true);
     const pop = () => {
       if (window.location.pathname !== "/campaigns") return;
       const next = parseTripFilters(new URLSearchParams(window.location.search));
-      setFilters(next); setDraft(next); setSearch(next.q); setError("");
+      setFilters(next); setDraft(localDraft(next)); setSearch(next.q); setError("");
     };
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
-  }, []);
+  }, [localDraft, commit, initialFilters]);
 
   useEffect(() => {
     if (search === filters.q) return;
@@ -91,7 +100,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     event.preventDefault();
     const issue = tripBudgetError(draft);
     if (issue) { setError(issue); return; }
-    commit({ ...draft, q: search });
+    commit({ ...draft, q: search, min: baseBudget(draft.min, pricing), max: baseBudget(draft.max, pricing) });
     if (details.current) details.current.open = false;
     dialog.current?.close();
   }
@@ -123,7 +132,8 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.date}>{featured.dateLabel}</p>
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
-            <p className={styles.price}><strong>{formatNaira(featured.price)}</strong><span>per person</span></p>
+            <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>per person</span></p>
+            <CurrencyNote />
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>
@@ -142,7 +152,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <button type="submit" aria-label="Search trips"><Arrow /></button>
           </form>
           <details ref={details} className={styles.filterDetails}><summary>Country, region & budget{activeCount ? ` (${activeCount})` : ""}</summary><div className={styles.filterPopover}>{filterForm("gpt-desktop-filter")}</div></details>
-          <button ref={filterButton} type="button" className={styles.mobileFilters} onClick={() => { setDraft(filters); setError(""); dialog.current?.showModal(); }} aria-haspopup="dialog" aria-controls="gpt-trip-filter-dialog">Filters{activeCount ? ` (${activeCount})` : ""}</button>
+          <button ref={filterButton} type="button" className={styles.mobileFilters} onClick={() => { setDraft(localDraft(filters)); setError(""); dialog.current?.showModal(); }} aria-haspopup="dialog" aria-controls="gpt-trip-filter-dialog">Filters{activeCount ? ` (${activeCount})` : ""}</button>
           <form className={styles.sort} action="/campaigns" method="get" onSubmit={(event) => { event.preventDefault(); commit(filters); }}>
             <input type="hidden" name="q" value={filters.q} /><input type="hidden" name="min" value={filters.min} /><input type="hidden" name="max" value={filters.max} />
             {filters.countries.map((country) => <input key={country} type="hidden" name="country" value={country} />)}{filters.regions.map((region) => <input key={region} type="hidden" name="region" value={region} />)}
@@ -154,7 +164,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             {filters.q && <button type="button" onClick={() => commit({ ...filters, q: "" })}>Search: {filters.q}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove search</span></button>}
             {filters.countries.map((country) => <button type="button" key={country} onClick={() => commit({ ...filters, countries: filters.countries.filter((entry) => entry !== country) })}>{country}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove country</span></button>)}
             {filters.regions.map((region) => <button type="button" key={region} onClick={() => commit({ ...filters, regions: filters.regions.filter((entry) => entry !== region) })}>{region}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove region</span></button>)}
-            {(filters.min || filters.max) && <button type="button" onClick={() => commit({ ...filters, min: "", max: "" })}>Budget: {filters.min ? formatNaira(Number(filters.min)) : "Any"} to {filters.max ? formatNaira(Number(filters.max)) : "any"}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove budget</span></button>}
+            {(filters.min || filters.max) && <button type="button" onClick={() => commit({ ...filters, min: "", max: "" })}>Budget: {filters.min ? formatPrice(Number(filters.min), pricing) : "Any"} to {filters.max ? formatPrice(Number(filters.max), pricing) : "any"}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove budget</span></button>}
             {(activeCount > 0 || filters.q) && <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>}
           </div>
           <p role="status" aria-live="polite" aria-atomic="true">{results.length} {results.length === 1 ? "trip" : "trips"} found</p>
@@ -164,7 +174,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           {results.map((trip) => <li key={trip.slug} data-trip-card={trip.slug}><article>
             <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 44vw, 30vw" quality={78} /></div>
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
-            <p className={styles.cardPrice}><strong>{formatNaira(trip.price)}</strong><span>per person</span></p>
+            <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>per person</span></p>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}
         </ul>

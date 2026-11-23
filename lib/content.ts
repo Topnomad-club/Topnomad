@@ -674,10 +674,10 @@ export const APPLY_CONCERNS = [
 export const APPLY_CONCERNS_MAX = 3;
 
 export const APPLY_BUDGETS = [
-  { value: "< $2k", label: "Under $2,000", hint: "Exploratory: access to free resources" },
-  { value: "$2k-$5k", label: "$2,000 – $5,000", hint: "Standard concierge service" },
-  { value: "$5k-$10k", label: "$5,000 – $10,000", hint: "VIP logistics & full audit" },
-  { value: "> $10k", label: "Above $10,000", hint: "White-glove, end-to-end management" },
+  { value: "< $2k", label: "Under $2,000", minUsd: null, maxUsd: 2000, hint: "Exploratory: access to free resources" },
+  { value: "$2k-$5k", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
+  { value: "$5k-$10k", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
+  { value: "> $10k", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
 ] as const;
 /* The routing gate — read by app/api/tnc-intake/route.ts, not just this
    page, so the client and server can never disagree about who qualifies. */

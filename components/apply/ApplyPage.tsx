@@ -25,6 +25,8 @@ import {
 } from "@/lib/content";
 import { ease, duration } from "@/motion/easing";
 import s from "./ApplyPage.module.css";
+import { CurrencyNote, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
+import { formatPrice } from "@/lib/gpt_currency";
 
 /* ==========================================================================
    THIS IS WHAT EVERY "PLAN YOUR TRIP" / "PLAN MY TRIP" CTA OPENS, AND THE
@@ -733,12 +735,24 @@ function StepInvestment({
   premium: string[];
   togglePremium: (v: string) => void;
 }) {
+  const pricing = useCurrencyPricing();
+  // Keep the submitted USD band IDs unchanged: server qualification and email
+  // routing continue to use the exact same business thresholds.
+  const budgetOptions = APPLY_BUDGETS.map((option) => {
+    if (pricing.usdRate === null) return { ...option, label: `${option.label} USD` };
+    const money = (amount: number) => formatPrice(amount, pricing, "USD");
+    const label = option.minUsd === null ? `Under ${money(option.maxUsd!)}`
+      : option.maxUsd === null ? `Above ${money(option.minUsd)}`
+        : `${money(option.minUsd)} to ${money(option.maxUsd)}`;
+    return { ...option, label };
+  });
   return (
     <>
       <StepHeader index={2} />
 
       <Field label="Estimated budget per person" required error={errors.budget}>
-        <RadioCards name="budget" options={APPLY_BUDGETS} value={values.budget} onChange={set("budget")} />
+        <RadioCards name="budget" options={budgetOptions} value={values.budget} onChange={set("budget")} />
+        <CurrencyNote />
       </Field>
 
       <Field label="How important is a dedicated concierge & emergency response?">

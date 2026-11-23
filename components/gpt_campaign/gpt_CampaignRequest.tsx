@@ -1,5 +1,5 @@
 import type { Campaign } from "@/lib/gpt_campaigns";
-import { formatNaira } from "@/lib/gpt_campaigns";
+import { Money } from "@/components/gpt_currency/gpt_Currency";
 import { campaignRequestEndpoint, campaignRequestOptions } from "./gpt_campaignRequests";
 import { CampaignIcon } from "./gpt_CampaignIcons";
 import styles from "./gpt_CampaignRequest.module.css";
@@ -29,7 +29,7 @@ export function CampaignRequest({ campaign }: { campaign: Campaign }) {
                   <span>{option.detail}</span>
                 </span>
                 <span className={styles.optionPrice}>
-                  {option.kind === "full" ? <><strong>{formatNaira(campaign.price)}</strong><span>per person</span></> : <span>Separate quote</span>}
+                  {option.kind === "full" ? <><strong><Money amount={campaign.price} /></strong><span>per person</span></> : <span>Separate quote</span>}
                 </span>
               </label>
             ))}

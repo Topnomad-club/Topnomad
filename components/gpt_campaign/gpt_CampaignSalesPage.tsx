@@ -3,7 +3,6 @@ import {
   campaignBalanceLabel,
   campaignDeposit,
   campaignWhatsappUrl,
-  formatNaira,
   type Campaign,
 } from "@/lib/gpt_campaigns";
 import { CampaignIcon } from "./gpt_CampaignIcons";
@@ -14,6 +13,7 @@ import { campaignCustomTripUrl } from "./gpt_campaignRequests";
 import { Footer } from "@/components/footer/Footer";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import styles from "./gpt_CampaignSalesPage.module.css";
+import { Money, CurrencyNote } from "@/components/gpt_currency/gpt_Currency";
 
 function BookingLink({ campaign }: { campaign: Campaign }) {
   return (
@@ -28,7 +28,7 @@ function BookingLink({ campaign }: { campaign: Campaign }) {
 function PaymentTerms({ campaign }: { campaign: Campaign }) {
   const deposit = campaignDeposit(campaign);
   return <>
-    {deposit !== null && <p>{campaign.depositPercent}% deposit: {formatNaira(deposit)}</p>}
+    {deposit !== null && <p>{campaign.depositPercent}% deposit: <Money amount={deposit} /></p>}
     {campaign.balanceDate && <p>Balance by <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
     {deposit === null && !campaign.balanceDate && <p>Travel dates, inclusions and payment terms confirmed with our team.</p>}
   </>;
@@ -48,9 +48,10 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
         ))}
       </div>
       <div className={styles.offerPrice}>
-        <p className={styles.price}><strong>{formatNaira(campaign.price)}</strong><span>per person</span></p>
+        <p className={styles.price}><strong><Money amount={campaign.price} /></strong><span>per person</span></p>
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
+          <CurrencyNote />
         </div>
       </div>
       <div className={styles.offerAction}>

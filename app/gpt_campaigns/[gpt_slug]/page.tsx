@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CampaignSalesPage } from "@/components/gpt_campaign/gpt_CampaignSalesPage";
-import { campaigns, formatNaira } from "@/lib/gpt_campaigns";
+import { campaigns } from "@/lib/gpt_campaigns";
 import TripsIndex from "@/components/gpt_trips/gpt_TripsIndex";
 import { parseTripFilters } from "@/components/gpt_trips/gpt_tripCatalogue";
+import { CurrencyProvider } from "@/components/gpt_currency/gpt_Currency";
+import { baseBudget, formatPrice, pricingForCurrency, supportedCurrency } from "@/lib/gpt_currency";
+import { getCurrencyPricing, getMarketRates } from "@/lib/gpt_currencyServer";
 
 type Props = { params: Promise<{ gpt_slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
   const title = `${campaign.title}: ${campaign.promise} | Top Nomad`;
-  const description = `${campaign.dateLabel}. ${campaign.introduction} ${formatNaira(campaign.price)} per person.`;
+  const description = `${campaign.dateLabel}. ${campaign.introduction} ${formatPrice(campaign.price, await getCurrencyPricing())} per person.`;
   return {
     title,
     description,
@@ -46,15 +49,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CampaignPage({ params, searchParams }: Props) {
   const slug = (await params).gpt_slug;
+  const pricing = await getCurrencyPricing();
   if (slug === "gpt_index") {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(await searchParams)) {
       if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
       else if (value !== undefined) query.set(key, value);
     }
-    return <TripsIndex initialFilters={parseTripFilters(query)} />;
+    const filters = parseTripFilters(query);
+    // Native GET budget fields are local; enhanced URLs and old links are NGN.
+    const budgetCurrency = supportedCurrency(query.get("budgetCurrency"));
+    if (budgetCurrency) {
+      const budgetPricing = pricingForCurrency(budgetCurrency, await getMarketRates());
+      if (budgetPricing.currency === budgetCurrency) {
+        filters.min = baseBudget(filters.min, budgetPricing);
+        filters.max = baseBudget(filters.max, budgetPricing);
+      } else { filters.min = ""; filters.max = ""; }
+    }
+    return <CurrencyProvider pricing={pricing}><TripsIndex initialFilters={filters} /></CurrencyProvider>;
   }
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  return <CampaignSalesPage campaign={campaign} />;
+  return <CurrencyProvider pricing={pricing}><CampaignSalesPage campaign={campaign} /></CurrencyProvider>;
 }

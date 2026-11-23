@@ -12,7 +12,7 @@ const site = resolve(directory, "../..");
 const require = createRequire(resolve(site, "package.json"));
 const ts = require("typescript");
 const React = require("react");
-const { renderToStaticMarkup } = require("react-dom/server");
+const { renderToStaticMarkup: renderMarkup } = require("react-dom/server");
 const cache = new Map();
 function load(filename) {
   if (cache.has(filename)) return cache.get(filename).exports;
@@ -40,6 +40,12 @@ const returns = load(resolve(directory, "gpt_navigationReturn.ts"));
 const requests = load(resolve(site, "components/gpt_campaign/gpt_campaignRequests.ts"));
 const { default: TripsIndex } = load(resolve(directory, "gpt_TripsIndex.tsx"));
 const { CampaignSalesPage } = load(resolve(site, "components/gpt_campaign/gpt_CampaignSalesPage.tsx"));
+const { CurrencyProvider } = load(resolve(site, "components/gpt_currency/gpt_Currency.tsx"));
+const currency = load(resolve(site, "lib/gpt_currency.ts"));
+const fixtureMarket = { updatedAt: "2026-11-23T00:00:00.000Z", rates: { USD: 1, NGN: 1500, EUR: .9, CNY: 7, JPY: 150, GMD: 70 } };
+function renderToStaticMarkup(element, pricing = currency.pricingForCurrency("NGN", fixtureMarket)) {
+  return renderMarkup(React.createElement(CurrencyProvider, { pricing }, element));
+}
 const empty = catalogue.EMPTY_TRIP_FILTERS;
 const source = path => readFileSync(resolve(site, path), "utf8");
 
@@ -79,6 +85,42 @@ test("zero results stay honest, retain recovery and do not invent inventory", ()
   assert.equal((html.match(/<article\b/g)??[]).length,0);
   assert.match(html,/No trips match/); assert.match(html,/disabled="">Plan a special trip/);
   assert.match(html,/Clear filters/); assert.match(html,/wa.me/);
+});
+test("catalogue and both campaign price locations SSR in the same detected currency", () => {
+  for (const code of ["NGN","USD","EUR","CNY","JPY"]) {
+    const pricing = currency.pricingForCurrency(code,fixtureMarket);
+    const expected = currency.formatPrice(6500000,pricing);
+    const index = renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}),pricing);
+    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,4);
+    assert.ok(index.includes(expected));
+    assert.ok(index.includes(`Minimum (${code})`));
+    assert.match(index,/Rates by Exchange Rate API/);
+    for (const campaign of sales.campaigns) {
+      const html = renderToStaticMarkup(React.createElement(CampaignSalesPage,{campaign}),pricing);
+      assert.equal((html.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,2);
+      assert.ok(html.includes(expected));
+      if(code!=="NGN") assert.doesNotMatch(html,/₦6,500,000/);
+      assert.doesNotMatch(html,/gallery|—/i);
+    }
+  }
+});
+test("localized exact budget boundaries match displayed amounts and canonical URLs", () => {
+  for (const code of ["NGN","USD","EUR","CNY","JPY"]) {
+    const pricing = currency.pricingForCurrency(code,fixtureMarket);
+    const local = currency.convertedAmount(6500000,"NGN",pricing);
+    const bound = currency.baseBudget(String(local),pricing);
+    const filters = {...empty,min:bound,max:bound};
+    assert.equal(catalogue.filterTrips(filters,sales.campaigns,pricing).length,3);
+    assert.deepEqual(catalogue.parseTripFilters(catalogue.tripFilterParams(filters)),filters);
+    const below = currency.baseBudget(String(local-1),pricing);
+    assert.equal(catalogue.filterTrips({...empty,max:below},sales.campaigns,pricing).length,0);
+  }
+});
+test("missing rates show a quote and disable budget fields without hiding inventory", () => {
+  const html = renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}),currency.USD_PRICING);
+  assert.match(html,/Price on request/); assert.match(html,/Budget filtering is temporarily unavailable/);
+  assert.match(html,/<fieldset[^>]*disabled=""[^>]*><legend>Budget per person/);
+  assert.match(html,/3 trips found/); assert.doesNotMatch(html,/₦6,500,000|\$6,500,000/);
 });
 test("all three sales SSR pages preserve minimal header, full template and no inspection links", () => {
   for(const campaign of sales.campaigns){
@@ -123,6 +165,12 @@ test("approved hero rhythm, mobile two-column catalogue and reduced motion stay 
   for(const file of [css,indexCss,source("components/gpt_campaign/gpt_CampaignRequest.module.css")]){
     assert.doesNotMatch(file,/var\(--gpt-/); assert.match(file,/prefers-reduced-motion/);
   }
+});
+test("search focus is drawn around its rounded compound control, not a protruding input rectangle", () => {
+  const css=source("components/gpt_trips/gpt_TripsIndex.module.css");
+  assert.match(css,/\.search:focus-within\s*\{[^}]*outline:\s*2px solid var\(--color-ink\)/);
+  assert.match(css,/\.page \.search input:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(css,/\.page \.search button:focus-visible\s*\{[^}]*outline-offset:\s*-5px/);
 });
 test("home renders only invitation and footer after Story, and menu has no removed anchors", () => {
   const page=source("app/page.tsx");

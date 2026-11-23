@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 const base=process.env.GPT_V1_VERIFY_URL??"http://localhost:3157";
 const slugs=["thailand-malaysia-singapore","thailand-cambodia-vietnam","cancun-cabo-san-lucas"];
 async function page(path,status=200){
-  const response=await fetch(new URL(path,base),{redirect:"manual",signal:AbortSignal.timeout(20000)});
+  // This regression suite exercises the original NGN pricing contract. Currency
+  // market coverage is tested separately by gpt_currency_http.test.mjs.
+  const response=await fetch(new URL(path,base),{headers:{"x-gpt-test-country":"NG"},redirect:"manual",signal:AbortSignal.timeout(20000)});
   assert.equal(response.status,status,path);
   const raw=await response.text();
   const html=raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,"").replace(/<!--[\s\S]*?-->/g,"");
