@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:campaign": "node --experimental-strip-types components/gpt_campaign/gpt_campaign.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^13.1.0",

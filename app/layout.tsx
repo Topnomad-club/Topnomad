@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Raleway } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { PageTransition } from "@/components/page-transition/PageTransition";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
@@ -29,10 +29,11 @@ import { Analytics } from "@/components/analytics/Analytics";
    700 IS NEW. The kit specifies Raleway BOLD for display, and this file
    previously loaded 400/500/600 only — headings would otherwise have been
    synthesised by the browser, which fakes weight by smearing the outline. */
-const raleway = Raleway({
+// Same Raleway family and weights, served locally so builds need no Google download.
+const raleway = localFont({
+  src: "../public/assets/gpt_raleway_variable.woff2",
   variable: "--font-raleway",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 

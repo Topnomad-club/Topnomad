@@ -70,7 +70,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
 
   const go = (href: string) => {
     setOpen(false);
-    navigate(href);
+    navigate(href, "#gpt-v1-menu-button");
   };
 
   return (
@@ -80,6 +80,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
         aria-label="Primary"
       >
         <button
+          id="gpt-v1-menu-button"
           className={s.menuBtn}
           onClick={() => setOpen(true)}
           aria-expanded={open}
@@ -237,6 +238,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
                           },
                         }}
                         onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                           e.preventDefault();
                           go(item.href);
                         }}

@@ -35,32 +35,16 @@
    ========================================================================== */
 
 /* --- Navigation ------------------------------------------------------
-   Locked by the client 12 August, REVISED per founder's revision list item 4
-   (16 Sept), parts i/ii/v:
-     i.   "How it runs" is retired as a nav destination and replaced with
-          "Blog" — an on-page section built from the existing Journal
-          component/copy (see JOURNAL below and components/journal/Journal.tsx),
-          landing at #blog. There is still no dedicated blog route; this is
-          the same "point at a real on-page id" pattern every other nav entry
-          already uses, not a promise of pages that do not exist.
-     ii.  "Story" is relabelled "About us" — a nav-facing label change only.
-          The anchor still targets #story; Story.tsx's own heading is
-          approved body copy ("We started by solving this for our own
-          circle."), not a nav-style label, so it is untouched.
-     v.   Nav order set to Tours → Academy → Services → Blog → About us,
-          exactly as specified. This is NAV order, not page order — the
-          physical section order on the page is unchanged except for Route
-          moving under Story (see item 4.iv, app/page.tsx) and Blog's new
-          section; reshuffling every section to match the nav is a much
-          larger change than this item asked for.
-   Contact still appears nowhere in this list and deliberately leads nowhere
-   for now. */
+   23 November: Trips is a separate collection. Homepage chapters after
+   Story are unmounted except Closing and Footer, so their old anchors
+   must not remain in shared navigation. About us retains the approved
+   Story heading; Contact targets the retained Closing invitation.
+   Root-qualified anchors also work from the new campaign routes. */
 export const NAV = [
-  { label: "Tours", href: "#tours" },
-  { label: "Academy", href: "#academy" },
-  { label: "Services", href: "#services" },
-  { label: "Blog", href: "#blog" },
-  { label: "About us", href: "#story" },
+  // Current v1 scope: removed homepage chapters must not leave dead menu links.
+  { label: "Trips", href: "/campaigns" },
+  { label: "About us", href: "/#story" },
+  { label: "Contact", href: "/#enquire" },
 ] as const;
 
 /* No `href` — every CTA on the page opens the enquiry sheet directly rather

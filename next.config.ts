@@ -12,6 +12,21 @@ import type { NextConfig } from "next";
  * wide landscape. Every value used anywhere in the build must be listed here.
  */
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: "/campaigns",
+        destination: "/gpt_campaigns/gpt_index",
+      },
+      {
+        source: "/campaigns/:gpt_slug",
+        destination: "/gpt_campaigns/:gpt_slug",
+      },
+    ];
+  },
+  async redirects() {
+    return [{ source: "/trips", destination: "/campaigns", permanent: true }];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [72, 76, 78, 80, 82, 86],

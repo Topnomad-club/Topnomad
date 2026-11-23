@@ -7,6 +7,7 @@ import { NAV, SOCIALS, NEWSLETTER } from "@/lib/content";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
+import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import s from "./Footer.module.css";
 
 /* ==========================================================================
@@ -147,7 +148,7 @@ export function Footer() {
           <ul>
             {NAV.map((item) => (
               <li key={item.href}>
-                <a href={item.href}>{item.label}</a>
+                <TransitionLink id={`gpt-footer-link-${item.label.toLowerCase().replaceAll(" ", "-")}`} href={item.href}>{item.label}</TransitionLink>
               </li>
             ))}
             <li>

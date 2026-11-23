@@ -11,9 +11,10 @@ import { usePageTransition } from "./PageTransition";
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
   children: ReactNode;
+  returnToSource?: boolean;
 };
 
-export function TransitionLink({ href, children, onClick, ...rest }: Props) {
+export function TransitionLink({ href, children, onClick, returnToSource = false, ...rest }: Props) {
   const { navigate } = usePageTransition();
 
   return (
@@ -29,6 +30,7 @@ export function TransitionLink({ href, children, onClick, ...rest }: Props) {
           e.shiftKey ||
           e.altKey ||
           e.button !== 0 ||
+          rest.download !== undefined ||
           rest.target === "_blank"
         ) {
           return;
@@ -37,7 +39,7 @@ export function TransitionLink({ href, children, onClick, ...rest }: Props) {
           return;
         }
         e.preventDefault();
-        navigate(href);
+        navigate(href, rest.id ? `#${rest.id}` : undefined, returnToSource);
       }}
       {...rest}
     >

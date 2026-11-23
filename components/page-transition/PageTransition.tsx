@@ -1,84 +1,22 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter, usePathname } from "next/navigation";
 import { ease, duration } from "@/motion/easing";
+import { navigationReturnTop, readCampaignReturn, readPageReturn, saveNavigationDeparture, type NavigationSnapshot } from "@/components/gpt_trips/gpt_navigationReturn";
 
-/* ==========================================================================
-   THE PAGE TRANSITION — authority §10 and §38.
-
-   ONE reusable system. Not a separate page-opening animation per route.
-
-     Navigation click → overlay enters → route change → destination mounts
-     → overlay exits → destination reveal
-
-   §10's sequence, and what each step maps to here:
-     01 Click            — the nav item responds immediately (handled in the
-                           nav's own press state, before this runs)
-     02 Closing field    — brand-colour panels expand across the viewport
-     03 Page disappears  — the outgoing page is CONCEALED by the panel, not
-                           faded away
-     04 Route change     — router.push() happens while the viewport is covered
-     05 Opening field    — the destination is revealed through the same panel
-     06 Content resolves — the new page's content enters after
-
-   "A physical editorial page turning / colour sheet passing across the
-   screen", not a generic loading animation. So the panels continue in ONE
-   direction — they sweep up and off, they do not retreat back the way they
-   came. A curtain that opens the way it closed reads as a loader.
-
-   The layered stagger comes from the client's own observed material:
-   Inspiration 03 records "large horizontal colour bands... orange, pale cream
-   and blue in sequence... behaving like sliding/expanding panels rather than
-   an opacity-only fade."
-
-   TOTAL BUDGET: 500–800ms. Currently 380 + 380 = 760ms with the stagger
-   overlapping inside that. Do not grow it.
-
-   GSAP BOUNDARY: this overlay is a SIBLING of the page content and is
-   position:fixed. It never wraps, and never establishes a transform context
-   above, anything GSAP measures. See components/route/ — that subtree
-   contains no framer-motion at all.
-   ========================================================================== */
-
-/* The colour comes from the approved palette and may vary by destination,
-   but it must still read as one system (§38). Three layers, brand order. */
+// Keep v1's existing three-sheet visual language. Route commit and return restoration
+// happen under the finished cover, not on a timer that races the destination mount.
 const PANELS = ["var(--color-savanna)", "var(--color-terra-700)", "var(--color-cream)"];
-
 const DESTINATION_LEAD: Record<string, string> = {
-  "/tours": "var(--color-savanna)",
-  "/groups": "var(--color-sage)",
-  "/academy": "var(--color-terra-700)",
-  "/services": "var(--color-gold)",
-  "/journal": "var(--color-cream-soft)",
-  "/about": "var(--color-savanna-900)",
-  /* /enquire is the first of these that is actually reachable — every CTA
-     on the page routes here now (25 Aug), which is also this system's first
-     live trigger; every entry above it predates a route that exists. */
-  "/enquire": "var(--color-ochre-700)",
-  /* /apply's own lead. "Plan Your Trip" and every tour's "Plan my trip"
-     route here (27 Aug). Strategy review item 11 briefly moved those CTAs to
-     /enquire on 15 Sept; the client reversed that on 16 Sept, so this is
-     once again the busiest transition on the site — see ApplyPage.tsx's
-     header for the full history. */
-  "/apply": "var(--color-terra-700)",
+  "/tours": "var(--color-savanna)", "/groups": "var(--color-sage)",
+  "/academy": "var(--color-terra-700)", "/services": "var(--color-gold)",
+  "/journal": "var(--color-cream-soft)", "/about": "var(--color-savanna-900)",
+  "/enquire": "var(--color-ochre-700)", "/apply": "var(--color-terra-700)",
 };
-
-type Ctx = { navigate: (href: string) => void; isTransitioning: boolean };
-
-const TransitionContext = createContext<Ctx>({
-  navigate: () => {},
-  isTransitioning: false,
-});
-
+type Ctx = { navigate: (href: string, selector?: string, returning?: boolean) => void; isTransitioning: boolean };
+const TransitionContext = createContext<Ctx>({ navigate: () => {}, isTransitioning: false });
 export const usePageTransition = () => useContext(TransitionContext);
 
 export function PageTransition({ children }: { children: ReactNode }) {
@@ -86,122 +24,149 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [covering, setCovering] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
   const [lead, setLead] = useState<string | null>(null);
   const busy = useRef(false);
-  const pendingHref = useRef<string | null>(null);
+  const pending = useRef<{ href: string; path: string; committed: boolean; snapshot: NavigationSnapshot | null } | null>(null);
+  const currentPath = useRef(pathname);
+  const focusAfterReveal = useRef<string | undefined>(undefined);
 
-  /* THE COVER SIDE HAD THE SAME RACE THE REVEAL SIDE WAS ALREADY FIXED FOR.
-     `router.push` used to fire off a fixed `duration.panelIn*1000 + 120`
-     timer — a GUESS that the panels had visually finished covering the
-     screen by then. The panels' own stagger means the last one (cream)
-     doesn't finish its entrance until `(PANELS.length-1)*0.055 + panelIn`
-     seconds — 0.49s against a 0.5s timer, an 11ms margin that any real
-     frame jank (a heavier destination mounting, like /enquire now that it
-     carries a calendar library) can eat into. When it does, the route
-     swaps a frame or two before the top of the viewport is actually
-     covered, and the outgoing page flashes through the gap — the client's
-     report, 26 Aug. Framer's own `onAnimationComplete` on the last panel
-     replaces the guess with the real event. */
+  const finish = useCallback(() => {
+    busy.current = false;
+    pending.current = null;
+    setTransitioning(false);
+    if (focusAfterReveal.current) document.querySelector<HTMLElement>(focusAfterReveal.current)?.focus({ preventScroll: true });
+    focusAfterReveal.current = undefined;
+  }, []);
+
   const onCoverEntered = useCallback(() => {
-    const href = pendingHref.current;
-    if (!href) return; /* this fired for the EXIT animation, not the entrance */
-    pendingHref.current = null;
-    router.push(href);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setCovering(false);
-        busy.current = false;
-      });
-    });
+    const destination = pending.current;
+    if (!destination || destination.committed) return;
+    destination.committed = true;
+    router.push(destination.href, { scroll: false });
   }, [router]);
 
-  const navigate = useCallback(
-    (href: string) => {
-      if (busy.current) return;
+  const navigate = useCallback((href: string, selector?: string, returning = false) => {
+    if (busy.current) return;
+    const destination = new URL(href.startsWith("#") && pathname !== "/" ? `/${href}` : href, window.location.origin);
+    if (destination.origin !== window.location.origin || !["http:", "https:"].includes(destination.protocol)) return;
+    const fullHref = destination.pathname + destination.search + destination.hash;
+    const currentHref = window.location.pathname + window.location.search + window.location.hash;
+    if (fullHref === currentHref && !destination.hash) return;
+    if (destination.pathname === pathname && destination.hash) {
+      let target: HTMLElement | null = null;
+      try { target = document.getElementById(decodeURIComponent(destination.hash.slice(1))); } catch { return; }
+      target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      if (target) window.history.pushState(window.history.state, "", fullHref);
+      return;
+    }
+    if (fullHref === currentHref) return;
+    // Filter/topic changes within the same page do not mount a new pathname.
+    // They need no cover, otherwise the pathname-based reveal could never run.
+    if (destination.pathname === pathname) {
+      router.push(fullHref, { scroll: false });
+      return;
+    }
+    const origin = returning ? readCampaignReturn(pathname) : null;
+    const saved = origin?.href === fullHref ? origin
+      : !destination.hash && (returning || destination.pathname === "/" || destination.pathname === "/campaigns") ? readPageReturn(destination.pathname) : null;
+    saveNavigationDeparture(fullHref, selector, returning);
+    busy.current = true;
+    pending.current = { href: fullHref, path: destination.pathname, committed: false, snapshot: saved };
+    setLead(DESTINATION_LEAD[destination.pathname] ?? null);
+    setTransitioning(true);
+    setCovering(true);
+    router.prefetch(fullHref);
+    if (reduce) onCoverEntered();
+  }, [router, pathname, reduce, onCoverEntered]);
 
-      /* In-page anchors are not route changes ON THE PAGE THAT OWNS THEM —
-         but `/enquire` is a second real page now (25 Aug), and the nav's
-         own Story/Tours/… links are still plain "#story" hrefs. Clicked from
-         there, the target does not exist on this page at all, so the old
-         behaviour was a silent no-op. Route home with the hash instead;
-         Next's own App Router scrolls to a hash target once it mounts. */
-      if (href.startsWith("#")) {
-        if (pathname === "/") {
-          document
-            .querySelector(href)
-            ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-        } else {
-          router.push(`/${href}`);
-        }
-        return;
-      }
-
-      /* §34: remove large page choreography under reduced motion. Navigate
-         straight away — the content is preserved, only the choreography goes. */
-      if (reduce) {
-        router.push(href);
-        return;
-      }
-
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const pop = () => {
+      if (window.location.pathname === currentPath.current) return;
       busy.current = true;
-      /* `href` may carry a query string (`/enquire?topic=trip`) — the lead
-         colour is keyed by destination, not by the specific enquiry topic,
-         so the lookup matches on the path alone. */
-      setLead(DESTINATION_LEAD[href.split("?")[0]] ?? null);
-      /* Route change happens once the cover has actually finished animating
-         in (§10 step 04) — see `onCoverEntered`, attached to the last
-         panel below. */
-      pendingHref.current = href;
+      pending.current = {
+        href: window.location.pathname + window.location.search + window.location.hash,
+        path: window.location.pathname, committed: true,
+        snapshot: readPageReturn(window.location.pathname),
+      };
+      setTransitioning(true);
       setCovering(true);
-    },
-    [reduce, pathname]
-  );
+    };
+    window.addEventListener("popstate", pop);
+    return () => {
+      window.removeEventListener("popstate", pop);
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
 
-  return (
-    <TransitionContext.Provider value={{ navigate, isTransitioning: covering }}>
-      {children}
+  useEffect(() => {
+    currentPath.current = pathname;
+    const destination = pending.current;
+    if (!busy.current || !destination?.committed || destination.path !== pathname) return;
+    let cancelled = false;
+    let frame = 0;
+    let timer = 0;
+    const started = performance.now();
+    let previousHeight = -1;
+    let stableSince = started;
+    const settle = () => {
+      if (cancelled) return;
+      const now = performance.now();
+      const height = document.documentElement.scrollHeight;
+      if (height !== previousHeight) stableSince = now;
+      previousHeight = height;
+      const prepared = pathname === "/campaigns"
+        ? Boolean(document.querySelector('[data-trips-ready="true"]'))
+        : !/^\/campaigns\/[^/]+$/.test(pathname) || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          || Boolean(document.querySelector('[data-motion-ready="true"]'));
+      if ((!prepared || now - stableSince < 80) && now - started < 1800) {
+        frame = requestAnimationFrame(settle); return;
+      }
+      const snapshot = destination.snapshot;
+      if (snapshot) {
+        const anchor = snapshot.selector ? document.querySelector<HTMLElement>(snapshot.selector) : null;
+        window.scrollTo({ top: navigationReturnTop(snapshot, window.innerWidth, window.innerHeight,
+          anchor ? anchor.getBoundingClientRect().top + window.scrollY : undefined), behavior: "instant" });
+        focusAfterReveal.current = snapshot.selector;
+      } else if (new URL(destination.href, window.location.origin).hash) {
+        const hash = new URL(destination.href, window.location.origin).hash;
+        try { document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }); } catch { /* Malformed hash has no target. */ }
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        focusAfterReveal.current = pathname === "/campaigns" ? "#gpt-trips-heading"
+          : /^\/campaigns\/[^/]+$/.test(pathname) ? "#gpt-campaign-title" : undefined;
+      }
+      // Scroll-driven v1 fields and the sales deck synchronize beneath the cover.
+      window.dispatchEvent(new Event("scroll"));
+      frame = requestAnimationFrame(() => {
+        if (cancelled) return;
+        setCovering(false);
+        if (reduce) finish();
+      });
+    };
+    // Fonts cannot leave the visitor indefinitely covered if a font request fails.
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    void Promise.race([fonts, new Promise(resolve => { timer = window.setTimeout(resolve, 500); })]).then(() => {
+      window.clearTimeout(timer);
+      if (!cancelled) settle();
+    });
+    return () => { cancelled = true; cancelAnimationFrame(frame); window.clearTimeout(timer); };
+  }, [pathname, reduce, finish]);
 
-      <AnimatePresence>
-        {covering && (
-          <div
-            className="pointer-events-none fixed inset-0 z-[999]"
-            aria-hidden="true"
-          >
-            {PANELS.map((colour, i) => (
-              <motion.div
-                key={i}
-                className="absolute inset-0 origin-bottom"
-                style={{ background: i === 0 && lead ? lead : colour }}
-                initial={{ scaleY: 0 }}
-                animate={{
-                  scaleY: 1,
-                  transition: {
-                    duration: duration.panelIn,
-                    ease: ease.entrance,
-                    delay: i * 0.055,
-                  },
-                }}
-                /* Only the LAST panel (cream, i=2) needs this — the stagger
-                   means it is always the one still animating after the
-                   other two have already finished, so its completion is
-                   the true "the screen is now fully covered" signal. */
-                onAnimationComplete={i === PANELS.length - 1 ? onCoverEntered : undefined}
-                exit={{
-                  /* Continues upward and off — a sheet passing across the
-                     screen, not a curtain reopening. */
-                  scaleY: 0,
-                  transformOrigin: "top",
-                  transition: {
-                    duration: duration.panelOut,
-                    ease: ease.exit,
-                    delay: (PANELS.length - 1 - i) * 0.055,
-                  },
-                }}
-              />
-            ))}
-          </div>
-        )}
-      </AnimatePresence>
-    </TransitionContext.Provider>
-  );
+  return <TransitionContext.Provider value={{ navigate, isTransitioning: transitioning }}>
+    {children}
+    <AnimatePresence onExitComplete={finish}>
+      {covering && !reduce && <div className="pointer-events-none fixed inset-0 z-[999]" aria-hidden="true" data-gpt-route-cover>
+        {PANELS.map((colour, i) => <motion.div key={i} className="absolute inset-0 origin-bottom"
+          style={{ background: i === 0 && lead ? lead : colour }}
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: 1, transition: { duration: duration.panelIn, ease: ease.entrance, delay: i * .055 } }}
+          onAnimationComplete={i === PANELS.length - 1 ? onCoverEntered : undefined}
+          exit={{ scaleY: 0, transformOrigin: "top", transition: { duration: duration.panelOut, ease: ease.exit, delay: (PANELS.length - 1 - i) * .055 } }}
+        />)}
+      </div>}
+    </AnimatePresence>
+  </TransitionContext.Provider>;
 }
