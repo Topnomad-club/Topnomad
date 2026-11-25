@@ -20,7 +20,7 @@ Source: [ExchangeRate-API open endpoint](https://www.exchangerate-api.com/docs/f
 - No API key or paid subscription is required for this endpoint. Its published rates update once daily, not on every market tick.
 - A shared Next.js fetch cache revalidates hourly. React request memoization deduplicates pricing and metadata reads during a server render. Country-specific results are not put into the shared rate cache.
 - NGN amounts convert via `NGN amount / NGN-per-USD * target-per-USD`.
-- Only the selected display conversion factors and timestamp reach the client, not the full provider rate table. Source attribution and rate date appear alongside prices.
+- Only the selected display conversion factors and timestamp reach the client, not the full provider rate table. Per the November 25 copy cleanup, pricing explanations, conversion disclaimers and visible rate dates are removed. Only the free provider's required attribution link remains in the footer (or at the application page's end), not beside prices. Automatic conversion is unchanged.
 - Responses require a successful USD base, positive finite NGN rate, and a timestamp no more than 72 hours old or ten minutes ahead. Requests time out after 2.5 seconds.
 - A validated in-process last-known snapshot can bridge a temporary failure for at most 72 hours. Next's persistent fetch cache also provides cached responses across requests. The in-process fallback is not durable storage and is unavailable after a cold start.
 - With no usable rates, NGN campaign prices remain exact. Non-NGN campaign prices say `Price on request`; budget inputs are unavailable, and inventory remains browsable. Never substitute a made-up exchange rate or relabel the NGN amount as another currency.

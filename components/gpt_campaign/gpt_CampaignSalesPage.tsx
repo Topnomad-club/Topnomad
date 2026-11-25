@@ -13,7 +13,7 @@ import { campaignCustomTripUrl } from "./gpt_campaignRequests";
 import { Footer } from "@/components/footer/Footer";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import styles from "./gpt_CampaignSalesPage.module.css";
-import { Money, CurrencyNote } from "@/components/gpt_currency/gpt_Currency";
+import { Money } from "@/components/gpt_currency/gpt_Currency";
 
 function BookingLink({ campaign }: { campaign: Campaign }) {
   return (
@@ -51,7 +51,6 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
         <p className={styles.price}><strong><Money amount={campaign.price} /></strong><span>per person</span></p>
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
-          <CurrencyNote />
         </div>
       </div>
       <div className={styles.offerAction}>

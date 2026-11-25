@@ -25,7 +25,7 @@ import {
 } from "@/lib/content";
 import { ease, duration } from "@/motion/easing";
 import s from "./ApplyPage.module.css";
-import { CurrencyNote, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
+import { CurrencyAttribution, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import { formatPrice } from "@/lib/gpt_currency";
 
 /* ==========================================================================
@@ -254,6 +254,7 @@ export function ApplyPage() {
             </motion.div>
           </AnimatePresence>
         </motion.main>
+        <CurrencyAttribution />
       </div>
     </div>
   );
@@ -752,7 +753,6 @@ function StepInvestment({
 
       <Field label="Estimated budget per person" required error={errors.budget}>
         <RadioCards name="budget" options={budgetOptions} value={values.budget} onChange={set("budget")} />
-        <CurrencyNote />
       </Field>
 
       <Field label="How important is a dedicated concierge & emergency response?">

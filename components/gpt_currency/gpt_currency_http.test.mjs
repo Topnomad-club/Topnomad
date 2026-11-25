@@ -26,6 +26,8 @@ test("successive countries receive correct server-side currency without shared-c
     assert.equal((html.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,4);
     assert.ok(!response.headers.get("cache-control")?.includes("public"));
     assert.match(html,/Rates by Exchange Rate API/); assert.doesNotMatch(html,/gallery|—/i);
+    assert.doesNotMatch(html,/Prices shown in|Estimated conversion|Rates dated|payment quote/);
+    assert.match(html,/<footer\b[\s\S]*Rates by Exchange Rate API[\s\S]*<\/footer>/);
     if(code==="NGN") assert.equal(price(html).text,"₦6,500,000");
   }
 });

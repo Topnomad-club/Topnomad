@@ -94,11 +94,12 @@ test("catalogue and both campaign price locations SSR in the same detected curre
     assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,4);
     assert.ok(index.includes(expected));
     assert.ok(index.includes(`Minimum (${code})`));
-    assert.match(index,/Rates by Exchange Rate API/);
+    assert.doesNotMatch(index,/Prices shown in|Estimated conversion|Rates dated|payment quote|Conversion is temporarily unavailable/);
     for (const campaign of sales.campaigns) {
       const html = renderToStaticMarkup(React.createElement(CampaignSalesPage,{campaign}),pricing);
       assert.equal((html.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,2);
       assert.ok(html.includes(expected));
+      assert.doesNotMatch(html,/Prices shown in|Estimated conversion|Rates dated|payment quote|Conversion is temporarily unavailable/);
       if(code!=="NGN") assert.doesNotMatch(html,/₦6,500,000/);
       assert.doesNotMatch(html,/gallery|—/i);
     }

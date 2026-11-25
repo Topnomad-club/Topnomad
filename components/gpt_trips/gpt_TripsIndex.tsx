@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { campaigns } from "@/lib/gpt_campaigns";
-import { Money, CurrencyNote, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
+import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import { baseBudget, displayBudget, formatPrice, currencyDigits } from "@/lib/gpt_currency";
 import { campaignCustomTripUrl } from "../gpt_campaign/gpt_campaignRequests";
 import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
@@ -133,7 +133,6 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
             <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>per person</span></p>
-            <CurrencyNote />
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>

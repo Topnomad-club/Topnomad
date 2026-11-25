@@ -1,4 +1,4 @@
-.note { display: block; margin-top: 10px; max-width: 68ch; font-family: var(--font-raleway), sans-serif; font-size: .75rem; font-weight: 400; font-style: normal; line-height: 1.55; }
-.note a { text-decoration: underline; text-underline-offset: 3px; }
-.note a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.credit { display: block; margin-top: 10px; font-size: .75rem; font-weight: 400; font-style: normal; line-height: 1.55; }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .amount.amount { font: inherit; letter-spacing: inherit; white-space: normal; overflow-wrap: anywhere; }
