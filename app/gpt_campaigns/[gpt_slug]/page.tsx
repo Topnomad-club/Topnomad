@@ -1,3 +1,6 @@
+import { formatNaira } from "@/lib/gpt_campaigns";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { catalogueJsonLd, faqJsonLd, tripJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CampaignSalesPage } from "@/components/gpt_campaign/gpt_CampaignSalesPage";
@@ -21,15 +24,16 @@ const publicCampaign = (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).gpt_slug;
   if (slug === "gpt_index") return {
-    title: "Trips worth making | Top Nomads",
-    description: "Considered journeys. The details, handled. Browse Top Nomads' group-trip packages and find your next journey.",
+    title: "2027 group trips and China visa packages | Top Nomads",
+    description: "Group trips to Thailand, Malaysia, Singapore, Cambodia, Vietnam and Mexico from ₦6.5m all-in, China visa and Canton Fair packages, or a trip planned anywhere you want to go.",
     alternates: { canonical: "/campaigns" },
-    openGraph: { title: "Trips worth making | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
+    openGraph: { title: "2027 group trips and China visa packages | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
   };
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
   const title = `${campaign.title}: ${campaign.promise} | Top Nomads`;
-  const description = `${campaign.dateLabel}. ${campaign.introduction} ${formatPrice(campaign.price, await getCurrencyPricing())} per person.`;
+  // Authored NGN price, not the visitor's detected currency, so search and AI engines see the real figure.
+  const description = `${campaign.dateLabel}, ${campaign.days} days. ${campaign.introduction} ${formatNaira(campaign.price)} per person, all-in.`;
   return {
     title,
     description,
@@ -66,9 +70,9 @@ export default async function CampaignPage({ params, searchParams }: Props) {
         filters.max = baseBudget(filters.max, budgetPricing);
       } else { filters.min = ""; filters.max = ""; }
     }
-    return <CurrencyProvider pricing={pricing}><TripsIndex initialFilters={filters} /></CurrencyProvider>;
+    return <CurrencyProvider pricing={pricing}><JsonLd data={catalogueJsonLd} /><JsonLd data={faqJsonLd} /><TripsIndex initialFilters={filters} /></CurrencyProvider>;
   }
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  return <CurrencyProvider pricing={pricing}><CampaignSalesPage campaign={campaign} /></CurrencyProvider>;
+  return <CurrencyProvider pricing={pricing}><JsonLd data={tripJsonLd(campaign)} /><CampaignSalesPage campaign={campaign} /></CurrencyProvider>;
 }

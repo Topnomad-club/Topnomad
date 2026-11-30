@@ -45,22 +45,6 @@ export function Offer() {
   const section = useRef<HTMLElement>(null);
   const { navigate } = usePageTransition();
 
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          track("offer_viewed");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.4 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   /* GOES TO /apply, THE THREE-PART VETTED FORM — client, 16 Sept: "all 'plan
      your trip' should be the 3-part vetted form."
 

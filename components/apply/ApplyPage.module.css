@@ -839,3 +839,11 @@
     transform: none;
   }
 }
+
+/* Destination picker: one-tap popular destinations under the always-visible search box. */
+.quickPicks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.quickPicks button { min-height: 36px; padding: 6px 12px; border: 1px solid rgba(11, 11, 11, 0.25); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.quickPicks button:hover { background: var(--color-ink); color: var(--color-cream); }
+.msWrap .msSearch { width: 100%; }
+.msWrap .msList { position: static; margin-top: 6px; border: 1px solid rgba(11, 11, 11, 0.15); border-radius: 10px; overflow: hidden; }
+.msWrap .badges { margin: 0 0 10px; }

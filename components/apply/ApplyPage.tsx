@@ -24,6 +24,7 @@ import { ease, duration } from "@/motion/easing";
 import s from "./ApplyPage.module.css";
 import { CurrencyAttribution, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import { formatPrice } from "@/lib/gpt_currency";
+import { track } from "@/components/analytics/Analytics";
 
 /* ==========================================================================
    THIS IS WHAT EVERY "PLAN YOUR TRIP" / "PLAN MY TRIP" CTA OPENS, AND THE
@@ -143,6 +144,8 @@ export function ApplyPage() {
       if (!res.ok) throw new Error();
       const data = await res.json();
       setStatus(data.routing === "NOT_VALIDATED" ? "declined" : "validated");
+      const tier = APPLY_BUDGETS.find((b) => b.value === values.budget);
+      track("lead_submit", { form: "plan_your_trip", routing: data.routing === "NOT_VALIDATED" ? "declined" : "qualified", budget_tier: tier && "tier" in tier ? tier.tier : "under_2000", interest: interest.slice(0, 100) });
     } catch {
       /* Never strand a visitor on a spinner over a network hiccup — the
          SAME gate the server applies (see lib/content.ts) decides the
@@ -368,6 +371,11 @@ function RadioCards<T extends string>({
   );
 }
 
+/* Type-ahead destination picker (founder, 30 Nov 2026: "this drop down could work more effortlessly").
+   The search box is always visible, popular destinations are one tap away, matches that START with
+   what was typed come first, arrow keys + Enter pick, and the box clears and keeps focus after each pick. */
+const QUICK_DESTINATIONS = ["Thailand", "Malaysia", "Singapore", "Cambodia", "Vietnam", "Mexico", "China"];
+
 function DestinationPicker({
   selected,
   setSelected,
@@ -377,97 +385,85 @@ function DestinationPicker({
   setSelected: (v: string[]) => void;
   error?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const full = selected.length >= APPLY_DESTINATIONS_MAX;
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const pool = (APPLY_COUNTRIES as readonly string[]).filter((c) => !selected.includes(c));
+    const starts = pool.filter((c) => c.toLowerCase().startsWith(q));
+    const contains = pool.filter((c) => !c.toLowerCase().startsWith(q) && c.toLowerCase().includes(q));
+    return [...starts, ...contains].slice(0, 6);
+  }, [query, selected]);
 
-  const filtered = useMemo(
-    () => APPLY_COUNTRIES.filter((c) => c.toLowerCase().includes(query.toLowerCase())),
-    [query]
-  );
+  const add = (c: string) => {
+    if (selected.includes(c) || full) return;
+    setSelected([...selected, c]);
+    setQuery("");
+    setActive(0);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+  const remove = (c: string) => setSelected(selected.filter((v) => v !== c));
 
-  const toggleCountry = (c: string) => {
-    if (selected.includes(c)) {
-      setSelected(selected.filter((v) => v !== c));
-    } else {
-      if (selected.length >= APPLY_DESTINATIONS_MAX) return;
-      setSelected([...selected, c]);
-    }
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" && matches.length) { e.preventDefault(); setActive((i) => (i + 1) % matches.length); }
+    else if (e.key === "ArrowUp" && matches.length) { e.preventDefault(); setActive((i) => (i - 1 + matches.length) % matches.length); }
+    else if (e.key === "Enter" && matches[active]) { e.preventDefault(); add(matches[active]); }
+    else if (e.key === "Backspace" && !query && selected.length) remove(selected[selected.length - 1]);
+    else if (e.key === "Escape") setQuery("");
   };
 
   return (
-    <div className={s.msWrap} ref={wrapRef}>
-      <button
-        type="button"
-        className={s.msTrigger}
-        data-empty={selected.length === 0 || undefined}
-        data-error={error || undefined}
-        aria-expanded={open}
-        onClick={() => {
-          setOpen((v) => !v);
-          if (!open) requestAnimationFrame(() => searchRef.current?.focus());
-        }}
-      >
-        {selected.length ? `${selected.length} destination${selected.length > 1 ? "s" : ""} selected` : "Choose your destinations"}
-        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" className={s.msChevron} data-open={open || undefined}>
-          <path d="M1 1l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      </button>
-
-      {open && (
-        <div className={s.msDropdown}>
-          <input
-            ref={searchRef}
-            type="text"
-            className={s.msSearch}
-            placeholder="Search country…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <div className={s.msList}>
-            {filtered.map((c) => (
-              <button
-                type="button"
-                key={c}
-                className={s.msItem}
-                data-selected={selected.includes(c) || undefined}
-                onClick={() => toggleCountry(c)}
-              >
-                <span className={s.msItemCheck} aria-hidden="true" />
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
+    <div className={s.msWrap}>
       {selected.length > 0 && (
         <div className={s.badges}>
           {selected.map((c) => (
             <span key={c} className={s.badge}>
               {c}
-              <button type="button" className={s.badgeX} onClick={() => toggleCountry(c)} aria-label={`Remove ${c}`}>
-                ×
-              </button>
+              <button type="button" className={s.badgeX} onClick={() => remove(c)} aria-label={`Remove ${c}`}>×</button>
             </span>
           ))}
         </div>
       )}
+      <input
+        ref={inputRef}
+        type="text"
+        className={s.msSearch}
+        data-error={error || undefined}
+        role="combobox"
+        aria-expanded={matches.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={matches[active] ? `${listId}-${active}` : undefined}
+        placeholder={full ? "3 of 3 chosen. Remove one to change." : "Type a country, e.g. Ghana"}
+        disabled={full}
+        value={query}
+        onChange={(e) => { setQuery(e.target.value); setActive(0); }}
+        onKeyDown={onKeyDown}
+      />
+      {matches.length > 0 && (
+        <div className={s.msList} role="listbox" id={listId}>
+          {matches.map((c, i) => (
+            <button type="button" key={c} id={`${listId}-${i}`} role="option" aria-selected={i === active}
+              className={s.msItem} data-selected={i === active || undefined}
+              onMouseDown={(e) => e.preventDefault()} onClick={() => add(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      {!full && (
+        <div className={s.quickPicks} aria-label="Popular destinations">
+          {QUICK_DESTINATIONS.filter((c) => !selected.includes(c)).map((c) => (
+            <button type="button" key={c} onClick={() => add(c)}>+ {c}</button>
+          ))}
+        </div>
+      )}
+      <p className={s.fieldHint}>{selected.length} of {APPLY_DESTINATIONS_MAX} chosen</p>
     </div>
   );
 }
@@ -652,7 +648,8 @@ function ResultScreen({
           the message, so your concierge can start planning straight away.
         </p>
         {sendError && <p className={s.resultWarning}>{sendError}</p>}
-        <a href={whatsappHandoff(values, destinations, interest)} target="_blank" rel="noopener noreferrer" className={s.resultCta}>
+        <a href={whatsappHandoff(values, destinations, interest)} target="_blank" rel="noopener noreferrer" className={s.resultCta}
+          onClick={() => track("whatsapp_handoff", { interest: interest.slice(0, 100), budget_tier: values.budget ?? "" })}>
           Continue on WhatsApp ↗
         </a>
         <p className={s.resultNote}>

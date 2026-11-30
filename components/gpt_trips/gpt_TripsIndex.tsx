@@ -10,7 +10,9 @@ import { applyUrl } from "@/lib/gpt_campaigns";
 import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { Footer } from "@/components/footer/Footer";
+import { Nav } from "@/components/navigation/Nav";
 import { ChinaPackages } from "@/components/china/ChinaPackages";
+import { TripsFaq } from "@/components/trips-faq/TripsFaq";
 import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
@@ -24,13 +26,13 @@ function FilterFields({ value, change, pick = change, prefix }: { value: TripFil
   const toggle = (field: "countries" | "regions", item: string, checked: boolean) => pick({ ...value, [field]: checked ? [...value[field], item] : value[field].filter((entry) => entry !== item) });
   return <div className={styles.filterFields}>
     <fieldset><legend>Country</legend><div className={styles.checks}>
-      {TRIP_COUNTRIES.map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked={value.countries.includes(country)} onChange={(event) => toggle("countries", country, event.target.checked)} />{country}</label>)}
-      {value.countries.filter((country) => !TRIP_COUNTRIES.includes(country)).map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked onChange={() => toggle("countries", country, false)} />{country}</label>)}
+      {[...TRIP_COUNTRIES, "China"].map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked={value.countries.includes(country)} onChange={(event) => toggle("countries", country, event.target.checked)} />{country}</label>)}
+      {value.countries.filter((country) => ![...TRIP_COUNTRIES, "China"].includes(country)).map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked onChange={() => toggle("countries", country, false)} />{country}</label>)}
     </div>
     <label className={styles.otherCountry} htmlFor={`${prefix}-other-country`}>Somewhere else?
       <select id={`${prefix}-other-country`} value="" onChange={(event) => { if (event.target.value && !value.countries.includes(event.target.value)) toggle("countries", event.target.value, true); }}>
         <option value="">Choose any country</option>
-        {ALL_COUNTRIES.filter((country) => !TRIP_COUNTRIES.includes(country)).map((country) => <option key={country} value={country}>{country}</option>)}
+        {ALL_COUNTRIES.filter((country) => ![...TRIP_COUNTRIES, "China"].includes(country)).map((country) => <option key={country} value={country}>{country}</option>)}
       </select>
     </label></fieldset>
     <fieldset><legend>Region</legend><div className={styles.checks}>
@@ -137,12 +139,12 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   return <>
     <CampaignMotion>
     <main id="gpt-trips-main" className={styles.page} data-trips-ready={ready ? "true" : "false"}>
+      {/* The site menu, as on the homepage and the form: one header across the whole site (founder, 30 Nov 2026). */}
+      <div className={styles.navWrap}><Nav light /></div>
       <section className={styles.featured} aria-labelledby="gpt-trips-heading">
-        <header className={styles.header}>
-          <TransitionLink id="gpt-trips-home" className={styles.brand} href="/" aria-label="Top Nomads home"><Image src="/brand/logo-h-color.png" alt="Top Nomads" width={220} height={90} /></TransitionLink>
-          <nav aria-label="Primary navigation"><a href="#gpt-trip-catalogue" aria-current="page">Trips</a><TransitionLink id="gpt-trips-back-home" href="/">Home</TransitionLink><a className={styles.primary} href="/apply">Plan your trip</a></nav>
-        </header>
-        <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p><p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p></div>
+        <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p><p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p>
+          <nav className={styles.signposts} aria-label="On this page"><a href="#gpt-trip-catalogue">Group trips</a><a href="#china">China: visas, trade &amp; study</a><a href="/apply">Plan your own trip</a><a href="#questions">Questions</a></nav>
+          <ul className={styles.trust} aria-label="Why travellers trust Top Nomads"><li>Registered company, RC 8835619</li><li>Written refund rule if a visa is refused</li><li>Every route audited, every partner vetted</li><li>Reachable while you travel</li></ul></div>
         <div className={styles.featuredBody}>
           <div className={styles.featuredPhoto}><Image src={featured.hero.src} alt={featured.hero.alt} fill preload sizes="(max-width: 700px) 100vw, 62vw" quality={82} data-campaign-hero-image /></div>
           <div className={styles.featuredCopy}>
@@ -197,10 +199,11 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           </article></li>)}
         </ul>
         {!results.length && <div className={styles.empty}>
-          <SearchIcon /><h3>{filters.countries.length ? `No promo trip to ${filters.countries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
+          {filters.countries.includes("China") && <><h3>China trips are planned through our China packages.</h3><p>Canton Fair, first visits, return visits, groups and study: see the packages below, or plan a different China trip with us.</p><a className={styles.primary} href="#china">See the China packages</a></>}
+          {!filters.countries.includes("China") && <><SearchIcon /><h3>{filters.countries.length ? `No promo trip to ${filters.countries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
           <p>We plan trips anywhere. Tell us where you want to go, and your concierge will quote it for you.</p>
           <a className={styles.primary} href={`${applyUrl(filters.countries.length ? `A trip to ${filters.countries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${filters.countries.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{filters.countries.length ? ` to ${filters.countries.slice(0, 3).join(", ")}` : ""}</a>
-          {/(china|canton|guangzhou|scholarship)/i.test(filters.q + filters.countries.join(" ")) && <a href="#china">See our China packages</a>}
+          {/(china|canton|guangzhou|scholarship)/i.test(filters.q) && <a href="#china">See our China packages</a>}</>}
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
         {results.length > 0 && (() => {
@@ -210,6 +213,15 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
         <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
       <ChinaPackages />
+      <section className={styles.howItWorks} aria-labelledby="how-it-works-heading">
+        <h2 id="how-it-works-heading">How it works</h2>
+        <ol>
+          <li><strong>Tell us where.</strong> Pick a trip, a China package or any country, then answer one short page of questions.</li>
+          <li><strong>We plan and handle the visa.</strong> Your concierge builds the trip around your visa window and books flights, stays, tours and transfers.</li>
+          <li><strong>You travel, we stay reachable.</strong> One WhatsApp number answers while you are away.</li>
+        </ol>
+      </section>
+      <TripsFaq />
       <section className={styles.custom} aria-labelledby="gpt-trips-custom-heading"><div><h2 id="gpt-trips-custom-heading">A different journey in mind?</h2><p>A single destination, different dates or a trip entirely your own. Tell us what you are looking for.</p></div><a className={styles.primary} href="/apply">Plan your trip <Arrow /></a></section>
       <dialog ref={dialog} id="gpt-trip-filter-dialog" className={styles.dialog} aria-labelledby="gpt-trip-filter-title" onClose={() => filterButton.current?.focus({ preventScroll: true })} onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div className={styles.dialogHeader}><h2 id="gpt-trip-filter-title">Find your trip</h2><button type="button" onClick={() => dialog.current?.close()}>Close</button></div>{filterForm("gpt-mobile-filter")}

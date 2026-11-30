@@ -5,6 +5,7 @@ import { EnquiryPage } from "@/components/enquiry/EnquiryPage";
 export const metadata: Metadata = {
   title: "Enquire: Top Nomads",
   description: "Tell us what you're planning and we'll come back with something real.",
+  alternates: { canonical: "/enquire" },
 };
 
 /* `useSearchParams()` inside EnquiryPage requires a Suspense boundary so

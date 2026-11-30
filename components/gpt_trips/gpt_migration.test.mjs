@@ -76,9 +76,11 @@ test("search, AND/OR facets, budget, stable sorts and URL roundtrip survive migr
 test("catalogue SSR has exactly three entries with sales-only exits and actual logo", () => {
   const html=renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}));
   assert.equal((html.match(/<article\b/g)??[]).length,3);
-  assert.match(html,/logo-h-color/); assert.match(html,/3 trips found/);
+  // The site menu (founder, 30 Nov 2026) carries the brand mark, as on the homepage and the form.
+  assert.match(html,/mark-color/); assert.match(html,/3 trips found/);
   for(const trip of sales.campaigns) assert.equal((html.match(new RegExp(`href="/campaigns/${trip.slug}"`,"g"))??[]).length,trip===sales.campaigns[0]?2:1);
-  assert.doesNotMatch(html,/gallery|₦5,500,000|December 2026|—/i);
+  // The real 31 December 2026 payment deadline may appear (FAQ); the old December 2026 campaign label may not.
+  assert.doesNotMatch(html,/gallery|₦5,500,000|December 2026 · Group trip|—/i);
   assert.match(html,/<footer/); assert.match(html,/action="\/campaigns"/);
 });
 test("zero results stay honest, retain recovery and do not invent inventory", () => {
@@ -94,8 +96,8 @@ test("catalogue and both campaign price locations SSR in the same detected curre
     const pricing = currency.pricingForCurrency(code,fixtureMarket);
     const expected = currency.formatPrice(6500000,pricing);
     const index = renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}),pricing);
-    // 4 trip prices + 5 China package prices, all in the same detected currency.
-    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,9);
+    // 4 trip prices + 5 China package prices + 1 FAQ answer, all in the same detected currency.
+    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,10);
     assert.ok(index.includes(expected));
     assert.ok(index.includes(`Minimum (${code})`));
     assert.doesNotMatch(index,/Prices shown in|Estimated conversion|Rates dated|payment quote|Conversion is temporarily unavailable/);

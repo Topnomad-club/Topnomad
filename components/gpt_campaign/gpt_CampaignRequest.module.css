@@ -1,6 +1,6 @@
 .section { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(40px, 7vw, 112px); padding: clamp(56px, 7vw, 104px) max(7vw, calc((100vw - 1440px) / 2)); background: var(--color-cream); scroll-margin-top: 24px; }
 .introduction { max-width: 34ch; }
-.introduction h2 { font-family: var(--campaign-serif); font-size: clamp(36px, 4.2vw, 62px); font-weight: 400; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.introduction h2 { font-family: var(--campaign-serif); font-size: clamp(36px, 4.2vw, 62px); font-weight: 700; line-height: 1.08; letter-spacing: -.018em; text-wrap: balance; }
 .section .introduction > p { margin-top: 20px; font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
 .section .introduction .priceNote { margin-top: 28px; color: #48483f; }
 .form { min-width: 0; }

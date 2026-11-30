@@ -4,6 +4,9 @@ import "./globals.css";
 import { PageTransition } from "@/components/page-transition/PageTransition";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 import { Analytics } from "@/components/analytics/Analytics";
+import { CtaTracker } from "@/components/analytics/CtaTracker";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { organizationJsonLd } from "@/lib/seo";
 
 /* ONE TYPEFACE NOW: RALEWAY, DISPLAY AND BODY.
 
@@ -39,14 +42,14 @@ const raleway = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://topnomads.club"),
-  title: "Top Nomads: Africa, handled.",
+  title: "Top Nomads | Tourism concierge: trips, visas and travel, handled",
   description:
-    "Curated travel across Africa. Tours, travel services and readiness training for tourism businesses. Every route researched, every stay booked, every detail checked.",
+    "Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books flights, stays, tours and transfers, and stays reachable while you travel.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Top Nomads: Africa, handled.",
+    title: "Top Nomads | Tourism concierge: trips, visas and travel, handled",
     description:
-      "Curated travel across Africa. Every route researched, every stay booked, every detail checked. Before any of it reaches you.",
+      "African roots · Global routes. One team plans your trip, handles the visa and stays reachable while you travel. Book from anywhere.",
     url: "/",
     siteName: "Top Nomads",
     images: [{ url: "/assets/topnomad_hero_image.png", width: 1088, height: 608 }],
@@ -82,6 +85,8 @@ export default function RootLayout({
             which it is not as of 16 Sept. Site-wide, not /start-only, so
             one env var covers every route once a property exists. */}
         <Analytics />
+        <CtaTracker />
+        <JsonLd data={organizationJsonLd} />
         <PageTransition>
           <EnquiryProvider>{children}</EnquiryProvider>
         </PageTransition>
