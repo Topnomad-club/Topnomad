@@ -49,7 +49,7 @@ export function currencyDigits(currency: string): number {
 }
 export function formatCurrency(amount: number, currency: string): string {
   if (currency === "NGN") return `₦${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "symbol" }).format(amount);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "symbol", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
 }
 export function convertedAmount(amount: number, base: "NGN" | "USD", pricing: CurrencyPricing): number | null {
   const rate = base === "NGN" ? pricing.ngnRate : pricing.usdRate;

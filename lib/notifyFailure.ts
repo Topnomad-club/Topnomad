@@ -32,7 +32,7 @@ export async function sendFailureAlert(
       .map(([k, v]) => `${k}: ${v}`);
 
     await resend.emails.send({
-      from: "Top Nomad system <info@topnomads.club>",
+      from: "Top Nomads system <info@topnomads.club>",
       to: FORMS_RECIPIENT,
       subject: `⚠️ ${form} form failed to send`,
       text: [

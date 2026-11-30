@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { EnquiryPage } from "@/components/enquiry/EnquiryPage";
 
 export const metadata: Metadata = {
-  title: "Enquire: Top Nomad",
+  title: "Enquire: Top Nomads",
   description: "Tell us what you're planning and we'll come back with something real.",
 };
 

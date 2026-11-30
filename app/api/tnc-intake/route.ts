@@ -99,7 +99,7 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
     const { error } = await resend.emails.send({
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
-      from: "Top Nomad applications <info@topnomads.club>",
+      from: "Top Nomads applications <info@topnomads.club>",
       to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New application: ${routing === "VALIDATED" ? "qualified" : "not qualified"} (${name})`,

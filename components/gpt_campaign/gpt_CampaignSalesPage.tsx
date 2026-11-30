@@ -9,7 +9,6 @@ import { CampaignIcon } from "./gpt_CampaignIcons";
 import { CampaignMotion } from "./gpt_CampaignMotion";
 import { CampaignRequest } from "./gpt_CampaignRequest";
 import { CampaignBackLink } from "./gpt_CampaignBackLink";
-import { campaignCustomTripUrl } from "./gpt_campaignRequests";
 import { Footer } from "@/components/footer/Footer";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import styles from "./gpt_CampaignSalesPage.module.css";
@@ -85,7 +84,7 @@ function HandledDiagram({ campaign }: { campaign: Campaign }) {
           <path d="M116 227C114 253 130 272 149 283" /><path d="M244 227C246 253 230 272 211 283" />
         </g>
       </svg>
-      <p className={styles.diagramResult}>A coordinated {campaign.days}-day trip<br />with Top Nomad</p>
+      <p className={styles.diagramResult}>A coordinated {campaign.days}-day trip<br />with Top Nomads</p>
     </div>
   );
 }
@@ -97,8 +96,8 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
       <main className={styles.page} id="gpt-campaign-main">
         <section className={styles.hero} aria-labelledby="gpt-campaign-title" data-campaign-hero data-current-package={campaign.dateNote ? "true" : undefined}>
           <nav className={styles.campaignNavigation} aria-label="Campaign navigation">
-            <TransitionLink className={styles.campaignBrand} id="gpt-campaign-brand-link" href="/" aria-label="Top Nomad home">
-              <Image src="/brand/logo-h-color.png" alt="Top Nomad" width={220} height={90} />
+            <TransitionLink className={styles.campaignBrand} id="gpt-campaign-brand-link" href="/" aria-label="Top Nomads home">
+              <Image src="/brand/logo-h-color.png" alt="Top Nomads" width={220} height={90} />
             </TransitionLink>
             <CampaignBackLink slug={campaign.slug} />
           </nav>
@@ -108,7 +107,7 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
           </div>
           <div className={styles.heroCopy}>
             <h1 className={styles.heroTitle} id="gpt-campaign-title" tabIndex={-1} aria-label={campaign.title} data-campaign-title>
-              {campaign.titleLines.map((line) => <span className={styles.titleLine} key={line}>{line}</span>)}
+              {campaign.titleLines.map((line, index) => <span className={styles.titleLine} key={line}>{index > 0 ? " " : ""}{line}</span>)}
             </h1>
             <p className={styles.dateLabel} data-campaign-copy>{campaign.dateLabel}</p>
             <p className={styles.heroPromise} data-campaign-copy>{campaign.promise}</p>
@@ -168,11 +167,10 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
             <p>Different destinations, dates or pace. Tell us what you are looking for and we will help you plan a trip around you.</p>
           </div>
           <div className={styles.customAction}>
-            <a className={styles.bookingButton} href={campaignCustomTripUrl(campaign)} target="_blank" rel="noopener noreferrer">
-              <CampaignIcon name="whatsapp" /><span>Plan a trip</span>
-              <span className="sr-only"> (opens in a new tab)</span>
+            <a className={styles.bookingButton} href="/apply">
+              <span>Plan your trip</span>
             </a>
-            <p>Start a conversation on WhatsApp.</p>
+            <p>A short form, then a quote for your trip.</p>
           </div>
         </section>
       </main>

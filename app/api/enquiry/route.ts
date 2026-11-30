@@ -114,7 +114,7 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l)).replace(/\n/g, "<
     const { error } = await resend.emails.send({
       // Verified domain sender, per revision item 12 — requires topnomads.club
       // to be verified in the Resend dashboard; sends fail until it is.
-      from: "Top Nomad enquiries <info@topnomads.club>",
+      from: "Top Nomads enquiries <info@topnomads.club>",
       to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New enquiry: ${TOPIC_LABEL[topic]} (${name})`,

@@ -110,7 +110,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
         >
           <Image
             src={light ? "/brand/mark-color.png" : "/brand/mark-white.png"}
-            alt="Top Nomad"
+            alt="Top Nomads"
             width={40}
             height={41}
             priority
@@ -122,7 +122,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
               visually centred at rest, which needs the wordmark's LAYOUT
               width to actually be zero when hidden, not just clipped. */}
           <span className={s.markNameTrack}>
-            <span className={s.markName}>Top Nomad</span>
+            <span className={s.markName}>Top Nomads</span>
           </span>
         </a>
 

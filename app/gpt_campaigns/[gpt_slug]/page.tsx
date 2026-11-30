@@ -21,14 +21,14 @@ const publicCampaign = (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).gpt_slug;
   if (slug === "gpt_index") return {
-    title: "Trips worth making | Top Nomad",
-    description: "Considered journeys. The details, handled. Browse Top Nomad's group-trip packages and find your next journey.",
+    title: "Trips worth making | Top Nomads",
+    description: "Considered journeys. The details, handled. Browse Top Nomads's group-trip packages and find your next journey.",
     alternates: { canonical: "/campaigns" },
-    openGraph: { title: "Trips worth making | Top Nomad", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
+    openGraph: { title: "Trips worth making | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
   };
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  const title = `${campaign.title}: ${campaign.promise} | Top Nomad`;
+  const title = `${campaign.title}: ${campaign.promise} | Top Nomads`;
   const description = `${campaign.dateLabel}. ${campaign.introduction} ${formatPrice(campaign.price, await getCurrencyPricing())} per person.`;
   return {
     title,
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `/campaigns/${campaign.slug}`,
-      siteName: "Top Nomad",
+      siteName: "Top Nomads",
       type: "website",
       locale: "en_NG",
       images: [{ url: campaign.hero.src, width: campaign.hero.width, height: campaign.hero.height, alt: campaign.hero.alt }],

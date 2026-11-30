@@ -39,16 +39,16 @@ const raleway = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://topnomads.club"),
-  title: "Top Nomad: Africa, handled.",
+  title: "Top Nomads: Africa, handled.",
   description:
     "Curated travel across Africa. Tours, travel services and readiness training for tourism businesses. Every route researched, every stay booked, every detail checked.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Top Nomad: Africa, handled.",
+    title: "Top Nomads: Africa, handled.",
     description:
       "Curated travel across Africa. Every route researched, every stay booked, every detail checked. Before any of it reaches you.",
     url: "/",
-    siteName: "Top Nomad",
+    siteName: "Top Nomads",
     images: [{ url: "/assets/topnomad_hero_image.png", width: 1088, height: 608 }],
     locale: "en_NG",
     type: "website",

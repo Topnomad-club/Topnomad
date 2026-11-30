@@ -199,7 +199,8 @@ export function Footer() {
 
         <div className={s.bottom}>
           <div className={s.colophon}>
-            <p>Top Nomad © 2026. Handled, not booked.</p>
+            <p>Top Nomads © 2026. Handled, not booked.</p>
+            <p>Registered in Nigeria, RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>
             <CurrencyAttribution />
           </div>
           <MagneticButton

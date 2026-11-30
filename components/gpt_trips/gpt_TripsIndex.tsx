@@ -5,10 +5,10 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { campaigns } from "@/lib/gpt_campaigns";
 import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import { baseBudget, displayBudget, formatPrice, currencyDigits } from "@/lib/gpt_currency";
-import { campaignCustomTripUrl } from "../gpt_campaign/gpt_campaignRequests";
 import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { Footer } from "@/components/footer/Footer";
+import { ChinaPackages } from "@/components/china/ChinaPackages";
 import { EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
@@ -120,8 +120,8 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     <main id="gpt-trips-main" className={styles.page} data-trips-ready={ready ? "true" : "false"}>
       <section className={styles.featured} aria-labelledby="gpt-trips-heading">
         <header className={styles.header}>
-          <TransitionLink id="gpt-trips-home" className={styles.brand} href="/" aria-label="Top Nomad home"><Image src="/brand/logo-h-color.png" alt="Top Nomad" width={220} height={90} /></TransitionLink>
-          <nav aria-label="Primary navigation"><a href="#gpt-trip-catalogue" aria-current="page">Trips</a><TransitionLink id="gpt-trips-back-home" href="/">Home</TransitionLink><a className={styles.primary} href={campaignCustomTripUrl(featured)} target="_blank" rel="noopener noreferrer">Plan a trip<span className={styles.srOnly}> on WhatsApp (opens in a new tab)</span></a></nav>
+          <TransitionLink id="gpt-trips-home" className={styles.brand} href="/" aria-label="Top Nomads home"><Image src="/brand/logo-h-color.png" alt="Top Nomads" width={220} height={90} /></TransitionLink>
+          <nav aria-label="Primary navigation"><a href="#gpt-trip-catalogue" aria-current="page">Trips</a><TransitionLink id="gpt-trips-back-home" href="/">Home</TransitionLink><a className={styles.primary} href="/apply">Plan your trip</a></nav>
         </header>
         <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p></div>
         <div className={styles.featuredBody}>
@@ -179,13 +179,13 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
         </ul>
         {!results.length && <div className={styles.empty}>
           <SearchIcon /><h3>No trips match your search.</h3><p>Try different filters, or plan a special trip.</p>
-          <button className={styles.primary} type="button" disabled>Plan a special trip</button>
-          <p className={styles.availability}>Online custom-trip planning is coming soon. You can discuss a trip with our team on WhatsApp below.</p>
+          <a className={styles.primary} href="/apply">Plan your trip</a>
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
-        <p className={styles.collectionNote}>Prices are per person for the full listed journey. Departure year, exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
+        <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
-      <section className={styles.custom} aria-labelledby="gpt-trips-custom-heading"><div><h2 id="gpt-trips-custom-heading">A different journey in mind?</h2><p>A single destination, different dates or a trip entirely your own. Tell us what you are looking for.</p></div><a className={styles.primary} href={campaignCustomTripUrl(featured)} target="_blank" rel="noopener noreferrer">Plan a trip <Arrow /><span className={styles.srOnly}> on WhatsApp (opens in a new tab)</span></a></section>
+      <ChinaPackages />
+      <section className={styles.custom} aria-labelledby="gpt-trips-custom-heading"><div><h2 id="gpt-trips-custom-heading">A different journey in mind?</h2><p>A single destination, different dates or a trip entirely your own. Tell us what you are looking for.</p></div><a className={styles.primary} href="/apply">Plan your trip <Arrow /></a></section>
       <dialog ref={dialog} id="gpt-trip-filter-dialog" className={styles.dialog} aria-labelledby="gpt-trip-filter-title" onClose={() => filterButton.current?.focus({ preventScroll: true })} onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div className={styles.dialogHeader}><h2 id="gpt-trip-filter-title">Find your trip</h2><button type="button" onClick={() => dialog.current?.close()}>Close</button></div>{filterForm("gpt-mobile-filter")}
       </dialog>

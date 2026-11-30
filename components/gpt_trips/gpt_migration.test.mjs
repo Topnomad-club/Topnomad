@@ -55,7 +55,8 @@ test("three current packages use exact founder totals, countries and 6.5m per-pe
   for (const trip of sales.campaigns) {
     assert.equal(trip.price, 6500000); assert.equal(sales.campaignDeposit(trip), null);
     assert.equal(sales.campaignBalanceLabel(trip), ""); assert.equal(trip.inclusionsConfirmed, false);
-    assert.doesNotMatch(trip.dateLabel + trip.slug, /December|2026|2027/);
+    // Founder approved the 2027 travel year on 30 Nov 2026; slugs stay year-free and no December/2026 terms return.
+    assert.match(trip.dateLabel, /2027/); assert.doesNotMatch(trip.dateLabel + trip.slug, /December|2026/); assert.doesNotMatch(trip.slug, /2027/);
     assert.equal(trip.journey.filter(card => card.kind === "destination").reduce((sum, card) => sum + card.days, 0), trip.days);
   }
 });
@@ -83,7 +84,7 @@ test("catalogue SSR has exactly three entries with sales-only exits and actual l
 test("zero results stay honest, retain recovery and do not invent inventory", () => {
   const html=renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:{...empty,regions:["Africa"]}}));
   assert.equal((html.match(/<article\b/g)??[]).length,0);
-  assert.match(html,/No trips match/); assert.match(html,/disabled="">Plan a special trip/);
+  assert.match(html,/No trips match/); assert.match(html,/href="\/apply">Plan your trip/);
   assert.match(html,/Clear filters/); assert.match(html,/wa.me/);
 });
 test("catalogue and both campaign price locations SSR in the same detected currency", () => {
@@ -91,7 +92,8 @@ test("catalogue and both campaign price locations SSR in the same detected curre
     const pricing = currency.pricingForCurrency(code,fixtureMarket);
     const expected = currency.formatPrice(6500000,pricing);
     const index = renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}),pricing);
-    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,4);
+    // 4 trip prices + 5 China package prices, all in the same detected currency.
+    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,9);
     assert.ok(index.includes(expected));
     assert.ok(index.includes(`Minimum (${code})`));
     assert.doesNotMatch(index,/Prices shown in|Estimated conversion|Rates dated|payment quote|Conversion is temporarily unavailable/);
