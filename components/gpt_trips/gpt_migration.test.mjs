@@ -85,7 +85,9 @@ test("zero results stay honest, retain recovery and do not invent inventory", ()
   const html=renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:{...empty,regions:["Africa"]}}));
   assert.equal((html.match(/<article\b/g)??[]).length,0);
   assert.match(html,/No trips match/); assert.match(html,/href="\/apply">Plan your trip/);
-  assert.match(html,/Clear filters/); assert.match(html,/wa.me/);
+  assert.match(html,/Clear filters/);
+  // Founder rule (30 Nov 2026): every enquiry is qualified by /apply before WhatsApp, so the catalogue links to the form, never straight to wa.me.
+  assert.match(html,/href="\/apply/); assert.doesNotMatch(html,/wa\.me/);
 });
 test("catalogue and both campaign price locations SSR in the same detected currency", () => {
   for (const code of ["NGN","USD","EUR","CNY","JPY"]) {

@@ -2,7 +2,6 @@
    Change a price here first, then on the flyer. Prices are authored in NGN and converted for display. */
 export type ChinaPackage = { id: string; title: string; line: string; price: number; unit?: string };
 
-export const CHINA_WHATSAPP = "2349124868201";
 
 export const chinaPackages: readonly ChinaPackage[] = [
   { id: "canton-fair", title: "Canton Fair Concierge", line: "Walk the world's biggest trade fair with someone who knows the halls.", price: 520_000 },
@@ -16,8 +15,3 @@ export const CHINA_DISCLAIMERS = [
   "Visas are issued at the discretion of the Chinese embassy. Approval is not guaranteed.",
   "Scholarships are awarded by the university or government. No award is guaranteed.",
 ] as const;
-
-export function chinaWhatsappUrl(pkg: ChinaPackage): string {
-  const text = `Hello Top Nomads, I'm interested in ${pkg.title}. Please tell me what it includes and the next steps.`;
-  return `https://wa.me/${CHINA_WHATSAPP}?text=${encodeURIComponent(text)}`;
-}

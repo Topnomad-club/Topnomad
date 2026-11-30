@@ -1,7 +1,8 @@
 "use client";
 
 import { Money } from "@/components/gpt_currency/gpt_Currency";
-import { CHINA_DISCLAIMERS, chinaPackages, chinaWhatsappUrl } from "@/lib/china_packages";
+import { CHINA_DISCLAIMERS, chinaPackages } from "@/lib/china_packages";
+import { applyUrl } from "@/lib/gpt_campaigns";
 import styles from "./ChinaPackages.module.css";
 
 export function ChinaPackages() {
@@ -17,9 +18,7 @@ export function ChinaPackages() {
               <p>{pkg.line}</p>
             </div>
             <p className={styles.price}><strong><Money amount={pkg.price} /></strong>{pkg.unit && <span>{pkg.unit}</span>}</p>
-            <a className={styles.action} href={chinaWhatsappUrl(pkg)} target="_blank" rel="noopener noreferrer">
-              Ask about this<span className={styles.srOnly}> on WhatsApp (opens in a new tab)</span>
-            </a>
+            <a className={styles.action} href={applyUrl(`China: ${pkg.title}`)}>Ask about this</a>
           </li>
         ))}
       </ul>

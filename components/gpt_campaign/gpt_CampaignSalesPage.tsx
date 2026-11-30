@@ -2,7 +2,8 @@ import Image from "next/image";
 import {
   campaignBalanceLabel,
   campaignDeposit,
-  campaignWhatsappUrl,
+  applyUrl,
+  campaignInterest,
   type Campaign,
 } from "@/lib/gpt_campaigns";
 import { CampaignIcon } from "./gpt_CampaignIcons";
@@ -16,10 +17,8 @@ import { Money } from "@/components/gpt_currency/gpt_Currency";
 
 function BookingLink({ campaign }: { campaign: Campaign }) {
   return (
-    <a className={styles.bookingButton} href={campaignWhatsappUrl(campaign)} target="_blank" rel="noopener noreferrer">
-      <CampaignIcon name="whatsapp" />
+    <a className={styles.bookingButton} href={applyUrl(campaignInterest(campaign))}>
       <span>{campaign.archived ? "Ask about new departures" : "Discuss the trip"}</span>
-      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }

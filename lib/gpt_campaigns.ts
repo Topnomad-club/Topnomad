@@ -216,6 +216,16 @@ export function campaignBookingMessage(campaign: Campaign, destination?: Campaig
   return `Hello, good day. I would like to plan the ${identity} trip. Please confirm the travel dates, availability and what the full journey includes.`;
 }
 
+/** Every enquiry goes through the Plan your trip form first (founder, 30 Nov 2026);
+    qualified applicants then continue on WhatsApp with this interest pre-filled. */
+export function applyUrl(interest: string): string {
+  return `/apply?interest=${encodeURIComponent(interest)}`;
+}
+
+export function campaignInterest(campaign: Campaign): string {
+  return campaign.dateLabel ? `${campaign.title} (${campaign.dateLabel})` : campaign.title;
+}
+
 export function campaignWhatsappUrl(campaign: Campaign): string {
   const text = campaign.archived
     ? `Hello Top Nomads, I saw your earlier ${campaign.title} campaign. Please tell me about current trips and future departures.`

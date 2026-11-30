@@ -675,9 +675,9 @@ export const APPLY_CONCERNS_MAX = 3;
 
 export const APPLY_BUDGETS = [
   { value: "< $2k", label: "Under $2,000", minUsd: null, maxUsd: 2000, hint: "Exploratory: access to free resources" },
-  { value: "$2k-$5k", label: "Explorer: $2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
-  { value: "$5k-$10k", label: "Voyager: $5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
-  { value: "> $10k", label: "Sovereign: $10,000 and above", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
+  { value: "$2k-$5k", tier: "Explorer", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
+  { value: "$5k-$10k", tier: "Voyager", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
+  { value: "> $10k", tier: "Sovereign", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
 ] as const;
 /* The routing gate — read by app/api/tnc-intake/route.ts, not just this
    page, so the client and server can never disagree about who qualifies. */
@@ -774,6 +774,8 @@ export const APPLY_TRUST = [
 
 /* Confirmed live by the client, 27 Aug — not a placeholder. */
 export const APPLY_BOOKING_URL = "https://calendly.com/topnomadsclub";
+/* Qualified applicants are handed to WhatsApp with their answers pre-filled (founder, 30 Nov 2026). */
+export const APPLY_WHATSAPP = "2349124868201";
 
 /* --- dial codes, for the WhatsApp / Telegram field ------------------------
    Not scoped to Africa — a Top Nomads Club applicant is anywhere in the
