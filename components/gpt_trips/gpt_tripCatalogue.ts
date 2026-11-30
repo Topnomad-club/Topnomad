@@ -1,8 +1,11 @@
 import { campaigns, type Campaign } from "@/lib/gpt_campaigns";
 import { convertedAmount, type CurrencyPricing } from "@/lib/gpt_currency";
+import { APPLY_COUNTRIES } from "@/lib/content";
 
 export const TRIP_REGIONS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"] as const;
 export const TRIP_COUNTRIES = Array.from(new Set(campaigns.flatMap((trip) => trip.countries ?? []))).sort();
+/** Every country a visitor may pick. One with no promo trip leads to the Plan your trip form (founder, 30 Nov 2026). */
+export const ALL_COUNTRIES = Array.from(new Set<string>([...TRIP_COUNTRIES, ...APPLY_COUNTRIES])).sort();
 export const TRIP_SORTS = ["recommended", "month", "price-low", "price-high"] as const;
 export type TripFilters = { q: string; countries: string[]; regions: string[]; min: string; max: string; sort: typeof TRIP_SORTS[number] };
 export const EMPTY_TRIP_FILTERS: TripFilters = { q: "", countries: [], regions: [], min: "", max: "", sort: "recommended" };
@@ -13,7 +16,7 @@ export function parseTripFilters(params: URLSearchParams): TripFilters {
   const unique = (name: string, allowed: readonly string[]) => Array.from(new Set(params.getAll(name))).filter((value) => allowed.includes(value));
   return {
     q: (params.get("q") ?? "").slice(0, 120),
-    countries: unique("country", TRIP_COUNTRIES), regions: unique("region", TRIP_REGIONS),
+    countries: unique("country", ALL_COUNTRIES), regions: unique("region", TRIP_REGIONS),
     min: amount(params.get("min") ?? ""), max: amount(params.get("max") ?? ""),
     sort: TRIP_SORTS.includes(params.get("sort") as TripFilters["sort"]) ? params.get("sort") as TripFilters["sort"] : "recommended",
   };
@@ -43,7 +46,7 @@ export function filterTrips(filters: TripFilters, inventory: readonly Campaign[]
     const price = visible(trip.price);
     const minimum = filters.min ? visible(Number(filters.min)) : null;
     const maximum = filters.max ? visible(Number(filters.max)) : null;
-    const haystack = normalize([trip.title, ...(trip.countries ?? []), trip.region, ...trip.journey.filter((card) => card.kind === "destination").map((card) => card.title)].join(" "));
+    const haystack = normalize([trip.title, ...(trip.countries ?? []), trip.region, trip.dateLabel, trip.promise, trip.introduction, trip.handledDescription, ...trip.journey.map((card) => `${card.title} ${card.description}`)].join(" "));
     return words.every((word) => haystack.includes(word))
       && (!filters.countries.length || filters.countries.some((country) => trip.countries?.includes(country)))
       && (!filters.regions.length || filters.regions.some((region) => region === trip.region))

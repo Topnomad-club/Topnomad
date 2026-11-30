@@ -78,7 +78,10 @@ export function ApplyPage() {
      so nobody reaches WhatsApp before the form has qualified them. */
   const [interest, setInterest] = useState("");
   useEffect(() => {
-    setInterest((new URLSearchParams(window.location.search).get("interest") ?? "").slice(0, 160));
+    const params = new URLSearchParams(window.location.search);
+    setInterest((params.get("interest") ?? "").slice(0, 160));
+    const picked = params.getAll("dest").filter((country) => (APPLY_COUNTRIES as readonly string[]).includes(country));
+    if (picked.length) setDestinations(Array.from(new Set(picked)).slice(0, APPLY_DESTINATIONS_MAX));
   }, []);
 
   const set = (key: string) => (v: string) => setValues((prev) => ({ ...prev, [key]: v }));

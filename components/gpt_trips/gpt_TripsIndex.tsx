@@ -4,12 +4,14 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { campaigns } from "@/lib/gpt_campaigns";
 import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
-import { baseBudget, displayBudget, formatPrice, currencyDigits } from "@/lib/gpt_currency";
+import { baseBudget, displayBudget, formatPrice, currencyDigits, convertedAmount } from "@/lib/gpt_currency";
+import { APPLY_BUDGETS } from "@/lib/content";
+import { applyUrl } from "@/lib/gpt_campaigns";
 import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { Footer } from "@/components/footer/Footer";
 import { ChinaPackages } from "@/components/china/ChinaPackages";
-import { EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
+import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
 
@@ -23,12 +25,28 @@ function FilterFields({ value, change, prefix }: { value: TripFilters; change: (
   return <div className={styles.filterFields}>
     <fieldset><legend>Country</legend><div className={styles.checks}>
       {TRIP_COUNTRIES.map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked={value.countries.includes(country)} onChange={(event) => toggle("countries", country, event.target.checked)} />{country}</label>)}
-    </div></fieldset>
+      {value.countries.filter((country) => !TRIP_COUNTRIES.includes(country)).map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked onChange={() => toggle("countries", country, false)} />{country}</label>)}
+    </div>
+    <label className={styles.otherCountry} htmlFor={`${prefix}-other-country`}>Somewhere else?
+      <select id={`${prefix}-other-country`} value="" onChange={(event) => { if (event.target.value && !value.countries.includes(event.target.value)) toggle("countries", event.target.value, true); }}>
+        <option value="">Choose any country</option>
+        {ALL_COUNTRIES.filter((country) => !TRIP_COUNTRIES.includes(country)).map((country) => <option key={country} value={country}>{country}</option>)}
+      </select>
+    </label></fieldset>
     <fieldset><legend>Region</legend><div className={styles.checks}>
       {TRIP_REGIONS.map((region) => <label key={region}><input type="checkbox" name="region" value={region} checked={value.regions.includes(region)} onChange={(event) => toggle("regions", region, event.target.checked)} />{region}</label>)}
     </div></fieldset>
     <fieldset className={styles.budget} disabled={pricing.ngnRate === null}><legend>Budget per person</legend><p>Full package price in {pricing.currency}, not the deposit.{pricing.ngnRate === null && " Budget filtering is temporarily unavailable."}</p>
       <input type="hidden" name="budgetCurrency" value={pricing.currency} />
+      <div className={styles.tiers} role="group" aria-label="Budget tier">
+        {APPLY_BUDGETS.filter((tier) => "tier" in tier).map((tier) => {
+          const toLocal = (usd: number | null) => usd === null ? "" : String(Math.round(convertedAmount(usd, "USD", pricing) ?? 0));
+          return <button type="button" key={tier.value} disabled={pricing.usdRate === null}
+            onClick={() => change({ ...value, min: toLocal(tier.minUsd), max: toLocal(tier.maxUsd) })}>
+            {"tier" in tier ? tier.tier : ""}<small>{tier.label}</small>
+          </button>;
+        })}
+      </div>
       <div><label htmlFor={`${prefix}-min`}>Minimum ({pricing.currency})<input id={`${prefix}-min`} name="min" type="number" min="0" max="999999999999" step={step} inputMode="decimal" value={value.min} onChange={(event) => change({ ...value, min: event.target.value })} /></label>
       <label htmlFor={`${prefix}-max`}>Maximum ({pricing.currency})<input id={`${prefix}-max`} name="max" type="number" min="0" max="999999999999" step={step} inputMode="decimal" value={value.max} onChange={(event) => change({ ...value, max: event.target.value })} /></label></div>
     </fieldset>
@@ -178,8 +196,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           </article></li>)}
         </ul>
         {!results.length && <div className={styles.empty}>
-          <SearchIcon /><h3>No trips match your search.</h3><p>Try different filters, or plan a special trip.</p>
-          <a className={styles.primary} href="/apply">Plan your trip</a>
+          <SearchIcon /><h3>{filters.countries.length ? `No promo trip to ${filters.countries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
+          <p>We plan trips anywhere. Tell us where you want to go, and your concierge will quote it for you.</p>
+          <a className={styles.primary} href={`${applyUrl(filters.countries.length ? `A trip to ${filters.countries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${filters.countries.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{filters.countries.length ? ` to ${filters.countries.slice(0, 3).join(", ")}` : ""}</a>
+          {/(china|canton|guangzhou|scholarship)/i.test(filters.q + filters.countries.join(" ")) && <a href="#china">See our China packages</a>}
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
         <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
