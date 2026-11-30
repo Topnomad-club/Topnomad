@@ -144,6 +144,8 @@ export function ApplyPage() {
       if (!res.ok) throw new Error();
       const data = await res.json();
       setStatus(data.routing === "NOT_VALIDATED" ? "declined" : "validated");
+      /* COO audit W-02: never say "this has reached our team" when the record was not delivered. */
+      if (data.delivered === false) setSendError(`We couldn't record this on our side yet. Please also reach us directly at ${CONTACT.email}.`);
       const tier = APPLY_BUDGETS.find((b) => b.value === values.budget);
       track("lead_submit", { form: "plan_your_trip", routing: data.routing === "NOT_VALIDATED" ? "declined" : "qualified", budget_tier: tier && "tier" in tier ? tier.tier : "under_2000", interest: interest.slice(0, 100) });
     } catch {
@@ -649,7 +651,7 @@ function ResultScreen({
         </p>
         {sendError && <p className={s.resultWarning}>{sendError}</p>}
         <a href={whatsappHandoff(values, destinations, interest)} target="_blank" rel="noopener noreferrer" className={s.resultCta}
-          onClick={() => track("whatsapp_handoff", { interest: interest.slice(0, 100), budget_tier: values.budget ?? "" })}>
+          onClick={() => { const tier = APPLY_BUDGETS.find((b) => b.value === values.budget); track("whatsapp_handoff", { interest: interest.slice(0, 100), budget_tier: tier && "tier" in tier ? tier.tier : "under_2000" }); }}>
           Continue on WhatsApp ↗
         </a>
         <p className={s.resultNote}>
@@ -673,7 +675,7 @@ function ResultScreen({
       <h1 className={`display ${s.resultTitle}`}>Thank you. This has reached our team.</h1>
       <p className={s.resultBody}>
         Our concierge consultations are built around a higher investment tier, so we
-        won&rsquo;t book a paid call for this one just yet. What you&rsquo;ve told us here still
+        won&rsquo;t book a consultation call for this one just yet. What you&rsquo;ve told us here still
         reaches us as a genuine enquiry, the same as any other, and we reply to every one.
       </p>
       {sendError && <p className={s.resultWarning}>{sendError}</p>}

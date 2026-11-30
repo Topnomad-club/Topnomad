@@ -38,7 +38,7 @@ function FilterFields({ value, change, pick = change, prefix }: { value: TripFil
     <fieldset><legend>Region</legend><div className={styles.checks}>
       {TRIP_REGIONS.map((region) => <label key={region}><input type="checkbox" name="region" value={region} checked={value.regions.includes(region)} onChange={(event) => toggle("regions", region, event.target.checked)} />{region}</label>)}
     </div></fieldset>
-    <fieldset className={styles.budget} disabled={pricing.ngnRate === null}><legend>Budget per person</legend><p>Full package price in {pricing.currency}, not the deposit.{pricing.ngnRate === null && " Budget filtering is temporarily unavailable."}</p>
+    <fieldset className={styles.budget} disabled={pricing.ngnRate === null}><legend>Budget per person</legend><p>Full package price per person, all-in, in {pricing.currency}.{pricing.ngnRate === null && " Budget filtering is temporarily unavailable."}</p>
       <input type="hidden" name="budgetCurrency" value={pricing.currency} />
       <div className={styles.tiers} role="group" aria-label="Budget tier">
         {APPLY_BUDGETS.filter((tier) => "tier" in tier).map((tier) => {
@@ -144,7 +144,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       <section className={styles.featured} aria-labelledby="gpt-trips-heading">
         <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p><p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p>
           <nav className={styles.signposts} aria-label="On this page"><a href="#gpt-trip-catalogue">Group trips</a><a href="#china">China: visas, trade &amp; study</a><a href="/apply">Plan your own trip</a><a href="#questions">Questions</a></nav>
-          <ul className={styles.trust} aria-label="Why travellers trust Top Nomads"><li>Registered company, RC 8835619</li><li>Written refund rule if a visa is refused</li><li>Every route audited, every partner vetted</li><li>Reachable while you travel</li></ul></div>
+          <ul className={styles.trust} aria-label="Why travellers trust Top Nomads"><li>Registered company, RC 8835619</li><li>Written refund rule if a visa is refused</li><li>Prices and terms in writing</li><li>Reachable while you travel</li></ul></div>
         <div className={styles.featuredBody}>
           <div className={styles.featuredPhoto}><Image src={featured.hero.src} alt={featured.hero.alt} fill preload sizes="(max-width: 700px) 100vw, 62vw" quality={82} data-campaign-hero-image /></div>
           <div className={styles.featuredCopy}>

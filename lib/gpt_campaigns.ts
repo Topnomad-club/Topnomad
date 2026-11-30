@@ -118,7 +118,7 @@ const coordination = {
   refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
   dateNote: "Exact dates and availability confirmed on request.",
   services: promoServices,
-  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation and tours. Your concierge plans the trip with you and confirms the itinerary before you pay.",
+  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation and tours. Your concierge plans the trip with you.",
 };
 const destination = (id: string, title: string, days: number, surface: CampaignJourneyCard["surface"], src: string, alt: string): CampaignJourneyCard => ({
   id, kind: "destination", title, days, surface,
@@ -170,7 +170,8 @@ export const campaigns: readonly Campaign[] = [
     slug: "cancun-cabo-san-lucas", title: "Cancún & Cabo San Lucas",
     titleLines: ["Cancún &", "Cabo San Lucas"], dateLabel: "April 2027 · Group trip", departureMonths: [4],
     countries: ["Mexico"], region: "North America", days: 10,
-    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Most Nigerian passports need a Mexican embassy visa. Your concierge plans the trip with you and confirms the itinerary before you pay.",
+    services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }],
+    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Your concierge plans the trip with you.",
     promise: "10 days. Two coastlines.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
     hero: { src: "/assets/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },

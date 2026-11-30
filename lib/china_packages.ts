@@ -12,6 +12,6 @@ export const chinaPackages: readonly ChinaPackage[] = [
 ];
 
 export const CHINA_DISCLAIMERS = [
-  "Visas are issued at the discretion of the Chinese embassy. Approval is not guaranteed.",
+  "Visas are issued at the discretion of the Chinese embassy or consulate. Approval is not guaranteed.",
   "Scholarships are awarded by the university or government. No award is guaranteed.",
 ] as const;

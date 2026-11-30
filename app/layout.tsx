@@ -36,7 +36,7 @@ import { organizationJsonLd } from "@/lib/seo";
 const raleway = localFont({
   src: "../public/assets/gpt_raleway_variable.woff2",
   variable: "--font-raleway",
-  weight: "400 700",
+  weight: "400 800", // Brand Guide: 800 for what must be seen, 400 for what must be read
   display: "swap",
 });
 

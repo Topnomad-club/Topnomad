@@ -12,8 +12,12 @@ export const metadata: Metadata = {
    Next doesn't de-opt the whole route to client-only rendering. */
 export default function Page() {
   return (
+    <>
+    {/* The enquiry sheet renders on the client; this gives the page its one H1 for search (COO audit W-24). */}
+    <h1 className="sr-only">Enquire with Top Nomads</h1>
     <Suspense fallback={null}>
       <EnquiryPage />
     </Suspense>
+    </>
   );
 }

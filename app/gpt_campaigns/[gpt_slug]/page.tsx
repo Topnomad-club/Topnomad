@@ -25,13 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).gpt_slug;
   if (slug === "gpt_index") return {
     title: "2027 group trips and China visa packages | Top Nomads",
-    description: "Group trips to Thailand, Malaysia, Singapore, Cambodia, Vietnam and Mexico from ₦6.5m all-in, China visa and Canton Fair packages, or a trip planned anywhere you want to go.",
+    description: "Group trips to Thailand, Malaysia, Singapore, Cambodia, Vietnam and Mexico at ₦6,500,000 all-in, China visa and Canton Fair packages, or a trip planned anywhere you want to go.",
     alternates: { canonical: "/campaigns" },
     openGraph: { title: "2027 group trips and China visa packages | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
   };
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  const title = `${campaign.title}: ${campaign.promise} | Top Nomads`;
+  // Under 65 characters for search results (COO audit W-22).
+  const title = `${campaign.title} · ${campaign.dateLabel.split(" · ")[0]} | Top Nomads`;
   // Authored NGN price, not the visitor's detected currency, so search and AI engines see the real figure.
   const description = `${campaign.dateLabel}, ${campaign.days} days. ${campaign.introduction} ${formatNaira(campaign.price)} per person, all-in.`;
   return {

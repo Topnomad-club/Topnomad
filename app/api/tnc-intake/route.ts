@@ -65,7 +65,7 @@ export async function POST(req: Request) {
        cannot send — a visitor who qualifies should still see the booking
        link. What fails silently here is OUR copy of the record, not
        theirs; worth alerting on separately, not worth blocking them for. */
-    return NextResponse.json({ ok: true, routing });
+    return NextResponse.json({ ok: true, routing, delivered: false });
   }
 
   const extra = Object.entries(body).filter(
@@ -95,6 +95,7 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
 </div>`;
 
   const resend = new Resend(apiKey);
+  let delivered = true;
   try {
     const { error } = await resend.emails.send({
       // Verified domain sender, per revision item 12 — requires topnomads.club
@@ -107,10 +108,12 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
       html,
     });
     if (error) {
+      delivered = false;
       console.error("Resend error:", error);
       await sendFailureAlert(resend, "Application", error.message ?? "Resend returned an error", body);
     }
   } catch (err) {
+    delivered = false;
     console.error("Application email failed to send:", err);
     await sendFailureAlert(
       resend,
@@ -122,5 +125,5 @@ ${lines.map((l) => `<p style="margin:0 0 8px">${esc(String(l))}</p>`).join("\n")
 
   /* The routing decision returns regardless of whether the notification
      email itself succeeded — see the comment above. */
-  return NextResponse.json({ ok: true, routing });
+  return NextResponse.json({ ok: true, routing, delivered });
 }

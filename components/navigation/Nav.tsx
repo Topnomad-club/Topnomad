@@ -8,6 +8,7 @@ import { NAV, NAV_CTA, CONTACT } from "@/lib/content";
 import { usePageTransition } from "@/components/page-transition/PageTransition";
 import { ease, duration } from "@/motion/easing";
 import { stagger } from "@/motion/tokens";
+import { track } from "@/components/analytics/Analytics";
 import s from "./Nav.module.css";
 
 /* The navigation is quiet and physical. Hover is CSS wherever CSS can do it
@@ -129,7 +130,7 @@ export function Nav({ light = false }: { light?: boolean } = {}) {
         <button
           type="button"
           className={s.navCta}
-          onClick={() => navigate("/apply")}
+          onClick={() => { track("cta_click", { location: "nav", interest: "" }); navigate("/apply"); }}
         >
           <span className={s.navCtaLabel}>
             {NAV_CTA.label}

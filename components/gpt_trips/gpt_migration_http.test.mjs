@@ -17,17 +17,17 @@ async function page(path,status=200){
 test("v1 catalogue has three packages, real logo, original footer and sales-only exits",async()=>{
   const{html,raw}=await page("/campaigns");
   assert.equal((html.match(/<article\b/g)??[]).length,3);
-  assert.match(html,/Trips worth making/);assert.match(html,/3 trips found/);assert.match(html,/logo-h-color/);
+  assert.match(html,/Trips worth making/);assert.match(html,/3 trips found/);assert.match(html,/mark-color/); // site menu since 30 Nov 2026
   for(const slug of slugs)assert.ok(html.includes(`href="/campaigns/${slug}"`));
   assert.match(html,/<footer[^>]*id="footer"/);assert.match(html,/Instagram/);
-  assert.doesNotMatch(raw,/gallery/i);assert.doesNotMatch(html,/₦5,500,000|December 2026|—/);
+  assert.doesNotMatch(raw,/gallery/i);assert.doesNotMatch(html,/₦5,500,000|December 2026 · Group trip|—/); // the real 31 December 2026 deadline may appear
 });
 test("production filters and budget validation work in server-rendered HTML",async()=>{
   for(const[query,count]of[["q=Cancun",1],["country=Mexico",1],["country=Malaysia",1],["region=Asia",2],["region=Africa",0],["country=Mexico&region=Asia",0],["max=6499999",0],["min=6500000&max=6500000",3],["sort=price-high",3]]){
     const{html}=await page(`/campaigns?${query}`);
     assert.equal((html.match(/<article\b/g)??[]).length,count,query);
     assert.ok(html.includes(`${count} ${count===1?"trip":"trips"} found`));
-    if(!count){assert.match(html,/No trips match/);assert.match(html,/disabled="">Plan a special trip/);}
+    if(!count){assert.match(html,/No promo trip|China trips are planned/);assert.match(html,/href="\/apply|href="#china"/);}
   }
   assert.match((await page("/campaigns?min=7000000&max=6000000")).html,/Minimum budget must not exceed maximum budget/);
 });
@@ -39,10 +39,11 @@ test("each current sales page has correct price, minimal Back, request form, com
     assert.ok(/<a(?=[^>]*id="gpt-campaign-back")(?=[^>]*href="\/campaigns")[^>]*>/.test(html),"Back has a useful initial destination");
     assert.equal((html.match(/data-campaign-card="true"/g)??[]).length,index===2?3:4);
     assert.match(html,/Just one destination/);assert.match(html,/Separate quote/);
-    assert.match(html,/<form[^>]*action="https:\/\/wa.me\/2349124868201"[^>]*method="get"/);
+    // Every enquiry is qualified by /apply first (founder, 30 Nov 2026).
+    assert.match(html,/<form[^>]*action="\/apply"[^>]*method="get"/); assert.doesNotMatch(html,/href="https:\/\/wa\.me/);
     assert.match(html,/Not what you had in mind/);assert.match(html,/<footer/);
     assert.doesNotMatch(raw,/gallery|returnToSource/i);
-    assert.doesNotMatch(html,/All trips|Back to home|An earlier campaign|50% deposit|1 December|₦5,500,000|\b1 days\b|—/);
+    assert.doesNotMatch(html,/All trips|Back to home|An earlier campaign|50% deposit|(?<!3)1 December|₦5,500,000|\b1 days\b|—/);
   }
 });
 test("homepage ends Story with invitation/footer and has no removed section DOM",async()=>{
