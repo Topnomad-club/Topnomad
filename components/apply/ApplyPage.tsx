@@ -84,7 +84,14 @@ export function ApplyPage() {
     if (picked.length) setDestinations(Array.from(new Set(picked)).slice(0, APPLY_DESTINATIONS_MAX));
   }, []);
 
-  const set = (key: string) => (v: string) => setValues((prev) => ({ ...prev, [key]: v }));
+  const set = (key: string) => (v: string) => {
+    setValues((prev) => ({ ...prev, [key]: v }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+  };
+  const pickDestinations = (next: string[]) => {
+    setDestinations(next);
+    if (next.length) setErrors((prev) => (prev.destinations ? { ...prev, destinations: false } : prev));
+  };
 
   /* One page, one gate (founder, 30 Nov 2026: a three-step form tires people out).
      Same required fields as before; email stays the only required contact field. */
@@ -163,7 +170,6 @@ export function ApplyPage() {
 
       <TopBar
         status={status}
-        onContinue={onContinue}
       />
 
       <div className={s.body} ref={topRef}>
@@ -202,7 +208,7 @@ export function ApplyPage() {
                     set={set}
                     errors={errors}
                     destinations={destinations}
-                    setDestinations={setDestinations}
+                    setDestinations={pickDestinations}
                   />
                   <StepInvestment values={values} set={set} errors={errors} />
                   <button type="button" className={s.btnPrimary} onClick={onContinue} disabled={status === "submitting"}>
@@ -225,13 +231,7 @@ export function ApplyPage() {
    Sticky, matching the reference: title left, Cancel/Continue right — Back
    added as a quiet third action rather than duplicated in the step content,
    so navigation lives in exactly one place. */
-function TopBar({
-  status,
-  onContinue,
-}: {
-  status: Status;
-  onContinue: () => void;
-}) {
+function TopBar({ status }: { status: Status }) {
   const done = status !== "form" && status !== "submitting";
   return (
     <header className={s.topBar}>
@@ -243,14 +243,6 @@ function TopBar({
           <Link href="/" className={s.btnCancel}>
             Cancel
           </Link>
-          <button
-            type="button"
-            className={s.btnPrimary}
-            onClick={onContinue}
-            disabled={status === "submitting"}
-          >
-            {status === "submitting" ? "Sending…" : "Check my fit"}
-          </button>
         </div>
       )}
       {done && (
@@ -263,7 +255,8 @@ function TopBar({
 }
 
 function StepHeader({ index }: { index: number }) {
-  if (index !== 0) return null;
+  if (index === 1) return <h2 className={s.sectionTitle}>Your trip</h2>;
+  if (index === 2) return <h2 className={s.sectionTitle}>Your budget</h2>;
   return (
     <div className={s.stepHeader}>
       <p className={s.stepCount}>One page · about two minutes</p>
@@ -272,6 +265,7 @@ function StepHeader({ index }: { index: number }) {
         Top Nomads is a tourism concierge: one team plans your trip, handles the visa, books flights, stays,
         tours and transfers, and stays reachable while you travel. Tell us a little about you and the trip.
       </p>
+      <h2 className={s.sectionTitle}>About you</h2>
     </div>
   );
 }
@@ -296,6 +290,7 @@ function Field({
   required,
   hint,
   error,
+  errorText,
   htmlFor,
   children,
 }: {
@@ -303,6 +298,7 @@ function Field({
   required?: boolean;
   hint?: string;
   error?: boolean;
+  errorText?: string;
   htmlFor?: string;
   children: React.ReactNode;
 }) {
@@ -332,7 +328,7 @@ function Field({
       )}
       {children}
       {hint && !error && <p className={s.fieldHint}>{hint}</p>}
-      {error && <p className={s.fieldError}>This one's needed to continue.</p>}
+      {error && <p className={s.fieldError} role="alert">{errorText ?? "Please complete this."}</p>}
     </div>
   );
 }
@@ -491,10 +487,10 @@ function StepProfile({
       <StepHeader index={0} />
 
       <div className={s.fieldRow}>
-        <Field label="Full name" htmlFor="apply-name" required error={errors.name}>
+        <Field label="Full name" htmlFor="apply-name" required error={errors.name} errorText="Add your name.">
           <input id="apply-name" type="text" value={values.name ?? ""} onChange={(e) => set("name")(e.target.value)} />
         </Field>
-        <Field label="Email address" htmlFor="apply-email" required error={errors.email}>
+        <Field label="Email address" htmlFor="apply-email" required error={errors.email} errorText="Add an email we can reply to, like name@example.com.">
           <input id="apply-email" type="email" value={values.email ?? ""} onChange={(e) => set("email")(e.target.value)} />
         </Field>
       </div>
@@ -510,7 +506,7 @@ function StepProfile({
         <ContactChannelField onChange={set("whatsapp")} error={errors.whatsapp} />
       </Field>
 
-      <Field label="Which profile best describes you?" required error={errors.travellerType}>
+      <Field label="Which profile best describes you?" required error={errors.travellerType} errorText="Pick the one closest to you.">
         <RadioCards
           name="travellerType"
           options={APPLY_TRAVELLER_TYPES}
@@ -546,11 +542,11 @@ function StepItinerary({
 
       {/* Founder revision list item 3: fold the "Up to N" hint into the label
           itself, in brackets, instead of a separate hint line below the field. */}
-      <Field label={`Destinations (select up to ${APPLY_DESTINATIONS_MAX} countries)`} required error={errors.destinations}>
+      <Field label={`Destinations (select up to ${APPLY_DESTINATIONS_MAX} countries)`} required error={errors.destinations} errorText="Pick at least one country.">
         <DestinationPicker selected={destinations} setSelected={setDestinations} error={errors.destinations} />
       </Field>
 
-      <Field label="Group size, including yourself" htmlFor="apply-groupsize" required error={errors.groupSize}>
+      <Field label="Group size, including yourself" htmlFor="apply-groupsize" required error={errors.groupSize} errorText="Choose how many people are travelling.">
         <span className={s.selectWrap}>
           <select id="apply-groupsize" value={values.groupSize ?? ""} onChange={(e) => set("groupSize")(e.target.value)}>
             <option value="" disabled>
@@ -565,7 +561,7 @@ function StepItinerary({
         </span>
       </Field>
 
-      <Field label="Main goal of this trip" required error={errors.purpose}>
+      <Field label="Main goal of this trip" required error={errors.purpose} errorText="Pick the main reason for the trip.">
         <RadioCards name="purpose" options={APPLY_PURPOSES} value={values.purpose} onChange={set("purpose")} columns={2} />
       </Field>
 
@@ -598,11 +594,11 @@ function StepInvestment({
     <>
       <StepHeader index={2} />
 
-      <Field label="Estimated budget per person" required error={errors.budget}>
+      <Field label="Estimated budget per person" required error={errors.budget} errorText="Pick a budget so we can match the right service.">
         <RadioCards name="budget" options={budgetOptions} value={values.budget} onChange={set("budget")} />
       </Field>
 
-      <Field label="How important is a dedicated concierge & emergency response?">
+      <Field label="How important is a dedicated concierge & emergency response? (optional)">
         <RadioCards name="concierge" options={APPLY_CONCIERGE_LEVELS} value={values.concierge} onChange={set("concierge")} />
       </Field>
 

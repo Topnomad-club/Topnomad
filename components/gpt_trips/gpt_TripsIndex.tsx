@@ -18,10 +18,10 @@ import { observeTripCards } from "./gpt_cardReveal";
 function Arrow() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>; }
 function SearchIcon() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>; }
 
-function FilterFields({ value, change, prefix }: { value: TripFilters; change: (next: TripFilters) => void; prefix: string }) {
+function FilterFields({ value, change, pick = change, prefix }: { value: TripFilters; change: (next: TripFilters) => void; pick?: (next: TripFilters) => void; prefix: string }) {
   const pricing = useCurrencyPricing();
   const step = String(10 ** -currencyDigits(pricing.currency));
-  const toggle = (field: "countries" | "regions", item: string, checked: boolean) => change({ ...value, [field]: checked ? [...value[field], item] : value[field].filter((entry) => entry !== item) });
+  const toggle = (field: "countries" | "regions", item: string, checked: boolean) => pick({ ...value, [field]: checked ? [...value[field], item] : value[field].filter((entry) => entry !== item) });
   return <div className={styles.filterFields}>
     <fieldset><legend>Country</legend><div className={styles.checks}>
       {TRIP_COUNTRIES.map((country) => <label key={country}><input type="checkbox" name="country" value={country} checked={value.countries.includes(country)} onChange={(event) => toggle("countries", country, event.target.checked)} />{country}</label>)}
@@ -42,7 +42,7 @@ function FilterFields({ value, change, prefix }: { value: TripFilters; change: (
         {APPLY_BUDGETS.filter((tier) => "tier" in tier).map((tier) => {
           const toLocal = (usd: number | null) => usd === null ? "" : String(Math.round(convertedAmount(usd, "USD", pricing) ?? 0));
           return <button type="button" key={tier.value} disabled={pricing.usdRate === null}
-            onClick={() => change({ ...value, min: toLocal(tier.minUsd), max: toLocal(tier.maxUsd) })}>
+            onClick={() => pick({ ...value, min: toLocal(tier.minUsd), max: toLocal(tier.maxUsd) })}>
             {"tier" in tier ? tier.tier : ""}<small>{tier.label}</small>
           </button>;
         })}
@@ -128,9 +128,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   </div>;
   const filterForm = (prefix: string) => <form action="/campaigns" method="get" onSubmit={apply}>
     <input type="hidden" name="q" value={search} /><input type="hidden" name="sort" value={filters.sort} />
-    <FilterFields value={draft} change={setDraft} prefix={prefix} />
+    <FilterFields value={draft} change={setDraft} prefix={prefix}
+      pick={prefix.includes("desktop") ? (next) => { setDraft(next); if (!tripBudgetError(next)) commit({ ...next, q: search, min: baseBudget(next.min, pricing), max: baseBudget(next.max, pricing) }); } : setDraft} />
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <div className={styles.filterActions}><button type="button" onClick={() => { setDraft({ ...EMPTY_TRIP_FILTERS, q: search, sort: filters.sort }); setError(""); }}>Clear filters</button><button className={styles.primary} type="submit">Apply filters</button></div>
+    <div className={styles.filterActions}><button type="button" onClick={() => { const next = { ...EMPTY_TRIP_FILTERS, q: search, sort: filters.sort }; setDraft(next); setError(""); if (prefix.includes("desktop")) commit(next); }}>Clear filters</button><button className={styles.primary} type="submit">{prefix.includes("desktop") ? "Apply budget" : "Show trips"}</button></div>
   </form>;
 
   return <>
@@ -202,6 +203,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           {/(china|canton|guangzhou|scholarship)/i.test(filters.q + filters.countries.join(" ")) && <a href="#china">See our China packages</a>}
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
+        {results.length > 0 && (() => {
+          const uncovered = filters.countries.filter((country) => !results.some((trip) => trip.countries?.includes(country)));
+          return uncovered.length > 0 && <p className={styles.uncovered}>No promo trip to {uncovered.join(", ")} yet. <a href={`${applyUrl(`A trip to ${uncovered.join(", ")}`)}${uncovered.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip to {uncovered.slice(0, 3).join(", ")}</a></p>;
+        })()}
         <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
       <ChinaPackages />
