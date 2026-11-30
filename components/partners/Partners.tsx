@@ -14,7 +14,7 @@ import s from "./Partners.module.css";
    in lib/content.ts for the full record of what was and was not supplied.
 
    THIS IS TWO NAMES, NOT A FEATURE. No card, no logo art (there is none —
-   public/brand holds only Top Nomads's own marks), no counter, no quote. Set
+   public/brand holds only Top Nomads' own marks), no counter, no quote. Set
    as type, at reading size, and out again — the opposite of building a
    section around the fact that there are only two of them.
 

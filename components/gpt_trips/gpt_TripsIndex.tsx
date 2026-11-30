@@ -123,7 +123,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           <TransitionLink id="gpt-trips-home" className={styles.brand} href="/" aria-label="Top Nomads home"><Image src="/brand/logo-h-color.png" alt="Top Nomads" width={220} height={90} /></TransitionLink>
           <nav aria-label="Primary navigation"><a href="#gpt-trip-catalogue" aria-current="page">Trips</a><TransitionLink id="gpt-trips-back-home" href="/">Home</TransitionLink><a className={styles.primary} href="/apply">Plan your trip</a></nav>
         </header>
-        <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p></div>
+        <div className={styles.intro}><h1 id="gpt-trips-heading" tabIndex={-1} data-campaign-display>Trips worth making.</h1><p data-campaign-copy>Considered journeys. The details, handled.</p><p className={styles.audience}>For West African passport holders and travellers with similar passports, at home or abroad. We plan around your passport&rsquo;s visa rules and book from wherever you live.</p></div>
         <div className={styles.featuredBody}>
           <div className={styles.featuredPhoto}><Image src={featured.hero.src} alt={featured.hero.alt} fill preload sizes="(max-width: 700px) 100vw, 62vw" quality={82} data-campaign-hero-image /></div>
           <div className={styles.featuredCopy}>

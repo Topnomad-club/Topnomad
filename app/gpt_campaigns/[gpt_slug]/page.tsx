@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).gpt_slug;
   if (slug === "gpt_index") return {
     title: "Trips worth making | Top Nomads",
-    description: "Considered journeys. The details, handled. Browse Top Nomads's group-trip packages and find your next journey.",
+    description: "Considered journeys. The details, handled. Browse Top Nomads' group-trip packages and find your next journey.",
     alternates: { canonical: "/campaigns" },
     openGraph: { title: "Trips worth making | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
   };
