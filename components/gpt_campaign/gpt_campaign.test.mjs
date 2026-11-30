@@ -23,10 +23,12 @@ test("campaign lookup rejects unknown campaigns instead of inventing content", (
   assert.equal(getCampaign("toString"), undefined);
 });
 
-test("offer uses the current per-person price without importing old deposit or deadline terms", () => {
+test("offer uses the current per-person price and the Offers-tab terms, not the old December ones", () => {
+  // Terms from the founder's Sales Pipeline sheet, Offers tab (30 Nov 2026): no deposit, full payment by 31 Dec 2026.
   assert.equal(formatNaira(campaign.price), "₦6,500,000");
   assert.equal(campaignDeposit(campaign), null);
-  assert.equal(campaignBalanceLabel(campaign), "");
+  assert.equal(campaignBalanceLabel(campaign), "31 December 2026");
+  assert.match(campaign.refundNote ?? "", /refunded except the visa fee and the processing fee/);
   assert.equal(campaign.journey.filter(card => card.kind === "destination").reduce((total, card) => total + card.days, 0), campaign.days);
   assert.equal(campaign.days, 11);
 });

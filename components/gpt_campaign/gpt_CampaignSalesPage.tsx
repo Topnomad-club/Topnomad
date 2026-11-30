@@ -28,7 +28,8 @@ function PaymentTerms({ campaign }: { campaign: Campaign }) {
   const deposit = campaignDeposit(campaign);
   return <>
     {deposit !== null && <p>{campaign.depositPercent}% deposit: <Money amount={deposit} /></p>}
-    {campaign.balanceDate && <p>Balance by <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
+    {campaign.balanceDate && <p>{deposit === null ? "Full payment by" : "Balance by"} <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
+    {campaign.refundNote && <p>{campaign.refundNote}</p>}
     {deposit === null && !campaign.balanceDate && <p>Travel dates, inclusions and payment terms confirmed with our team.</p>}
   </>;
 }

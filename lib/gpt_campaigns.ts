@@ -21,6 +21,7 @@ export type Campaign = {
   price: number;
   depositPercent?: number;
   balanceDate?: string;
+  refundNote?: string;
   countries?: string[];
   region?: "Asia" | "North America";
   departureMonths?: number[];
@@ -104,17 +105,20 @@ const singaporeThailand: Campaign = {
   ],
 };
 
-const services: Campaign["services"] = [
+// Inclusions, deadline and refund rule from the founder's Sales Pipeline sheet, Offers tab (read 30 Nov 2026).
+const promoServices: Campaign["services"] = [
   { id: "flights", label: "Flights" }, { id: "visas", label: "Visas" },
-  { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }, { id: "transfers", label: "Transfers" },
+  { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" },
 ];
 const coordination = {
   price: 6_500_000,
   whatsappNumber: "2349124868201",
-  inclusionsConfirmed: false,
+  inclusionsConfirmed: true,
+  balanceDate: "2026-12-31",
+  refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
   dateNote: "Exact dates and availability confirmed on request.",
-  services,
-  handledDescription: "We will talk through flights, stays, visas, tours and transfers with you, then confirm your itinerary and what the package includes before you book.",
+  services: promoServices,
+  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation and tours. Your concierge plans the trip with you and confirms the itinerary before you pay.",
 };
 const destination = (id: string, title: string, days: number, surface: CampaignJourneyCard["surface"], src: string, alt: string): CampaignJourneyCard => ({
   id, kind: "destination", title, days, surface,
@@ -166,6 +170,7 @@ export const campaigns: readonly Campaign[] = [
     slug: "cancun-cabo-san-lucas", title: "Cancún & Cabo San Lucas",
     titleLines: ["Cancún &", "Cabo San Lucas"], dateLabel: "April 2027 · Group trip", departureMonths: [4],
     countries: ["Mexico"], region: "North America", days: 10,
+    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Most Nigerian passports need a Mexican embassy visa. Your concierge plans the trip with you and confirms the itinerary before you pay.",
     promise: "10 days. Two coastlines.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
     hero: { src: "/assets/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },

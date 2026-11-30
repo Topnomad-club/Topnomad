@@ -54,7 +54,7 @@ test("three current packages use exact founder totals, countries and 6.5m per-pe
   assert.deepEqual(sales.campaigns.map(trip => trip.journey.filter(card => card.kind === "destination").map(card => card.days)), [[5,1,5],[4,3,4],[5,5]]);
   for (const trip of sales.campaigns) {
     assert.equal(trip.price, 6500000); assert.equal(sales.campaignDeposit(trip), null);
-    assert.equal(sales.campaignBalanceLabel(trip), ""); assert.equal(trip.inclusionsConfirmed, false);
+    assert.equal(sales.campaignBalanceLabel(trip), "31 December 2026"); assert.equal(trip.inclusionsConfirmed, true); assert.ok(!trip.services.some((s) => s.id === "transfers"));
     // Founder approved the 2027 travel year on 30 Nov 2026; slugs stay year-free and no December/2026 terms return.
     assert.match(trip.dateLabel, /2027/); assert.doesNotMatch(trip.dateLabel + trip.slug, /December|2026/); assert.doesNotMatch(trip.slug, /2027/);
     assert.equal(trip.journey.filter(card => card.kind === "destination").reduce((sum, card) => sum + card.days, 0), trip.days);
