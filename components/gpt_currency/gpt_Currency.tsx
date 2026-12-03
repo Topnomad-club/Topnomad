@@ -13,8 +13,3 @@ export function Money({ amount, base = "NGN" }: { amount: number; base?: "NGN" |
   const pricing = useCurrencyPricing();
   return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)}</span>;
 }
-export function CurrencyAttribution() {
-  const pricing = useCurrencyPricing();
-  if (!pricing.updatedAt) return null;
-  return <small className={styles.credit}><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates by Exchange Rate API</a></small>;
-}

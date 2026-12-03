@@ -38,6 +38,15 @@ export function validateMarketRates(payload: unknown, now = Date.now()): MarketR
   if (!rates.NGN) throw new Error("Market rates do not include NGN");
   return { updatedAt: new Date(updated).toISOString(), rates };
 }
+/** Daily CC0 feed, normalized through the same freshness/rate validator. */
+export function validateDailyRates(payload: unknown, now = Date.now()): MarketRates {
+  const data = payload as { date?: unknown; usd?: unknown } | null;
+  if (!data || typeof data.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !data.usd || typeof data.usd !== "object" || Array.isArray(data.usd)) throw new Error("Invalid daily rate response");
+  const date = Date.parse(`${data.date}T00:00:00Z`);
+  if (!Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== data.date) throw new Error("Invalid rate date");
+  const rates = Object.fromEntries(Object.entries(data.usd).map(([code, rate]) => [code.toUpperCase(), rate]));
+  return validateMarketRates({ result: "success", base_code: "USD", time_last_update_unix: date / 1000, rates }, now);
+}
 export function pricingForCurrency(currency: string, market: MarketRates | null): CurrencyPricing {
   let selected = supportedCurrency(currency) ?? "USD";
   if (market && !market.rates[selected]) selected = "USD";
@@ -45,11 +54,12 @@ export function pricingForCurrency(currency: string, market: MarketRates | null)
   return { currency: selected, ngnRate: market.rates[selected] / market.rates.NGN, usdRate: market.rates[selected], updatedAt: market.updatedAt };
 }
 export function currencyDigits(currency: string): number {
-  return currency === "NGN" ? 0 : new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits!;
+  void currency;
+  return 0;
 }
 export function formatCurrency(amount: number, currency: string): string {
   if (currency === "NGN") return `₦${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "symbol" }).format(amount);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "symbol", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
 }
 export function convertedAmount(amount: number, base: "NGN" | "USD", pricing: CurrencyPricing): number | null {
   const rate = base === "NGN" ? pricing.ngnRate : pricing.usdRate;

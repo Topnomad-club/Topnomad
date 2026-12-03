@@ -35,7 +35,5 @@ export function campaignRequestOptions(campaign: Campaign): CampaignRequestOptio
 }
 
 export function campaignCustomTripUrl(campaign: Campaign): string {
-  const url = new URL(campaignRequestEndpoint(campaign));
-  url.searchParams.set("text", `Hello Top Nomad, I saw your ${campaign.title} package, but I'd like to plan a different trip. Please help me discuss my preferred destinations, dates, number of travellers and budget.`);
-  return url.toString();
+  return `/apply?interest=${encodeURIComponent(`A different trip inspired by ${campaign.title}`)}`;
 }

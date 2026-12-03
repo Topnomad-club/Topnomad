@@ -8,7 +8,6 @@ import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { TransitionLink } from "@/components/page-transition/TransitionLink";
-import { CurrencyAttribution } from "@/components/gpt_currency/gpt_Currency";
 import s from "./Footer.module.css";
 
 /* ==========================================================================
@@ -199,8 +198,8 @@ export function Footer() {
 
         <div className={s.bottom}>
           <div className={s.colophon}>
-            <p>Top Nomad © 2026. Handled, not booked.</p>
-            <CurrencyAttribution />
+            <p>Top Nomads © 2026. Handled, not booked.</p>
+            <p>Registered in Nigeria, RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>
           </div>
           <MagneticButton
             as="a"

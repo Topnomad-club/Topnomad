@@ -38,8 +38,9 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
 
   const open = useCallback(
     ({ topic, prefill }: EnquiryOpenOptions) => {
-      const params = new URLSearchParams({ topic, ...prefill });
-      navigate(`/enquire?${params.toString()}`);
+      const interest = prefill?.tour || prefill?.service || (topic === "general" ? "A custom trip" : topic === "academy" ? "Academy readiness training" : "Travel services");
+      const params = new URLSearchParams({ interest });
+      navigate(`/apply?${params.toString()}`);
     },
     [navigate]
   );

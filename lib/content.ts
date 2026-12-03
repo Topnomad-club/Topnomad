@@ -455,7 +455,7 @@ export const FAQ = [
     // Source: TOURS TOUR-01.fromPrice + the pricing rule in this file's header comment (16 Sept, strategy review item 14)
   },
   {
-    q: "Does the Top Nomad Academy certify our staff?",
+    q: "Does the Top Nomads Academy certify our staff?",
     a: "No. The Academy prepares and trains your team against the standard your guests already expect; it does not certify anyone. Assessment sits with the relevant national body, not with us.",
     // Source: this file's header ("Academy says PREPARE and TRAIN, never CERTIFY") + ACADEMY_STAGES + Academy.tsx's closing note
   },
@@ -557,7 +557,7 @@ export const FORMS_RECIPIENT = "topnomadsclub@gmail.com";
    NO FREQUENCY, NO DISCOUNT, NO BENEFIT PROMISE. The client supplied none
    of those, and the standing "do not invent business claims" rule at the
    top of this file applies here exactly as it does everywhere else — the
-   copy says plainly what this is (a way to hear from Top Nomad without
+   copy says plainly what this is (a way to hear from Top Nomads without
    starting an enquiry) and nothing more. */
 export const NEWSLETTER = {
   eyebrow: "Not ready to enquire yet?",
@@ -674,10 +674,10 @@ export const APPLY_CONCERNS = [
 export const APPLY_CONCERNS_MAX = 3;
 
 export const APPLY_BUDGETS = [
-  { value: "< $2k", label: "Under $2,000", minUsd: null, maxUsd: 2000, hint: "Exploratory: access to free resources" },
-  { value: "$2k-$5k", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
-  { value: "$5k-$10k", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
-  { value: "> $10k", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
+  { value: "< $2k", label: "Under $2,000", minUsd: null, maxUsd: 2000, hint: "Below our concierge range for now" },
+  { value: "$2k-$5k", tier: "Explorer", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
+  { value: "$5k-$10k", tier: "Voyager", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
+  { value: "> $10k", tier: "Sovereign", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
 ] as const;
 /* The routing gate — read by app/api/tnc-intake/route.ts, not just this
    page, so the client and server can never disagree about who qualifies. */
@@ -774,6 +774,8 @@ export const APPLY_TRUST = [
 
 /* Confirmed live by the client, 27 Aug — not a placeholder. */
 export const APPLY_BOOKING_URL = "https://calendly.com/topnomadsclub";
+/* Qualified applicants are handed to WhatsApp with their answers pre-filled (founder, 30 Nov 2026). */
+export const APPLY_WHATSAPP = "2349124868201";
 
 /* --- dial codes, for the WhatsApp / Telegram field ------------------------
    Not scoped to Africa — a Top Nomads Club applicant is anywhere in the
@@ -1287,7 +1289,7 @@ export const START = {
 
   /* FAQ. Client brief only says "FAQ" — no new questions were written for
      this page; these are FAQ entries (see FAQ above), shown as a subset.
-     DROPPED: "Does the Top Nomad Academy certify our staff?" — this page
+     DROPPED: "Does the Top Nomads Academy certify our staff?" — this page
      targets diaspora leisure travellers, not tourism businesses, so an
      Academy/B2B question is off-topic filler on a page whose brief is "no
      filler." DROPPED: "Who do you work with?" — its answer is just the two

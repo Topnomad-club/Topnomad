@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       // Verified domain sender, same as the enquiry route — requires
       // topnomads.club to stay verified in the Resend dashboard, or sends
       // fail until it is.
-      from: "Top Nomad newsletter <info@topnomads.club>",
+      from: "Top Nomads newsletter <info@topnomads.club>",
       to: FORMS_RECIPIENT,
       replyTo: email,
       subject: `New newsletter signup: ${email}`,

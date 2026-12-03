@@ -24,7 +24,7 @@ import Script from "next/script";
    /start — the same ID would otherwise need wiring into each page. */
 export function Analytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  if (!gaId) return null;
+  if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId)) return null;
 
   return (
     <>
@@ -54,25 +54,16 @@ export function Analytics() {
    or a form that just sent a lead must never fail because analytics did not
    load. The `typeof` check and try/catch below are what make that true.
 
-   THE THREE EVENTS, and what each drop-off reveals:
-     1. offer_viewed  — fired once (components/offer/Offer.tsx), the first
-        time the OFFER section (the headline/subheadline/CTA directly below
-        the hero) enters the viewport. A visitor who never fires this landed
-        and left without scrolling past the video at all.
-     2. cta_click     — fired when a primary "Plan my trip"-class CTA is
-        clicked, carrying a `location` param ("offer" | "closing") so the
-        client can see which placement of the same enquiry-opening action
-        actually gets pressed. A visitor who reaches offer_viewed but never
-        fires this saw the offer and was not persuaded by it.
-     3. lead_submit    — fired only on a SUCCESSFUL enquiry submission (see
-        the success branch in components/enquiry/EnquiryPage.tsx's onSubmit,
-        never the honeypot short-circuit above it, and never the catch
-        block). A visitor who fires cta_click but never this one opened the
-        form and abandoned it.
-   Together the three mark the funnel's only three checkpoints the client
-   asked to see: fold, offer, and form. DO NOT add a fourth — no scroll
-   depth, no automatic page_view beyond GA4's own, no outbound-link
-   tracking. The client said three and meant three. */
+   THE THREE EVENTS (revised by the founder, 30 Nov 2026, for the trips -> form -> WhatsApp funnel;
+   still three, so the page stays light):
+     1. cta_click        — entry to the qualification form: placement, page path,
+                           and a known campaign slug only.
+     2. lead_submit      — server-checked outcome: form, routing and budget tier.
+     3. whatsapp_handoff — a qualified traveller continues on WhatsApp.
+   Never send names, email addresses or free-text enquiry answers to analytics.
+   Visitors, countries, devices, sources and drop-off between pages come from GA4's own automatic
+   page_view. Build the funnel in GA4 Explore: page_view /campaigns -> cta_click -> lead_submit
+   -> whatsapp_handoff. DO NOT add a fourth event. */
 type GtagFn = (...args: unknown[]) => void;
 
 declare global {

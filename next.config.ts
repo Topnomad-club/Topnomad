@@ -14,6 +14,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     return [
+      { source: "/robots.txt", destination: "/gpt_robots.txt" },
+      { source: "/sitemap.xml", destination: "/gpt_sitemap.xml" },
+      { source: "/llms.txt", destination: "/gpt_llms.txt" },
       {
         source: "/campaigns",
         destination: "/gpt_campaigns/gpt_index",

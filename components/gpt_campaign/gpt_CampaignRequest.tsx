@@ -1,10 +1,9 @@
-import type { Campaign } from "@/lib/gpt_campaigns";
+import { campaignInterest, type Campaign } from "@/lib/gpt_campaigns";
 import { Money } from "@/components/gpt_currency/gpt_Currency";
-import { campaignRequestEndpoint, campaignRequestOptions } from "./gpt_campaignRequests";
-import { CampaignIcon } from "./gpt_CampaignIcons";
+import { campaignRequestOptions } from "./gpt_campaignRequests";
 import styles from "./gpt_CampaignRequest.module.css";
 
-/** Native GET form: selected request text reaches WhatsApp even without hydration. */
+/** Native GET form to /apply: the chosen option travels as ?interest= even without hydration, and the form qualifies the visitor before WhatsApp. */
 export function CampaignRequest({ campaign }: { campaign: Campaign }) {
   const options = campaignRequestOptions(campaign);
   if (options.length < 2) return null;
@@ -17,13 +16,14 @@ export function CampaignRequest({ campaign }: { campaign: Campaign }) {
         <p className={styles.priceNote} id="gpt-campaign-request-pricing">The advertised package price covers the full journey. A destination-only trip needs a separate quote.</p>
         {campaign.dateNote && <p className={styles.priceNote}>{campaign.dateNote}</p>}
       </div>
-      <form className={styles.form} action={campaignRequestEndpoint(campaign)} method="get" target="_blank" rel="noopener noreferrer" aria-describedby="gpt-campaign-request-pricing gpt-campaign-request-note">
+      <form className={styles.form} action="/apply" method="get" aria-describedby="gpt-campaign-request-pricing gpt-campaign-request-note">
+        <input type="hidden" name="type" value="campaign" /><input type="hidden" name="campaign" value={campaign.slug} />
         <fieldset className={styles.choices}>
           <legend>What would you like to discuss?</legend>
           <div className={styles.options}>
             {options.map((option) => (
               <label className={styles.option} key={option.id}>
-                <input type="radio" name="text" value={option.message} defaultChecked={option.kind === "full"} data-request-kind={option.kind} required />
+                <input type="radio" name="destination" value={option.id} defaultChecked={option.kind === "full"} data-request-kind={option.kind} required />
                 <span className={styles.optionText}>
                   <strong>{option.title}</strong>
                   <span>{option.detail}</span>
@@ -39,10 +39,9 @@ export function CampaignRequest({ campaign }: { campaign: Campaign }) {
           <p className={styles.fullSummary}>We will confirm availability and the booking details for the full package.</p>
           <p className={styles.destinationSummary}>We will confirm a separate price and suitable dates for your chosen destination.</p>
           <button type="submit" className={styles.submit}>
-            <CampaignIcon name="whatsapp" /><span>Discuss the trip</span>
-            <span className="sr-only"> (opens in a new tab)</span>
+            <span>Discuss the trip</span>
           </button>
-          <p className={styles.requestNote} id="gpt-campaign-request-note">Your choice opens a message to our team. Nothing is booked or sent automatically.</p>
+          <p className={styles.requestNote} id="gpt-campaign-request-note">Your choice opens a short form. Once it is done, you continue on WhatsApp. Nothing is booked automatically.</p>
         </div>
       </form>
     </section>

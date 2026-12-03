@@ -21,6 +21,7 @@ export type Campaign = {
   price: number;
   depositPercent?: number;
   balanceDate?: string;
+  refundNote?: string;
   countries?: string[];
   region?: "Asia" | "North America";
   departureMonths?: number[];
@@ -94,7 +95,7 @@ const singaporeThailand: Campaign = {
   ],
   journeyIntroduction: "Two destinations, one considered journey.",
   handledLead: "Two countries. A lot of moving parts.",
-  handledDescription: "Flights, visas, hotels, tours and transfers all have to line up. Top Nomad coordinates the journey as one whole, so you can focus on being there.",
+  handledDescription: "Flights, visas, hotels, tours and transfers all have to line up. Top Nomads coordinates the journey as one whole, so you can focus on being there.",
   services: [
     { id: "flights", label: "Flights" },
     { id: "visas", label: "Visas" },
@@ -104,17 +105,20 @@ const singaporeThailand: Campaign = {
   ],
 };
 
-const services: Campaign["services"] = [
+// Inclusions, deadline and refund rule from the founder's Sales Pipeline sheet, Offers tab (read 30 Nov 2026).
+const promoServices: Campaign["services"] = [
   { id: "flights", label: "Flights" }, { id: "visas", label: "Visas" },
-  { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }, { id: "transfers", label: "Transfers" },
+  { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" },
 ];
 const coordination = {
   price: 6_500_000,
   whatsappNumber: "2349124868201",
-  inclusionsConfirmed: false,
-  dateNote: "Departure year, exact dates and availability confirmed on request.",
-  services,
-  handledDescription: "We will talk through flights, stays, visas, tours and transfers with you, then confirm your itinerary and what the package includes before you book.",
+  inclusionsConfirmed: true,
+  balanceDate: "2026-12-31",
+  refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
+  dateNote: "Exact dates and availability confirmed on request.",
+  services: promoServices,
+  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation and tours. Your concierge plans the trip with you.",
 };
 const destination = (id: string, title: string, days: number, surface: CampaignJourneyCard["surface"], src: string, alt: string): CampaignJourneyCard => ({
   id, kind: "destination", title, days, surface,
@@ -129,7 +133,7 @@ export const campaigns: readonly Campaign[] = [
   {
     ...coordination,
     slug: "thailand-malaysia-singapore", title: "Thailand, Malaysia & Singapore",
-    titleLines: ["Thailand, Malaysia", "& Singapore"], dateLabel: "February · Group trip", departureMonths: [2],
+    titleLines: ["Thailand, Malaysia", "& Singapore"], dateLabel: "February 2027 · Group trip", departureMonths: [2],
     countries: ["Thailand", "Malaysia", "Singapore"], region: "Asia", days: 11,
     promise: "11 days. Three destinations.",
     introduction: "Five days in Thailand, one in Malaysia and five in Singapore. One considered journey.",
@@ -146,12 +150,12 @@ export const campaigns: readonly Campaign[] = [
   {
     ...coordination,
     slug: "thailand-cambodia-vietnam", title: "Thailand, Cambodia & Vietnam",
-    titleLines: ["Thailand, Cambodia", "& Vietnam"], dateLabel: "February / March · Group trip", departureMonths: [2, 3],
+    titleLines: ["Thailand, Cambodia", "& Vietnam"], dateLabel: "February / March 2027 · Group trip", departureMonths: [2, 3],
     countries: ["Thailand", "Cambodia", "Vietnam"], region: "Asia", days: 11,
     promise: "11 days. Three destinations.",
     introduction: "Four days in Thailand, three in Cambodia and four in Vietnam. Travel at a different rhythm.",
-    dateNote: "February / March is a proposed travel window. Year, exact departures and availability confirmed on request.",
-    hero: { src: "/assets/gpt_package_02_vietnam_cover.webp", alt: "AI-generated destination illustration of limestone islands and boats in Vietnam. Not a photograph of a Top Nomad trip.", width: 1672, height: 941, illustrative: true },
+    dateNote: "February / March 2027 is a proposed travel window. Exact departures and availability confirmed on request.",
+    hero: { src: "/assets/gpt_package_02_vietnam_cover.webp", alt: "AI-generated destination illustration of limestone islands and boats in Vietnam. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
     journeyIntroduction: "Thailand for four days, Cambodia for three, Vietnam for four.",
     handledLead: "Three destinations. One plan brought together.",
     journey: [
@@ -164,11 +168,13 @@ export const campaigns: readonly Campaign[] = [
   {
     ...coordination,
     slug: "cancun-cabo-san-lucas", title: "Cancún & Cabo San Lucas",
-    titleLines: ["Cancún &", "Cabo San Lucas"], dateLabel: "April · Group trip", departureMonths: [4],
+    titleLines: ["Cancún &", "Cabo San Lucas"], dateLabel: "April 2027 · Group trip", departureMonths: [4],
     countries: ["Mexico"], region: "North America", days: 10,
+    services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }],
+    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Your concierge plans the trip with you.",
     promise: "10 days. Two coastlines.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
-    hero: { src: "/assets/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomad trip.", width: 1672, height: 941, illustrative: true },
+    hero: { src: "/assets/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
     journeyIntroduction: "Cancún for five days, Cabo San Lucas for five.",
     handledLead: "Two destinations. One plan brought together.",
     journey: [
@@ -206,14 +212,34 @@ export function campaignBalanceLabel(campaign: Campaign): string {
 export function campaignBookingMessage(campaign: Campaign, destination?: CampaignJourneyCard): string {
   const identity = campaign.dateLabel ? `${campaign.title} (${campaign.dateLabel})` : campaign.title;
   if (destination) {
-    return `Hello, good day. I want to book a trip to ${destination.title} only, from your ${identity} package. I do not want the full package. The listed stay of ${destination.days} ${destination.days === 1 ? "day is" : "days is"} a starting point for my request. Please confirm dates, availability and a separate per-person quote.`;
+    return `Hello, good day. I would like to plan a trip to ${destination.title} only, from your ${identity} package. I do not want the full package. The listed stay of ${destination.days} ${destination.days === 1 ? "day is" : "days is"} a starting point for my request. Please confirm dates, availability and a separate per-person quote.`;
   }
-  return `Hello, good day. I want to book the ${identity} trip. Please confirm the travel dates, availability and booking details for the full journey.`;
+  return `Hello, good day. I would like to plan the ${identity} trip. Please confirm the travel dates, availability and what the full journey includes.`;
+}
+
+/** Every enquiry goes through the Plan your trip form first (founder, 30 Nov 2026);
+    qualified applicants then continue on WhatsApp with this interest pre-filled. */
+export function applyUrl(interest: string, campaign?: Campaign): string {
+  const params = new URLSearchParams({ interest });
+  if (campaign) { params.set("type", "campaign"); params.set("campaign", campaign.slug); }
+  return `/apply?${params}`;
+}
+
+export function campaignInterest(campaign: Campaign): string {
+  return campaign.dateLabel ? `${campaign.title} (${campaign.dateLabel})` : campaign.title;
 }
 
 export function campaignWhatsappUrl(campaign: Campaign): string {
   const text = campaign.archived
-    ? `Hello Top Nomad, I saw your earlier ${campaign.title} campaign. Please tell me about current trips and future departures.`
+    ? `Hello Top Nomads, I saw your earlier ${campaign.title} campaign. Please tell me about current trips and future departures.`
     : campaignBookingMessage(campaign);
   return `https://wa.me/${campaign.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
+
+/** Preserve full versus destination-only intent before the visitor reaches WhatsApp. */
+export function campaignFormContext(campaign: Campaign, selection?: string | null) {
+  const only = Boolean(selection && selection !== "full-journey");
+  const cards = campaign.journey.filter((card) => card.kind === "destination" && (!only || card.id === selection));
+  const destinations = only ? Array.from(new Set(cards.map((card) => ["Cancún", "Cabo San Lucas"].includes(card.title) ? "Mexico" : card.title))) : [...(campaign.countries ?? [])];
+  return { destinations: destinations.slice(0, 3), interest: `${only ? `${cards[0]?.title ?? "Requested destination"} only, separate quote; ` : "Full journey; "}${campaignInterest(campaign)}` };
 }

@@ -1,25 +1,27 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
-import { currencyForCountry, pricingForCurrency, RATE_MAX_AGE_MS, validateMarketRates, type MarketRates } from "./gpt_currency";
+import { currencyForCountry, pricingForCurrency, RATE_MAX_AGE_MS, validateDailyRates, type MarketRates } from "./gpt_currency";
 
-const RATE_URL = "https://open.er-api.com/v6/latest/USD";
+// CC0 daily rates, with the provider's independent fallback. No visible credits required.
+const RATE_URLS = ["https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", "https://latest.currency-api.pages.dev/v1/currencies/usd.json"];
 let lastGood: MarketRates | null = null;
 let warned = false;
 
 // Global rate cache only. Never cache a country or personalized HTML here.
 export const getMarketRates = cache(async (): Promise<MarketRates | null> => {
-  try {
-    const response = await fetch(RATE_URL, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) });
+  for (const url of RATE_URLS) try {
+    const response = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2000) });
     if (!response.ok) throw new Error(`Rate service returned ${response.status}`);
-    lastGood = validateMarketRates(await response.json());
+    lastGood = validateDailyRates(await response.json());
     warned = false;
     return lastGood;
   } catch {
-    if (!warned) console.warn("[gpt_currency] Market-rate service unavailable; using a recent valid snapshot or requesting a quote.");
-    warned = true;
-    return lastGood && Date.now() - Date.parse(lastGood.updatedAt) <= RATE_MAX_AGE_MS ? lastGood : null;
+    // Try the independent mirror before using a bounded, validated snapshot.
   }
+  if (!warned) console.warn("[gpt_currency] Market-rate service unavailable; using a recent valid snapshot or requesting a quote.");
+  warned = true;
+  return lastGood && Date.now() - Date.parse(lastGood.updatedAt) <= RATE_MAX_AGE_MS ? lastGood : null;
 });
 export const getCurrencyPricing = cache(async () => {
   const request = await headers();

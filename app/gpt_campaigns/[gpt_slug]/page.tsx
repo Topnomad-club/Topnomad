@@ -1,3 +1,6 @@
+import { formatNaira } from "@/lib/gpt_campaigns";
+import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
+import { catalogueJsonLd, faqJsonLd, tripJsonLd } from "@/lib/gpt_seo";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CampaignSalesPage } from "@/components/gpt_campaign/gpt_CampaignSalesPage";
@@ -21,15 +24,17 @@ const publicCampaign = (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).gpt_slug;
   if (slug === "gpt_index") return {
-    title: "Trips worth making | Top Nomad",
-    description: "Considered journeys. The details, handled. Browse Top Nomad's group-trip packages and find your next journey.",
+    title: "2027 group trips and custom travel | Top Nomads",
+    description: "Group trips to Thailand, Malaysia, Singapore, Cambodia, Vietnam and Mexico at ₦6,500,000 all-in, or a trip planned anywhere you want to go.",
     alternates: { canonical: "/campaigns" },
-    openGraph: { title: "Trips worth making | Top Nomad", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
+    openGraph: { title: "2027 group trips and custom travel | Top Nomads", url: "/campaigns", images: [{ url: campaigns[0].hero.src, width: campaigns[0].hero.width, height: campaigns[0].hero.height }] },
   };
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  const title = `${campaign.title}: ${campaign.promise} | Top Nomad`;
-  const description = `${campaign.dateLabel}. ${campaign.introduction} ${formatPrice(campaign.price, await getCurrencyPricing())} per person.`;
+  // Under 65 characters for search results (COO audit W-22).
+  const title = `${campaign.title} · ${campaign.dateLabel.split(" · ")[0]} | Top Nomads`;
+  // Authored NGN price, not the visitor's detected currency, so search and AI engines see the real figure.
+  const description = `${campaign.dateLabel}, ${campaign.days} days. ${campaign.introduction} ${formatNaira(campaign.price)} per person, all-in.`;
   return {
     title,
     description,
@@ -38,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `/campaigns/${campaign.slug}`,
-      siteName: "Top Nomad",
+      siteName: "Top Nomads",
       type: "website",
       locale: "en_NG",
       images: [{ url: campaign.hero.src, width: campaign.hero.width, height: campaign.hero.height, alt: campaign.hero.alt }],
@@ -66,9 +71,9 @@ export default async function CampaignPage({ params, searchParams }: Props) {
         filters.max = baseBudget(filters.max, budgetPricing);
       } else { filters.min = ""; filters.max = ""; }
     }
-    return <CurrencyProvider pricing={pricing}><TripsIndex initialFilters={filters} /></CurrencyProvider>;
+    return <CurrencyProvider pricing={pricing}><JsonLd data={catalogueJsonLd} /><JsonLd data={faqJsonLd} /><TripsIndex initialFilters={filters} /></CurrencyProvider>;
   }
   const campaign = publicCampaign(slug);
   if (!campaign) notFound();
-  return <CurrencyProvider pricing={pricing}><CampaignSalesPage campaign={campaign} /></CurrencyProvider>;
+  return <CurrencyProvider pricing={pricing}><JsonLd data={tripJsonLd(campaign)} /><CampaignSalesPage campaign={campaign} /></CurrencyProvider>;
 }

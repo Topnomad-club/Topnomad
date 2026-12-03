@@ -17,7 +17,7 @@ import s from "./Benefits.module.css";
    starting a new one (§2A.7). */
 export function Benefits() {
   return (
-    <section className={s.section} aria-label="Why Top Nomad">
+    <section className={s.section} aria-label="Why Top Nomads">
       <ul className={s.grid}>
         {START.benefits.map((b) => (
           <li key={b.title} className={s.card}>

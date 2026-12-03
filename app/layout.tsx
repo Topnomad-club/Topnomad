@@ -4,6 +4,9 @@ import "./globals.css";
 import { PageTransition } from "@/components/page-transition/PageTransition";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 import { Analytics } from "@/components/analytics/Analytics";
+import { CtaTracker } from "@/components/analytics/gpt_CtaTracker";
+import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
+import { organizationJsonLd } from "@/lib/gpt_seo";
 
 /* ONE TYPEFACE NOW: RALEWAY, DISPLAY AND BODY.
 
@@ -33,22 +36,22 @@ import { Analytics } from "@/components/analytics/Analytics";
 const raleway = localFont({
   src: "../public/assets/gpt_raleway_variable.woff2",
   variable: "--font-raleway",
-  weight: "400 700",
+  weight: "400 800", // Brand Guide: 800 for what must be seen, 400 for what must be read
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://topnomads.club"),
-  title: "Top Nomad: Africa, handled.",
+  title: "Top Nomads | Tourism concierge: trips, visas and travel, handled",
   description:
-    "Curated travel across Africa. Tours, travel services and readiness training for tourism businesses. Every route researched, every stay booked, every detail checked.",
+    "Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books flights, stays, tours and transfers, and stays reachable while you travel.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Top Nomad: Africa, handled.",
+    title: "Top Nomads | Tourism concierge: trips, visas and travel, handled",
     description:
-      "Curated travel across Africa. Every route researched, every stay booked, every detail checked. Before any of it reaches you.",
+      "African roots · Global routes. One team plans your trip, handles the visa and stays reachable while you travel. Book from anywhere.",
     url: "/",
-    siteName: "Top Nomad",
+    siteName: "Top Nomads",
     images: [{ url: "/assets/topnomad_hero_image.png", width: 1088, height: 608 }],
     locale: "en_NG",
     type: "website",
@@ -82,6 +85,8 @@ export default function RootLayout({
             which it is not as of 16 Sept. Site-wide, not /start-only, so
             one env var covers every route once a property exists. */}
         <Analytics />
+        <CtaTracker />
+        <JsonLd data={organizationJsonLd} />
         <PageTransition>
           <EnquiryProvider>{children}</EnquiryProvider>
         </PageTransition>

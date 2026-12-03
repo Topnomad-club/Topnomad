@@ -20,9 +20,10 @@ function load(filename) {
   const compiled = ts.transpileModule(readFileSync(filename, "utf8"), { fileName: filename, compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   function localRequire(id) {
     if (id.endsWith(".module.css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) };
-    if (id === "next/image") return { __esModule: true, default: ({ fill, preload, quality, ...props }) => React.createElement("img", props) };
+    if (id === "next/image") return { __esModule: true, default: ({ fill, preload, priority, quality, ...props }) => React.createElement("img", props) };
     if (id.endsWith("gpt_CampaignMotion")) return { CampaignMotion: ({ children }) => children };
     if (id.endsWith("page-transition/TransitionLink")) return { TransitionLink: ({ children, returnToSource, ...props }) => React.createElement("a", props, children) };
+    if (id.endsWith("navigation/Nav")) return { Nav: () => React.createElement("nav", {}, React.createElement("img", { src: "/brand/mark-color.png", alt: "Top Nomads" })) };
     if (id.endsWith("footer/Footer")) return { Footer: () => React.createElement("footer", {}, "Existing v1 footer") };
     if (id.startsWith(".") || id.startsWith("@/")) {
       const base = id.startsWith("@/") ? resolve(site, id.slice(2)) : resolve(dirname(filename), id);
@@ -49,13 +50,29 @@ function renderToStaticMarkup(element, pricing = currency.pricingForCurrency("NG
 const empty = catalogue.EMPTY_TRIP_FILTERS;
 const source = path => readFileSync(resolve(site, path), "utf8");
 
+test("Trips has a quiet intro and a semantic, fully readable three-step process", () => {
+  const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: empty }));
+  assert.match(html, /class="introLead"/);
+  assert.doesNotMatch(html, /class="signposts"|class="trust"|Why travellers trust Top Nomads|Written refund rule if a visa is refused/);
+  const process = html.match(/<section class="howItWorks"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(process);
+  assert.match(process, /<ol class="howSteps" role="list">/);
+  assert.equal((process.match(/<li\b/g) ?? []).length, 3);
+  assert.equal((process.match(/<h3>/g) ?? []).length, 3);
+  assert.match(process, /answer one short page of questions/);
+  assert.match(process, /Your concierge builds the trip around your visa window/);
+  assert.match(process, /One WhatsApp number answers while you are away/);
+  assert.doesNotMatch(process, /\sstyle="|\shidden(?:=|[\s>])|aria-hidden="true">(?:Tell|We plan|You travel)/);
+});
+
 test("three current packages use exact founder totals, countries and 6.5m per-person pricing", () => {
   assert.deepEqual(sales.campaigns.map(trip => trip.days), [11,11,10]);
   assert.deepEqual(sales.campaigns.map(trip => trip.journey.filter(card => card.kind === "destination").map(card => card.days)), [[5,1,5],[4,3,4],[5,5]]);
   for (const trip of sales.campaigns) {
     assert.equal(trip.price, 6500000); assert.equal(sales.campaignDeposit(trip), null);
-    assert.equal(sales.campaignBalanceLabel(trip), ""); assert.equal(trip.inclusionsConfirmed, false);
-    assert.doesNotMatch(trip.dateLabel + trip.slug, /December|2026|2027/);
+    assert.equal(sales.campaignBalanceLabel(trip), "31 December 2026"); assert.equal(trip.inclusionsConfirmed, true); assert.ok(!trip.services.some((s) => s.id === "transfers"));
+    // Founder approved the 2027 travel year on 30 Nov 2026; slugs stay year-free and no December/2026 terms return.
+    assert.match(trip.dateLabel, /2027/); assert.doesNotMatch(trip.dateLabel + trip.slug, /December|2026/); assert.doesNotMatch(trip.slug, /2027/);
     assert.equal(trip.journey.filter(card => card.kind === "destination").reduce((sum, card) => sum + card.days, 0), trip.days);
   }
 });
@@ -75,23 +92,28 @@ test("search, AND/OR facets, budget, stable sorts and URL roundtrip survive migr
 test("catalogue SSR has exactly three entries with sales-only exits and actual logo", () => {
   const html=renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}));
   assert.equal((html.match(/<article\b/g)??[]).length,3);
-  assert.match(html,/logo-h-color/); assert.match(html,/3 trips found/);
+  // The site menu (founder, 30 Nov 2026) carries the brand mark, as on the homepage and the form.
+  assert.match(html,/mark-color/); assert.match(html,/3 trips found/);
   for(const trip of sales.campaigns) assert.equal((html.match(new RegExp(`href="/campaigns/${trip.slug}"`,"g"))??[]).length,trip===sales.campaigns[0]?2:1);
-  assert.doesNotMatch(html,/gallery|₦5,500,000|December 2026|—/i);
+  // The real 31 December 2026 payment deadline may appear (FAQ); the old December 2026 campaign label may not.
+  assert.doesNotMatch(html,/gallery|₦5,500,000|December 2026 · Group trip|—/i);
   assert.match(html,/<footer/); assert.match(html,/action="\/campaigns"/);
 });
 test("zero results stay honest, retain recovery and do not invent inventory", () => {
   const html=renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:{...empty,regions:["Africa"]}}));
   assert.equal((html.match(/<article\b/g)??[]).length,0);
-  assert.match(html,/No trips match/); assert.match(html,/disabled="">Plan a special trip/);
-  assert.match(html,/Clear filters/); assert.match(html,/wa.me/);
+  assert.match(html,/No promo trip in Africa yet\./); assert.match(html,/href="\/apply">Plan your trip/);
+  assert.match(html,/Clear filters/);
+  // Founder rule (30 Nov 2026): every enquiry is qualified by /apply before WhatsApp, so the catalogue links to the form, never straight to wa.me.
+  assert.match(html,/href="\/apply/); assert.doesNotMatch(html,/wa\.me/);
 });
 test("catalogue and both campaign price locations SSR in the same detected currency", () => {
   for (const code of ["NGN","USD","EUR","CNY","JPY"]) {
     const pricing = currency.pricingForCurrency(code,fixtureMarket);
     const expected = currency.formatPrice(6500000,pricing);
     const index = renderToStaticMarkup(React.createElement(TripsIndex,{initialFilters:empty}),pricing);
-    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,4);
+    // 4 trip prices + two localized FAQ amounts, all in the same detected currency.
+    assert.equal((index.match(new RegExp(`data-gpt-currency="${code}"`,"g"))??[]).length,6);
     assert.ok(index.includes(expected));
     assert.ok(index.includes(`Minimum (${code})`));
     assert.doesNotMatch(index,/Prices shown in|Estimated conversion|Rates dated|payment quote|Conversion is temporarily unavailable/);
@@ -135,7 +157,7 @@ test("all three sales SSR pages preserve minimal header, full template and no in
     assert.equal((html.match(/type="radio"/g)??[]).length,campaign.journey.filter(card=>card.kind==="destination").length+1);
   }
 });
-test("single-destination requests retain separate quotes, month context and native WhatsApp", () => {
+test("single-destination requests retain separate quotes, month context and form-first routing", () => {
   for(const campaign of sales.campaigns){
     const options=requests.campaignRequestOptions(campaign);
     assert.equal(options[0].kind,"full");
@@ -143,7 +165,7 @@ test("single-destination requests retain separate quotes, month context and nati
       assert.match(option.message,/separate per-person quote/); assert.ok(option.message.includes(campaign.dateLabel));
       assert.doesNotMatch(option.message,/₦[0-9]/);
     }
-    assert.equal(new URL(requests.campaignCustomTripUrl(campaign)).origin,"https://wa.me");
+    assert.equal(new URL(requests.campaignCustomTripUrl(campaign), "https://topnomads.club").pathname,"/apply");
     assert.throws(()=>requests.campaignRequestEndpoint({...campaign,whatsappNumber:"javascript:invalid"}));
   }
 });
