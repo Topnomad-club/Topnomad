@@ -14,6 +14,7 @@ import {
   APPLY_GROUP_SIZES,
   APPLY_MIN_QUALIFYING_BUDGET,
   APPLY_PURPOSES,
+  APPLY_STAY_PREFERENCE,
   APPLY_TRAVELLER_TYPES,
   APPLY_TRUST,
   APPLY_WHATSAPP,
@@ -27,6 +28,7 @@ import { formatPrice } from "@/lib/gpt_currency";
 import { enquiryErrors } from "@/lib/gpt_enquiry";
 import { campaigns, campaignFormContext } from "@/lib/gpt_campaigns";
 import { track } from "@/components/analytics/Analytics";
+import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 
 /** Founder-approved one-page qualification flow, December 2026. */
 
@@ -99,6 +101,7 @@ export function ApplyPage() {
       purpose: values.purpose ?? "",
       concerns: "",
       budget: values.budget ?? "",
+      stay_preference: values.stayPreference ?? "",
       concierge: values.concierge ?? "",
       premium: "",
       interest,
@@ -116,7 +119,7 @@ export function ApplyPage() {
       if (data.ok !== true || !["VALIDATED", "NOT_VALIDATED"].includes(data.routing)) throw new Error("Invalid qualification response");
       setStatus(data.routing === "NOT_VALIDATED" ? "declined" : "validated");
       /* COO audit W-02: never say "this has reached our team" when the record was not delivered. */
-      if (data.delivered === false) setSendError(`We couldn't record this on our side yet. Please also reach us directly at ${CONTACT.email}.`);
+      if (data.delivered !== true) setSendError(`We couldn't record this on our side yet. Please also reach us directly at ${CONTACT.email}.`);
       const tier = APPLY_BUDGETS.find((b) => b.value === values.budget);
       track("lead_submit", { form: "plan_your_trip", routing: data.routing === "NOT_VALIDATED" ? "declined" : "qualified", budget_tier: tier && "tier" in tier ? tier.tier : "under_2000" });
     } catch {
@@ -563,6 +566,10 @@ function StepInvestment({
     <>
       <StepHeader index={2} />
 
+      <Field label={`${APPLY_STAY_PREFERENCE.label} (optional)`} hint={APPLY_STAY_PREFERENCE.hint} error={errors.stayPreference} errorText="Choose one of the stay options, or leave this blank.">
+        <RadioCards name="stayPreference" options={APPLY_STAY_PREFERENCE.options.map((label) => ({ value: label, label }))} value={values.stayPreference} onChange={set("stayPreference")} />
+      </Field>
+
       <Field label="Estimated budget per person" required error={errors.budget} errorText="Pick a budget so we can match the right service.">
         <RadioCards name="budget" options={budgetOptions} value={values.budget} onChange={set("budget")} />
       </Field>
@@ -593,6 +600,7 @@ function whatsappHandoff(values: Record<string, string>, destinations: string[],
     `Destinations: ${destinations.join(", ")}`,
     `Group size: ${values.groupSize ?? ""}`,
     `Main goal: ${values.purpose ?? ""}`,
+    values.stayPreference ? `Usual stay: ${values.stayPreference}` : null,
     budget ? `Budget per person: ${"tier" in budget ? `${budget.tier}, ` : ""}${budget.label} (USD)` : null,
   ].filter(Boolean);
   return `https://wa.me/${APPLY_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -639,21 +647,17 @@ function ResultScreen({
       <span className={s.resultMark} data-tone="sage" aria-hidden="true">
         ◈
       </span>
-      {/* Not a rejection — the submission has already reached the team the
-         same as any enquiry (see app/api/tnc-intake/route.ts: it emails
-         regardless of routing). What this screen declines is a booked
-         CONSULTATION at the concierge tier, not the conversation itself,
-         and the copy has to say that plainly rather than reading as a
-         door closing. Client's direction, 27 Aug. */}
-      <h1 className={`display ${s.resultTitle}`}>{sendError ? "Thank you for sharing your plans." : "Thank you. This has reached our team."}</h1>
+      <h1 className={`display ${s.resultTitle}`}>Thanks for sharing your travel plans.</h1>
+      {!sendError && <p className={s.resultBody}>Our team has received your enquiry.</p>}
       <p className={s.resultBody}>
-        Our concierge service starts at the Explorer tier. Your current budget is below that range, so we cannot offer a concierge booking for this request. You are welcome to return when your plans change.
+        Join our newsletter for new departures and travel notes, or follow us for a closer look at where we&rsquo;re going next.
       </p>
       {sendError && <p className={s.resultWarning}>{sendError}</p>}
-      <Link href="/#footer" className={s.resultCta}>
-        Follow our socials
-      </Link>
-      <p className={s.resultNote}>When your plans grow, so does our door. We&rsquo;ll be here.</p>
+      <details className={s.resultSignup}>
+        <summary className={s.resultCta}>Join the newsletter</summary>
+        <div className={s.resultSignupForm}><NewsletterForm /></div>
+      </details>
+      <a className={s.resultFollow} href="https://www.instagram.com/topnomadsclub/?hl=en" target="_blank" rel="noopener noreferrer">Follow Top Nomads</a>
     </div>
   );
 }

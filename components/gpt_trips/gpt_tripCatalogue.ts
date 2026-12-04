@@ -12,6 +12,18 @@ export const EMPTY_TRIP_FILTERS: TripFilters = { q: "", countries: [], regions: 
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const amount = (value: string) => /^\d{1,12}(?:\.\d{1,6})?$/.test(value) ? value : "";
 
+/** Recognize complete country names, never guess a destination from a partial word. */
+export function tripEnquiryCountries(filters: TripFilters): string[] {
+  if (filters.countries.length) return filters.countries.slice(0, 3);
+  const query = normalize(filters.q).replace(/^(?:(?:a )?trip(?:s)?|travel|holiday(?:s)?|vacation(?:s)?)\s+(?:to\s+|in\s+)?/, "");
+  if (!query) return [];
+  const exact = ALL_COUNTRIES.find((country) => normalize(country) === query);
+  if (exact) return [exact];
+  const parts = query.split(/\s*(?:,|&|\band\b)\s*/);
+  const countries = parts.map((part) => ALL_COUNTRIES.find((country) => normalize(country) === part));
+  return countries.every((country): country is string => Boolean(country)) ? Array.from(new Set(countries)).slice(0, 3) : [];
+}
+
 export function parseTripFilters(params: URLSearchParams): TripFilters {
   const unique = (name: string, allowed: readonly string[]) => Array.from(new Set(params.getAll(name))).filter((value) => allowed.includes(value));
   return {

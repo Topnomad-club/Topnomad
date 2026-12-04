@@ -25,6 +25,7 @@ const CORE_KEYS = new Set([
   "purpose",
   "concerns",
   "budget",
+  "stay_preference",
   "concierge",
   "premium",
   "timestamp",
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
   const whatsapp = (body.whatsapp ?? "").trim();
   const budget = (body.budget ?? "").trim();
 
-  const errors = enquiryErrors({ ...body, travellerType: body.traveller_type, groupSize: body.group_size, destinations: body.destinations?.split(",").map((country) => country.trim()) });
+  const errors = enquiryErrors({ ...body, stayPreference: body.stay_preference, travellerType: body.traveller_type, groupSize: body.group_size, destinations: body.destinations?.split(",").map((country) => country.trim()) });
   if (Object.keys(errors).length) return NextResponse.json({ error: "Please check the required answers.", fields: errors }, { status: 400 });
   const now = Date.now();
   for (const [key, value] of attempts) if (value.expires < now) attempts.delete(key);
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
     body.purpose ? `Trip purpose: ${body.purpose}` : null,
     body.concerns ? `Concerns: ${body.concerns}` : null,
     `Budget: ${budget}`,
+    body.stay_preference ? `Usual stay: ${body.stay_preference}` : null,
     body.concierge ? `Concierge importance: ${body.concierge}` : null,
     body.premium ? `Premium services: ${body.premium}` : null,
     ...extra.map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)}: ${v}`),

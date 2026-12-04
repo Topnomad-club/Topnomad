@@ -107,6 +107,25 @@ test("zero results stay honest, retain recovery and do not invent inventory", ()
   // Founder rule (30 Nov 2026): every enquiry is qualified by /apply before WhatsApp, so the catalogue links to the form, never straight to wa.me.
   assert.match(html,/href="\/apply/); assert.doesNotMatch(html,/wa\.me/);
 });
+test("typed countries without a campaign get a named recovery and prefilled form", () => {
+  for (const [q, country] of [["Algeria", "Algeria"], [" aLgErIa ", "Algeria"], ["Japan", "Japan"]]) {
+    const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: { ...empty, q } }));
+    assert.equal((html.match(/<article\b/g) ?? []).length, 0);
+    assert.ok(html.includes(`No promo trip to ${country} yet.`));
+    assert.match(html, /We plan trips anywhere\./);
+    const href = html.match(/href="([^"]+)">Plan your trip to /)?.[1];
+    assert.ok(href);
+    const url = new URL(href.replaceAll("&amp;", "&"), "https://example.test");
+    assert.equal(url.pathname, "/apply");
+    assert.deepEqual(url.searchParams.getAll("dest"), [country]);
+    assert.equal(url.searchParams.get("interest"), `A trip to ${country}`);
+  }
+  assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "Niger" }), ["Niger"]);
+  assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "Antigua and Barbuda" }), ["Antigua and Barbuda"]);
+  assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "Alger" }), []);
+  assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "quiet beaches" }), []);
+  assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "Algeria", countries: ["Japan"] }), ["Japan"]);
+});
 test("catalogue and both campaign price locations SSR in the same detected currency", () => {
   for (const code of ["NGN","USD","EUR","CNY","JPY"]) {
     const pricing = currency.pricingForCurrency(code,fixtureMarket);

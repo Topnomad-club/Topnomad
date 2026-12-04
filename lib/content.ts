@@ -683,6 +683,18 @@ export const APPLY_BUDGETS = [
    page, so the client and server can never disagree about who qualifies. */
 export const APPLY_MIN_QUALIFYING_BUDGET = "< $2k";
 
+export const APPLY_STAY_PREFERENCE = {
+  label: "When you’re away, where do you usually call home?",
+  hint: "Choose the option closest to where you typically stay.",
+  options: [
+    "With friends or relatives",
+    "An Airbnb or holiday rental",
+    "A 3-star hotel",
+    "A 4-star hotel",
+    "A villa, private resort or presidential suite",
+  ],
+} as const;
+
 export const APPLY_CONCIERGE_LEVELS = [
   { value: "Essential", label: "Essential: non-negotiable" },
   { value: "Highly valued", label: "Highly valued" },

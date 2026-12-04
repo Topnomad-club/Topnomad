@@ -12,7 +12,7 @@ import { TransitionLink } from "@/components/page-transition/TransitionLink";
 import { Footer } from "@/components/footer/Footer";
 import { Nav } from "@/components/navigation/Nav";
 import { TripsFaq } from "@/components/gpt_trips/gpt_TripsFaq";
-import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
+import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripEnquiryCountries, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
 
@@ -73,6 +73,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   const revealedCards = useRef(new Set<string>());
   const mounted = useRef(false);
   const results = filterTrips(filters, campaigns, pricing);
+  const enquiryCountries = tripEnquiryCountries(filters);
   const activeCount = filters.countries.length + filters.regions.length + Number(Boolean(filters.min || filters.max));
   const signature = tripFilterParams(filters).toString();
 
@@ -210,9 +211,9 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           </article></li>)}
         </ul>
         {!results.length && <div className={styles.empty}>
-          <SearchIcon /><h3>{filters.countries.length ? `No promo trip to ${filters.countries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
+          <SearchIcon /><h3>{enquiryCountries.length ? `No promo trip to ${enquiryCountries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
           <p>We plan trips anywhere. Tell us where you want to go, and your concierge will quote it for you.</p>
-          <a className={styles.primary} href={`${applyUrl(filters.countries.length ? `A trip to ${filters.countries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${filters.countries.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{filters.countries.length ? ` to ${filters.countries.slice(0, 3).join(", ")}` : ""}</a>
+          <a className={styles.primary} href={`${applyUrl(enquiryCountries.length ? `A trip to ${enquiryCountries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${enquiryCountries.map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{enquiryCountries.length ? ` to ${enquiryCountries.join(", ")}` : ""}</a>
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
         {results.length > 0 && (() => {
