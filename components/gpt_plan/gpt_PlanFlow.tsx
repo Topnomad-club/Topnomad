@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
 import TransitionLink from "../gpt_TransitionLink";
+import CampaignGlyph from "../gpt_CampaignGlyph";
 import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { track } from "@/components/gpt_analytics/gpt_Analytics";
@@ -72,6 +73,9 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const heading = useRef<HTMLHeadingElement>(null);
   const motion = useRef<gsap.core.Timeline | null>(null);
   const locked = useRef(false);
+  const advanceTimer = useRef(0);
+  const revealTimer = useRef(0);
+  const navigation = useRef<HTMLDivElement>(null);
   const company = useRef<HTMLInputElement>(null);
   const dirty = Object.values(draft.branches).some((branch) => branch && Object.entries(branch).some(([field, value]) => !["campaign", "tour", "service"].includes(field) && Boolean(Array.isArray(value) ? value.length : value))) || Boolean(contact.name || contact.email || contact.phone);
   const request: PlanRequest | undefined = path ? { path, answers, contact, context, company: "" } : undefined;
@@ -95,7 +99,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, receipt]);
-  useEffect(() => () => { motion.current?.kill(); }, []);
+  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); window.clearTimeout(revealTimer.current); }, []);
 
   function move(next: Partial<Draft>, direction = 1, immediate = false) {
     if (locked.current || sending) return;
@@ -125,9 +129,12 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (!path) return;
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
     setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])] } : {}) } } }));
+    const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
+    // Only discrete answers. Scrolling on every keystroke in a text field
+    // would fight the user instead of helping them.
+    if (field && ["select", "budget", "checkboxes", "countries", "daterange"].includes(field.type ?? "")) revealContinue();
     if (errors[key]) {
       const next = { ...answers, [key]: value };
-      const field = fieldsFor(path, stage, next).find((item) => item.id === key);
       if (field && !validateFields([field], next)[key]) setErrors((current) => { const copy = { ...current }; delete copy[key]; return copy; });
     }
   }
@@ -181,6 +188,29 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     setDraft((current) => ({ ...current, path: selected, highest: selected === current.path ? current.highest : 0 }));
     setErrors({});
   }
+  /* Tapping a request type is the decision, so it continues on its own and the
+     chooser carries no Continue button — on a phone that button sat below a
+     long list and was easy to miss. Only genuine pointer activation advances:
+     a radio group also fires change on every arrow key, and advancing there
+     would make the list impossible to browse with a keyboard. The short beat
+     lets the selected row paint its tick before the step changes. */
+  function chooseAndContinue(selected: PathId) {
+    choose(selected);
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => move({ screen: "details" }), 240);
+  }
+  function revealContinue() {
+    if (!window.matchMedia("(max-width: 780px)").matches) return;
+    window.clearTimeout(revealTimer.current);
+    // Waits for the answer to settle, then brings the next step into view so
+    // the user is never left wondering what happens after choosing.
+    revealTimer.current = window.setTimeout(() => {
+      navigation.current?.scrollIntoView({
+        block: "nearest",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    }, 300);
+  }
   async function send() {
     if (!request || locked.current || sending) return;
     if (!recoverInvalid()) return;
@@ -221,7 +251,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
         <div className={styles.honeypot} aria-hidden="true"><label htmlFor="gpt_plan_company">Leave this field empty</label><input ref={company} id="gpt_plan_company" name="company" tabIndex={-1} autoComplete="off" /></div>
         <div ref={content} className={`${styles.content} ${screen === "arrival" ? styles.arrival : ""} ${stage === 3 || receipt ? styles.fullWidth : ""}`}>
           {receipt ? <section className={styles.receipt} aria-labelledby="gpt_plan_heading">
-            <span className={styles.receiptMark} aria-hidden="true">✓</span>
+            <span className={styles.receiptMark} aria-hidden="true"><CampaignGlyph name="check" size={26} /></span>
             <h1 id="gpt_plan_heading" tabIndex={-1} ref={heading}>{title}</h1>
             {qualified ? <p>Your plans match our concierge range. Continue on WhatsApp with your answers ready for the team.</p> : <>
               {delivered && <p>Our team has received your enquiry.</p>}
@@ -254,7 +284,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               {screen === "choose" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
                 <legend className={styles.srOnly}>Choose what you would like us to handle</legend>
                 {PATHS.map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}>
-                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => choose(option.id)} />
+                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => choose(option.id)} onClick={(event) => { if (event.detail > 0) chooseAndContinue(option.id); }} />
                   <span><strong>{option.label}</strong><small>{option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
                 </label>)}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
@@ -276,10 +306,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                 {showCopy && <label className={styles.copyLabel}>Your request<textarea readOnly rows={12} value={fullText} onFocus={(event) => event.target.select()} /></label>}
               </>}
               {stage === 3 && <div className={styles.navigation}><PlanButton className={styles.back} type="button" onClick={back} disabled={busy || sending}><Arrow back />Previous: Contact</PlanButton></div>}
-              {stage < 3 && <div className={styles.navigation}>
-                {screen !== "choose" ? <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton> : <span />}
-                <PlanButton className={styles.primary} type="submit" disabled={busy || (screen === "choose" && !path)}>Continue <Arrow /></PlanButton>
-              </div>}
+              {stage < 3 && (screen === "choose"
+                /* Choosing a row continues on its own, so no visible button.
+                   This one stays for keyboard and screen-reader users, who
+                   select with arrow keys and then press Enter. */
+                ? <PlanButton className={styles.srOnly} type="submit" disabled={busy || !path}>Continue</PlanButton>
+                : <div className={styles.navigation} ref={navigation}>
+                  <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton>
+                  <PlanButton className={styles.primary} type="submit" disabled={busy}>Continue <Arrow /></PlanButton>
+                </div>)}
             </div>}
           </>}
         </div>

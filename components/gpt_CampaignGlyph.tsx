@@ -1,5 +1,5 @@
 export default function CampaignGlyph({ name, size = 24 }: {
-  name: "arrow" | "arrow-up" | "arrow-down" | "arrow-up-right" | "chevron" | "pause" | "play" | "check" | "close";
+  name: "arrow" | "arrow-up" | "arrow-down" | "arrow-up-right" | "chevron" | "chevron-left" | "chevron-right" | "pause" | "play" | "check" | "close";
   size?: number;
 }) {
   return (
@@ -9,6 +9,8 @@ export default function CampaignGlyph({ name, size = 24 }: {
       {name === "arrow-down" && <path d="M12 4v15m-6-6 6 6 6-6" />}
       {name === "arrow-up-right" && <path d="M6 18 18 6m-9 0h9v9" />}
       {name === "chevron" && <path d="m6 9 6 6 6-6" />}
+      {name === "chevron-left" && <path d="m15 6-6 6 6 6" />}
+      {name === "chevron-right" && <path d="m9 6 6 6-6 6" />}
       {name === "pause" && <path d="M9 6v12m6-12v12" />}
       {name === "play" && <path d="m9 5 10 7-10 7V5Z" />}
       {name === "check" && <path d="m5 12 4 4L19 6" />}

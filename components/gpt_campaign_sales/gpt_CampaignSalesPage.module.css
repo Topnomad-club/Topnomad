@@ -9,6 +9,9 @@
   background: var(--gpt-cream);
   color: var(--gpt-ink);
   padding: 0;
+  /* Same reason as .page in gpt_TripsIndex.module.css: SplitText headings
+     start at x: 100 and briefly push past the right edge on narrow phones. */
+  overflow-x: clip;
   font-size: 1rem;
   line-height: 1.5;
   /* ScrollTrigger owns deck geometry; browser anchoring must not also move it. */

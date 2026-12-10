@@ -16,7 +16,7 @@ export type PathId = typeof PATHS[number]["id"];
 export type Answers = Record<string, string | string[]>;
 export type PublicContext = Partial<Record<"type" | "campaign" | "tour" | "service" | "region" | "interest" | "dest" | "destination", string>>;
 export type Field = {
-  id: string; label: string; type?: "text" | "date" | "number" | "textarea" | "select" | "checkboxes" | "countries" | "budget";
+  id: string; label: string; type?: "text" | "date" | "daterange" | "number" | "textarea" | "select" | "checkboxes" | "countries" | "budget";
   required?: boolean; hint?: string; options?: readonly string[]; min?: number; max?: number;
 };
 export type PlanRequest = { path: PathId; answers: Answers; contact: Answers; context: PublicContext; company: string };
@@ -54,7 +54,7 @@ export function resolveContext(context: PublicContext) {
 
 const destination: Field = { id: "destination", label: "Where would you like to go?", type: "countries", required: true, hint: "Select each country you plan to visit." };
 const departure: Field = { id: "departure", label: "Where will you be travelling from?", required: true };
-const timing: Field = { id: "timing", label: "When are you thinking of travelling?", required: true, hint: "Exact dates, a month, or ‘not decided yet’." };
+const timing: Field = { id: "timing", label: "When are you thinking of travelling?", type: "daterange", required: true, hint: "Pick a day, or a start and end day for a range. Tick ‘Not decided yet’ if you are still deciding." };
 const count: Field = { id: "travellers", label: "How many people are travelling?", type: "number", required: true, min: 1, max: 10000 };
 const notes: Field = { id: "notes", label: "Anything else we should know?", type: "textarea", hint: "Optional. Please do not include passport numbers, medical details or documents." };
 const support: Field = { id: "support", label: "What would you like us to handle?", type: "checkboxes", options: SUPPORT, required: true };
@@ -68,7 +68,7 @@ function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
       return [{ id: "campaign", label: "Which campaign are you interested in?", type: "select", required: true, options: [...BOOKABLE_CAMPAIGNS.map((item) => item.title), "Another campaign / ask the team"] }, ...(selected ? [{ id: "timing", label: "Campaign departure", type: "select" as const, required: true, options: [selected.date], hint: "Availability is confirmed by the team." }] : [{ ...timing, label: "Which campaign or dates would you like us to review?" }]), departure, count];
     }
     case "tour": return [{ id: "tour", label: "Which tour caught your eye?", type: "select", required: true, options: [...TOURS.map((item) => item.title), "Help me choose / customise a tour"] }, timing, count, { id: "pickup", label: "Where would you like to start?", hint: "Optional. A city, area or hotel name, if known." }];
-    case "service": return [{ id: "service", label: "Which service do you need?", type: "select", required: true, options: [...SERVICES] }, destination, { ...timing, label: "What date and time do you need it?", hint: "An approximate date and time, or ‘not decided yet’." }, count];
+    case "service": return [{ id: "service", label: "Which service do you need?", type: "select", required: true, options: [...SERVICES] }, destination, { ...timing, label: "What date do you need it?", hint: "Pick a day, or a start and end day. Tick ‘Not decided yet’ if you are still deciding." }, count];
     case "group": return [{ id: "organisation", label: "Organisation or group name", hint: "Optional." }, { id: "purpose", label: "What is the occasion?", required: true }, destination, timing, count];
     case "unsure": return [{ ...destination, required: false }, { ...timing, required: false }, { id: "hopes", label: "What are you hoping to arrange?", type: "textarea", required: true }];
   }
@@ -99,12 +99,41 @@ export function fieldsFor(path: PathId, stage: number, answers: Answers): Field[
   ];
 }
 
+/* ---- Travel-date answers -------------------------------------------------
+   The timing answer is stored as the human-readable string the team reads in
+   the enquiry email ("12 March 2027", "12 March 2027 to 19 March 2027" or
+   "Not decided yet"), so the review step and email need no special casing.
+   These live here, not in the client component, so validation cannot drift. */
+export const PLAN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+export const TIMING_UNDECIDED = "Not decided yet";
+
+function parseDateWords(text: string): number | null {
+  const match = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(text.trim());
+  if (!match) return null;
+  const month = (PLAN_MONTHS as readonly string[]).indexOf(match[2]);
+  if (month < 0) return null;
+  const day = Number(match[1]), year = Number(match[3]);
+  const date = new Date(year, month, day);
+  // Rejects 31 February and friends, which Date would silently roll over.
+  if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) return null;
+  return date.getTime();
+}
+
+export function isValidTimingAnswer(value: string): boolean {
+  if (value === TIMING_UNDECIDED) return true;
+  const parts = value.split(" to ");
+  if (parts.length > 2) return false;
+  const stamps = parts.map(parseDateWords);
+  if (stamps.some((stamp) => stamp === null)) return false;
+  return stamps.length < 2 || stamps[1]! >= stamps[0]!;
+}
+
 export function validateFields(fields: Field[], answers: Answers): Errors {
   const errors: Errors = {};
   for (const field of fields) {
     const value = answers[field.id];
     const empty = Array.isArray(value) ? value.length === 0 : !String(value ?? "").trim();
-    if (field.required && empty) errors[field.id] = `Please ${field.type === "select" || field.type === "checkboxes" ? "choose an option" : "complete this field"}.`;
+    if (field.required && empty) errors[field.id] = `Please ${field.type === "daterange" ? "choose your dates" : field.type === "select" || field.type === "checkboxes" ? "choose an option" : "complete this field"}.`;
     if (empty) continue;
     if (field.type === "countries") {
       if (!Array.isArray(value) || value.length > APPLY_COUNTRIES.length || new Set(value).size !== value.length || value.some((country) => !(APPLY_COUNTRIES as readonly string[]).includes(country))) errors[field.id] = "Choose distinct countries from the list.";
@@ -113,6 +142,7 @@ export function validateFields(fields: Field[], answers: Answers): Errors {
     } else if (typeof value !== "string") errors[field.id] = "Please check this answer.";
     else if (value.length > (field.type === "textarea" ? 1200 : 200)) errors[field.id] = "Please shorten this answer.";
     else if ((field.type === "select" || field.type === "budget") && !field.options?.includes(value)) errors[field.id] = "Please choose from the available options.";
+    else if (field.type === "daterange" && !isValidTimingAnswer(value)) errors[field.id] = "Please choose your dates.";
     else if (field.type === "date" && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value)) errors[field.id] = "Please enter a valid date.";
     else if (field.type === "number" && (!/^\d+$/.test(value) || Number(value) < (field.min ?? 1) || Number(value) > (field.max ?? 10000))) errors[field.id] = `Enter a whole number from ${field.min ?? 1} to ${field.max ?? 10000}.`;
   }

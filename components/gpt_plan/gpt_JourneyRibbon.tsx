@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { STAGES } from "./gpt_planConfig";
 import PlanButton from "./gpt_PlanButton";
 import styles from "./gpt_PlanFlow.module.css";
+import CampaignGlyph from "../gpt_CampaignGlyph";
 
 export default function JourneyRibbon({ stage, highest, path, busy, go }: { stage: number; highest: number; path: string; busy: boolean; go: (stage: number) => void }) {
   const plane = useRef<HTMLSpanElement>(null);
@@ -18,7 +19,7 @@ export default function JourneyRibbon({ stage, highest, path, busy, go }: { stag
       <span className={styles.activePlane} data-last={stage === STAGES.length - 1 || undefined} ref={plane} aria-hidden="true" />
       <ol>{STAGES.map((label, index) => <li key={label}>
         <PlanButton type="button" disabled={busy || index > highest} aria-current={stage === index ? "step" : undefined} onClick={() => go(index)}>
-          <span>{index < stage && <span aria-hidden="true" className={styles.completed}>✓ </span>}{label}</span>
+          <span>{index < stage && <span aria-hidden="true" className={styles.completed}><CampaignGlyph name="check" size={13} /></span>}{label}</span>
           <small>{stage === index ? index === 0 ? path || "Choose what you need" : index === 1 ? "The details, handled" : index === 2 ? "Stay in touch" : "Check before sending" : "\u00a0"}</small>
         </PlanButton>
       </li>)}</ol>

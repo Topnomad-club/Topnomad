@@ -1,4 +1,9 @@
-.page { --trip-serif: var(--font-raleway); /* Brand Guide: Raleway carries the whole brand */ background: var(--gpt-cream); color: var(--gpt-ink); font-size: 1rem; line-height: 1.5; overflow-anchor: none; }
+/* SplitText reveals start every character at x: 100, so a heading sits 100px
+   right of its final position until the tween lands. On narrow phones that
+   widened the page and let it pan sideways into empty cream. clip contains it
+   without creating a scroll container, which `hidden` would — .navWrap is
+   sticky and would stop sticking. Matches .gpt-home-main in globals.css. */
+.page { --trip-serif: var(--font-raleway); /* Brand Guide: Raleway carries the whole brand */ background: var(--gpt-cream); color: var(--gpt-ink); font-size: 1rem; line-height: 1.5; overflow-anchor: none; overflow-x: clip; }
 .page :is(h1,h2,h3,p,ul) { margin: 0; }
 .page ::selection { background: var(--gpt-savanna); color: var(--gpt-cream); }
 .page :is(a,button,input,select,summary):focus-visible { outline: 2px solid var(--gpt-ink); outline-offset: 4px; }
@@ -25,12 +30,23 @@
 .featureControls .previousFeatured svg { transform: rotate(180deg); }
 .featureControls button:active { background: #e1e3d7; }
 .featuredPhoto { position: relative; height: clamp(430px,55svh,620px); overflow: hidden; border-radius: 12px; clip-path: polygon(0 0,100% 0,96% 100%,0 100%); background: #e8e9dc; }
-.featuredSlide { position: absolute; inset: 0; opacity: 0; }
+.featuredSlide { position: absolute; inset: 0; opacity: 0; will-change: transform; }
 .featuredSlide[data-featured-slide="previous"] { opacity: 1; z-index: 0; }
 .featuredSlide[data-featured-slide="current"] { opacity: 1; z-index: 1; }
 .featuredPhoto img { object-fit: cover; object-position: 64% center; }
 @media (prefers-reduced-motion: no-preference) {
-  .featuredPhoto[data-featured-animated] .featuredSlide[data-featured-slide="current"] { transition: opacity 240ms var(--gpt-ease-out); }
+  /* Real travel, not a crossfade: the incoming trip enters from the right and
+     the outgoing one leaves to the left, so the carousel reads as movement.
+     Only transform/opacity animate, so this stays on the GPU. */
+  .featuredPhoto[data-featured-animated] .featuredSlide[data-featured-slide="current"] { animation: featuredIn 620ms var(--gpt-ease-in-out) both; }
+  .featuredPhoto[data-featured-animated] .featuredSlide[data-featured-slide="previous"] { animation: featuredOut 620ms var(--gpt-ease-in-out) both; }
+  .featuredPhoto[data-featured-animated][data-featured-direction="back"] .featuredSlide[data-featured-slide="current"] { animation-name: featuredInBack; }
+  .featuredPhoto[data-featured-animated][data-featured-direction="back"] .featuredSlide[data-featured-slide="previous"] { animation-name: featuredOutBack; }
+
+  @keyframes featuredIn { from { transform: translate3d(100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes featuredOut { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+  @keyframes featuredInBack { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+  @keyframes featuredOutBack { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
   .page :is(.featureControls button, .featuredCopy a, .chinaFeatureCopy a) { transition: scale 140ms var(--gpt-ease-out), background-color 160ms ease, color 160ms ease; }
   .page :is(.featureControls button, .featuredCopy a, .chinaFeatureCopy a):active { scale: .97; }
 }
@@ -130,7 +146,9 @@
 .checks input { width: 18px; height: 18px; accent-color: var(--gpt-savanna); }
 .budget { grid-column: 1 / -1; }
 .otherCountry { display: grid; gap: 6px; margin-top: 12px; font-size: .875rem; }
-.otherCountry select { min-height: 44px; padding: 8px 10px; border: 1px solid rgb(11 11 11 / .45); border-radius: 8px; background: transparent; color: inherit; }
+/* 16px, not the .875rem the label sets: iOS Safari zooms the whole page in
+   when a focused control is under 16px, and never zooms back out on blur. */
+.otherCountry select { min-height: 44px; padding: 8px 10px; border: 1px solid rgb(11 11 11 / .45); border-radius: 8px; background: transparent; color: inherit; font-size: 16px; }
 .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .tiers button { display: grid; gap: 2px; padding: 10px; border: 1px solid rgb(11 11 11 / .45); border-radius: 10px; background: transparent; color: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .tiers button small { font-weight: 400; font-size: .75rem; }
@@ -234,7 +252,8 @@
   .sort { gap: 4px; padding-inline: 10px; font-size: .875rem; }
   .page[data-trips-ready="false"] .sort { flex-wrap: wrap; }
   .page[data-trips-ready="false"] .sort select { width: calc(100% - 48px); }
-  .sort select { width: 100%; max-width: none; font-size: .8125rem; }
+  /* Keep 16px here too, or tapping Sort zooms the page in on iOS. */
+  .sort select { width: 100%; max-width: none; font-size: 16px; }
   .resultMeta { flex-direction: column; gap: 0; margin-bottom: 18px; }
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px 12px; }
   .tripPhoto { aspect-ratio: 1.2; border-radius: 8px; }

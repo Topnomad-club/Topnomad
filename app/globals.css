@@ -1648,7 +1648,10 @@ button.gpt-nav-expanded-close span:last-child {
 }
 
 @media (max-width: 780px) {
-  .gpt-process { min-block-size: 100svh; }
+  /* The phone build shows one step at a time behind the picker, so the section
+     is much shorter than the desktop pinned sequence. Forcing 100svh left a
+     dead band under the picker. Size to content instead; nothing is pinned
+     here (the pin is gated to min-width: 901px). */
   html { overscroll-behavior-x: none; }
 }
 

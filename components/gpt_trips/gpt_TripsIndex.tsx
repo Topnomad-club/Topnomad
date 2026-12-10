@@ -67,11 +67,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   const pricing = useCurrencyPricing();
   const localDraft = useCallback((value: TripFilters) => ({ ...value, min: displayBudget(value.min, pricing), max: displayBudget(value.max, pricing) }), [pricing]);
   const { transitioning } = usePageTransition();
-  const [{ index: featuredIndex, previous: previousFeatured, animate: animateFeatured }, setFeatured] = useState({
-    index: 0, previous: -1, animate: false,
+  const [{ index: featuredIndex, previous: previousFeatured, animate: animateFeatured, direction: featuredDirection }, setFeatured] = useState({
+    index: 0, previous: -1, animate: false, direction: 1,
   });
   const [rotationPaused, setRotationPaused] = useState(false);
-  const [featuredHover, setFeaturedHover] = useState(false);
   const [featuredFocus, setFeaturedFocus] = useState(false);
   const [featuredVisible, setFeaturedVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -82,6 +81,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       index: (index + direction + featuredCampaigns.length) % featuredCampaigns.length,
       previous: index,
       animate,
+      direction,
     }));
   }, []);
   const [filters, setFilters] = useState(initialFilters);
@@ -102,7 +102,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   useEffect(() => {
     const source = readTripsReturn()?.selector;
     const index = featuredCampaigns.findIndex(trip => source?.includes(`-featured-${trip.slug}`));
-    if (index >= 0) setFeatured({ index, previous: -1, animate: false });
+    if (index >= 0) setFeatured({ index, previous: -1, animate: false, direction: 1 });
   }, []);
 
   useEffect(() => {
@@ -121,7 +121,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     };
   }, []);
 
-  const rotating = featuredVisible && !rotationPaused && !featuredHover && !featuredFocus && !reducedMotion && !transitioning;
+  // Deliberately not paused by hover. Pointing at a trip is not a request to
+  // stop it, and the visible pause button plus keyboard-focus pause already
+  // satisfy WCAG 2.2.2 for moving content.
+  const rotating = featuredVisible && !rotationPaused && !featuredFocus && !reducedMotion && !transitioning;
   useEffect(() => {
     if (!rotating) return;
     let timer: number;
@@ -221,8 +224,6 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           <p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p>
         </div>
         <div className={styles.featuredBody} ref={featuredRef} role="region" aria-roledescription="carousel" aria-label="Featured trips"
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setFeaturedHover(true); }}
-          onPointerLeave={() => setFeaturedHover(false)}
           onFocusCapture={(event) => setFeaturedFocus(!(event.target as HTMLElement).hasAttribute("data-featured-rotation"))}
           onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFeaturedFocus(false); }}>
           <div className={styles.featureControls} role="group" aria-label="Featured trip navigation">
@@ -232,7 +233,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <button className={styles.previousFeatured} type="button" aria-label="Previous featured trip" aria-controls="gpt-featured-trip" onClick={(event) => changeFeatured(-1, event.detail > 0)}><Arrow /></button>
             <button type="button" aria-label="Next featured trip" aria-controls="gpt-featured-trip" onClick={(event) => changeFeatured(1, event.detail > 0)}><Arrow /></button>
           </div>
-          <div className={styles.featuredPhoto} data-featured-animated={animateFeatured || undefined}>
+          <div className={styles.featuredPhoto} data-featured-animated={animateFeatured || undefined} data-featured-direction={featuredDirection < 0 ? "back" : "forward"}>
             {featuredCampaigns.map(({ slug, hero }, index) => (
               <div key={slug} className={styles.featuredSlide}
                 data-featured-slide={index === featuredIndex ? "current" : index === previousFeatured && animateFeatured ? "previous" : undefined}
@@ -275,10 +276,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
         </div>
         <div className={styles.resultMeta}>
           <div className={styles.chips}>
-            {filters.q && <button type="button" onClick={() => commit({ ...filters, q: "" })}>Search: {filters.q}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove search</span></button>}
-            {filters.countries.map((country) => <button type="button" key={country} onClick={() => commit({ ...filters, countries: filters.countries.filter((entry) => entry !== country) })}>{country}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove country</span></button>)}
-            {filters.regions.map((region) => <button type="button" key={region} onClick={() => commit({ ...filters, regions: filters.regions.filter((entry) => entry !== region) })}>{region}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove region</span></button>)}
-            {(filters.min || filters.max) && <button type="button" onClick={() => commit({ ...filters, min: "", max: "" })}>Budget: {filters.min ? formatPrice(Number(filters.min), pricing) : "Any"} to {filters.max ? formatPrice(Number(filters.max), pricing) : "any"}<span aria-hidden="true">×</span><span className={styles.srOnly}> Remove budget</span></button>}
+            {filters.q && <button type="button" onClick={() => commit({ ...filters, q: "" })}>Search: {filters.q}<span aria-hidden="true"><CampaignGlyph name="close" size={14} /></span><span className={styles.srOnly}> Remove search</span></button>}
+            {filters.countries.map((country) => <button type="button" key={country} onClick={() => commit({ ...filters, countries: filters.countries.filter((entry) => entry !== country) })}>{country}<span aria-hidden="true"><CampaignGlyph name="close" size={14} /></span><span className={styles.srOnly}> Remove country</span></button>)}
+            {filters.regions.map((region) => <button type="button" key={region} onClick={() => commit({ ...filters, regions: filters.regions.filter((entry) => entry !== region) })}>{region}<span aria-hidden="true"><CampaignGlyph name="close" size={14} /></span><span className={styles.srOnly}> Remove region</span></button>)}
+            {(filters.min || filters.max) && <button type="button" onClick={() => commit({ ...filters, min: "", max: "" })}>Budget: {filters.min ? formatPrice(Number(filters.min), pricing) : "Any"} to {filters.max ? formatPrice(Number(filters.max), pricing) : "any"}<span aria-hidden="true"><CampaignGlyph name="close" size={14} /></span><span className={styles.srOnly}> Remove budget</span></button>}
             {(activeCount > 0 || filters.q) && <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>}
           </div>
           <p role="status" aria-live="polite" aria-atomic="true">{results.length} {results.length === 1 ? "trip" : "trips"} found</p>

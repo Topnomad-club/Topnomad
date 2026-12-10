@@ -7,6 +7,7 @@ import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
 import styles from "./gpt_ClosingInvitation.module.css";
 import CampaignGlyph from "./gpt_CampaignGlyph";
 import TransitionLink from "./gpt_TransitionLink";
+import NewsletterField from "./gpt_NewsletterField";
 
 function SocialGlyph({ name }: { name: typeof SITE_SOCIALS[number]["glyph"] }) {
   return <svg viewBox="0 0 26 26" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -75,8 +76,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
           <div className={styles.newsletter} data-footer-rise>
             <h2>Hear from us, without starting an enquiry.</h2>
             <p>Travel news and future departures. No commitment.</p>
-            <a className={styles.newsletterLink} href={SITE_CONTACT.newsletterHref}>Request updates by email <span><CampaignGlyph name="arrow-up-right" size={18} /></span></a>
-            <p className={styles.newsletterNote}>Opens your email app to request updates.</p>
+            <NewsletterField />
           </div>
         <div className={styles.footerBottom}>
           <p data-footer-rise>RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>

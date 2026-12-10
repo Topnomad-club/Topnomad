@@ -128,7 +128,10 @@
 }
 
 @media (max-width: 780px) {
-  .standard { min-height: 100svh; align-content: start; padding: 0 0 28px; }
+  /* One promise shows at a time behind the picker and "Who we work with"
+     starts collapsed, so the content is well under a screen. 100svh left a
+     dead green band below it. Nothing pins this section on phones. */
+  .standard { min-height: auto; align-content: start; padding: 0 0 28px; }
   .inner { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
   .heading { grid-area: 1 / 1; z-index: 1; align-self: end; max-width: min(100%, 520px); margin: 0; padding: 20px; font-size: clamp(34px, 9vw, 46px); line-height: 1.08; text-align: left; }
   .welcome { grid-area: 1 / 1; aspect-ratio: 4 / 3; margin: 0; border-radius: 0; }

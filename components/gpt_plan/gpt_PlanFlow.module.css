@@ -28,7 +28,8 @@
 .activePlane { position: absolute; z-index: -1; inset: 0 auto 0 0; width: 25%; pointer-events: none; }
 .activePlane::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--ribbon-tip)) 0 0; background: var(--gpt-savanna); clip-path: polygon(0 0, calc(100% - var(--ribbon-tip)) 0, 100% 50%, calc(100% - var(--ribbon-tip)) 100%, 0 100%, var(--ribbon-tip) 50%); }
 .activePlane[data-last]::before { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--ribbon-tip) 50%); }
-.completed { font: 14px/1 Arial, sans-serif; }
+/* Holds an SVG tick now, not a "✓" character, which iOS rendered as emoji. */
+.completed { display: inline-flex; align-items: center; margin-right: 5px; }
 .mobileProgress { display: none; }
 .countrySelections { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
 .countrySelections button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--plan-line); border-radius: 999px; background: transparent; color: inherit; font: inherit; }
@@ -228,3 +229,33 @@
 @media (max-width: 380px) { .routeTitle { font-size: 17px; padding-left: 12px; } .header { gap: 12px; } .header img { width: 98px; } .pathRow strong { font-size: 19px; } }
 @media (max-width: 760px) and (max-height: 680px) { .atmosphere { display: none; } }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Travel-date picker ------------------------------------------------------
+   Inline rather than a popover: on phones a floating calendar is the thing
+   that overflows the viewport, and the form already scrolls. */
+.dateField { grid-column: 1 / -1; min-width: 0; margin-top: 9px; }
+.dateCalendar { max-width: 360px; padding: 12px; border: 1px solid #a3a598; border-radius: 6px; background: #fbf9f5; }
+.dateCalendar[data-disabled] { opacity: .45; }
+.dateNav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dateNav strong { font-size: 15px; font-weight: 600; }
+.dateNav button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--plan-line); border-radius: 6px; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.dateNav button:disabled { opacity: .3; cursor: default; }
+.dateWeekdays, .dateGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.dateWeekdays { margin-bottom: 4px; }
+.dateWeekdays span { padding: 4px 0; text-align: center; font-size: 12px; font-weight: 600; color: var(--plan-muted); }
+.dateDay { display: grid; place-items: center; min-height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: 400 15px/1 var(--font-raleway), Arial, sans-serif; cursor: pointer; }
+.dateDay:disabled { opacity: .28; cursor: default; }
+.dateDay[data-inside] { background: #e5e8de; border-radius: 0; }
+.dateDay[data-selected] { background: var(--gpt-savanna); color: var(--gpt-cream); font-weight: 600; }
+.dateSummary { margin: 10px 0 0; font-size: 14px; line-height: 1.5; font-weight: 600; }
+.dateSummary[aria-invalid='true'] { color: var(--plan-error); }
+.dateActions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.dateUndecided { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.dateUndecided input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--gpt-savanna); }
+/* Beats the muted "(optional)" treatment for label > span. */
+.fields .dateUndecided span { font-weight: 400; color: inherit; }
+
+@media (hover: hover) and (pointer: fine) {
+  .dateDay:not(:disabled):hover { background: #e5e8de; }
+  .dateDay[data-selected]:hover { background: var(--gpt-savanna); }
+}

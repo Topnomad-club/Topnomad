@@ -82,3 +82,27 @@
   .closing a, .footer a { transition-property: color, opacity, background-color; }
   .closing a:active, .closing a:hover, .footer a:hover { transform: none; }
 }
+
+/* Newsletter field --------------------------------------------------------
+   Replaces the old mailto pill. Keeps the same rounded outline so the footer
+   composition is unchanged; the input carries the border, not a wrapper. */
+.newsletterForm { margin: 0; }
+.srOnlyLabel { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.newsletterRow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 4px 4px 17px; border: 1px solid rgb(246 243 237 / .6); border-radius: 100px; background: transparent; }
+.newsletterRow:focus-within { border-color: var(--gpt-gold); }
+/* 16px: anything smaller makes iOS Safari zoom the page in on focus. */
+.newsletterRow input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--gpt-cream); font: 400 16px/1.4 var(--font-raleway), Arial, sans-serif; }
+.newsletterRow input::placeholder { color: rgb(246 243 237 / .5); }
+.newsletterRow input:focus { outline: none; }
+.newsletterRow button { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 100px; background: var(--gpt-cream); color: var(--gpt-ink); font: 600 14px/1.4 var(--font-raleway), Arial, sans-serif; cursor: pointer; transition: opacity 180ms ease; }
+.newsletterRow button:disabled { opacity: .6; cursor: default; }
+.newsletterTrap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.newsletterError { margin-top: 10px; margin-bottom: 0; color: #f0b8a8; font-size: 12px; line-height: 1.5; }
+.newsletterDone { margin: 0; color: var(--gpt-cream); font-size: 15px; line-height: 1.5; font-weight: 600; }
+
+@media (max-width: 780px) {
+  /* The pill cannot hold a 16px field and a label side by side at 320px. */
+  .newsletterRow { flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 18px; }
+  .newsletterRow input { flex: 1 0 100%; padding-inline: 7px; }
+  .newsletterRow button { width: 100%; justify-content: center; }
+}
