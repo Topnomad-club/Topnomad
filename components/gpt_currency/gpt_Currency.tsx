@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { formatPrice, USD_PRICING, type CurrencyPricing } from "@/lib/gpt_currency";
+import { formatPrice, USD_PRICING, type CurrencyPricing } from "@/data/gpt_currency";
 import styles from "./gpt_Currency.module.css";
 
 const PricingContext = createContext<CurrencyPricing>(USD_PRICING);

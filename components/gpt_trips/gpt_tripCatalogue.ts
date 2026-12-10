@@ -1,6 +1,7 @@
-import { campaigns, type Campaign } from "@/lib/gpt_campaigns";
-import { convertedAmount, type CurrencyPricing } from "@/lib/gpt_currency";
-import { APPLY_COUNTRIES } from "@/lib/content";
+import type { Campaign as GalleryCampaign } from "@/data/gpt_campaigns";
+import { campaigns, type Campaign } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { convertedAmount, type CurrencyPricing } from "@/data/gpt_currency";
+import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 
 export const TRIP_REGIONS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"] as const;
 export const TRIP_COUNTRIES = Array.from(new Set(campaigns.flatMap((trip) => trip.countries ?? []))).sort();
@@ -69,3 +70,24 @@ export function filterTrips(filters: TripFilters, inventory: readonly Campaign[]
     : filters.sort === "price-high" ? b.price - a.price
       : filters.sort === "month" ? (a.departureMonths?.[0] ?? 13) - (b.departureMonths?.[0] ?? 13) : 0);
 }
+
+export function galleryForTrip(trip: Campaign): GalleryCampaign {
+  const seen = new Set<string>();
+  const gallery = trip.journey.flatMap((card) => {
+    if (!card.image || seen.has(card.image.src)) return [];
+    seen.add(card.image.src);
+    return [{ id: `${trip.slug}-${card.id}`, src: card.image.src, title: card.title, alt: card.image.alt,
+      aspectRatio: card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
+        : card.image.src.includes("singapore_journey") ? 346 / 578 : card.image.src.includes("thailand_journey") ? 335 / 597 : 1672 / 941,
+      illustrative: card.image.alt.startsWith("AI-generated"),
+    }];
+  });
+  return {
+    slug: trip.slug, title: trip.title, titleLines: trip.titleLines, statement: trip.promise,
+    summary: trip.introduction, dateLabel: trip.dateLabel, coverImage: trip.hero.src,
+    coverSrcSet: "", coverAlt: trip.hero.alt, coverPosition: "center", gallery,
+    detailsHref: `/campaigns/${trip.slug}`,
+  };
+}
+
+export const TRIP_GALLERIES = campaigns.map(galleryForTrip);

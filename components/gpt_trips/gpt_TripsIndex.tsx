@@ -2,19 +2,25 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { campaigns } from "@/lib/gpt_campaigns";
+import { campaigns, featuredCampaigns } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
-import { baseBudget, displayBudget, formatPrice, currencyDigits, convertedAmount } from "@/lib/gpt_currency";
-import { APPLY_BUDGETS } from "@/lib/content";
-import { applyUrl } from "@/lib/gpt_campaigns";
-import { CampaignMotion } from "../gpt_campaign/gpt_CampaignMotion";
-import { TransitionLink } from "@/components/page-transition/TransitionLink";
-import { Footer } from "@/components/footer/Footer";
-import { Nav } from "@/components/navigation/Nav";
-import { TripsFaq } from "@/components/gpt_trips/gpt_TripsFaq";
+import { baseBudget, displayBudget, formatPrice, currencyDigits, convertedAmount } from "@/data/gpt_currency";
+import { APPLY_BUDGETS } from "@/data/gpt_enquiryOptions";
+import { CHINA_CAMPAIGN } from "@/data/gpt_campaigns";
+import { applyUrl } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { CampaignMotion } from "../gpt_campaign_sales/gpt_CampaignMotion";
+import TransitionLink from "../gpt_TransitionLink";
+import CampaignGlyph from "../gpt_CampaignGlyph";
+import { usePageTransition } from "../gpt_PageTransitionProvider";
+import Footer from "../gpt_SiteFooter";
+import Nav from "./gpt_SiteNav";
 import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripEnquiryCountries, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
+import { readTripsReturn } from "./gpt_tripsReturn";
+
+const FEATURED_INTERVAL = 3000;
+const cardSizes = "(max-width: 700px) 45vw, 30vw";
 
 function Arrow() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>; }
 function SearchIcon() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>; }
@@ -60,7 +66,24 @@ function FilterFields({ value, change, pick = change, prefix }: { value: TripFil
 export default function TripsIndex({ initialFilters }: { initialFilters: TripFilters }) {
   const pricing = useCurrencyPricing();
   const localDraft = useCallback((value: TripFilters) => ({ ...value, min: displayBudget(value.min, pricing), max: displayBudget(value.max, pricing) }), [pricing]);
-  const featured = campaigns[0];
+  const { transitioning } = usePageTransition();
+  const [{ index: featuredIndex, previous: previousFeatured, animate: animateFeatured }, setFeatured] = useState({
+    index: 0, previous: -1, animate: false,
+  });
+  const [rotationPaused, setRotationPaused] = useState(false);
+  const [featuredHover, setFeaturedHover] = useState(false);
+  const [featuredFocus, setFeaturedFocus] = useState(false);
+  const [featuredVisible, setFeaturedVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const featuredRef = useRef<HTMLDivElement>(null);
+  const featured = featuredCampaigns[featuredIndex];
+  const changeFeatured = useCallback((direction: number, animate: boolean) => {
+    setFeatured(({ index }) => ({
+      index: (index + direction + featuredCampaigns.length) % featuredCampaigns.length,
+      previous: index,
+      animate,
+    }));
+  }, []);
   const [filters, setFilters] = useState(initialFilters);
   const [draft, setDraft] = useState(() => localDraft(initialFilters));
   const [search, setSearch] = useState(initialFilters.q);
@@ -76,6 +99,45 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   const enquiryCountries = tripEnquiryCountries(filters);
   const activeCount = filters.countries.length + filters.regions.length + Number(Boolean(filters.min || filters.max));
   const signature = tripFilterParams(filters).toString();
+  useEffect(() => {
+    const source = readTripsReturn()?.selector;
+    const index = featuredCampaigns.findIndex(trip => source?.includes(`-featured-${trip.slug}`));
+    if (index >= 0) setFeatured({ index, previous: -1, animate: false });
+  }, []);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReducedMotion(motion.matches);
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
+    const stage = featuredRef.current;
+    const observer = stage && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => setFeaturedVisible(entry.intersectionRatio >= .35), { threshold: .35 })
+      : null;
+    if (stage && observer) observer.observe(stage);
+    return () => {
+      motion.removeEventListener("change", syncMotion);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const rotating = featuredVisible && !rotationPaused && !featuredHover && !featuredFocus && !reducedMotion && !transitioning;
+  useEffect(() => {
+    if (!rotating) return;
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) {
+        timer = window.setTimeout(() => changeFeatured(1, true), FEATURED_INTERVAL);
+      }
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      document.removeEventListener("visibilitychange", schedule);
+      window.clearTimeout(timer);
+    };
+  }, [changeFeatured, featuredIndex, rotating]);
 
   const commit = useCallback((next: TripFilters, replace = false) => {
     const clean = parseTripFilters(tripFilterParams(next));
@@ -130,6 +192,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
 
   const actionLinks = (slug: string, prefix: string) => <div className={styles.actions}>
     <TransitionLink className={styles.primary} id={`gpt-trip-${prefix}-${slug}`} href={`/campaigns/${slug}`}>View trip <Arrow /></TransitionLink>
+    <TransitionLink className={styles.secondary} id={`gpt-trip-gallery-${prefix}-${slug}`} href={`/campaigns/${slug}/gallery`}>Explore gallery <Arrow /></TransitionLink>
   </div>;
   const updateFilters = (next: TripFilters) => {
     setDraft(next);
@@ -148,7 +211,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     <CampaignMotion>
     <main id="gpt-trips-main" className={styles.page} data-trips-ready={ready ? "true" : "false"}>
       {/* The site menu, as on the homepage and the form: one header across the whole site (founder, 30 Nov 2026). */}
-      <div className={styles.navWrap}><Nav light /></div>
+      <div className={styles.navWrap}><Nav /></div>
       <section className={styles.featured} aria-labelledby="gpt-trips-heading">
         <div className={styles.intro}>
           <div className={styles.introLead}>
@@ -157,15 +220,34 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           </div>
           <p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p>
         </div>
-        <div className={styles.featuredBody}>
-          <div className={styles.featuredPhoto}><Image src={featured.hero.src} alt={featured.hero.alt} fill preload sizes="(max-width: 700px) 100vw, 62vw" quality={82} data-campaign-hero-image /></div>
-          <div className={styles.featuredCopy}>
-            <p className={styles.featureLabel}>Featured trip</p>
-            <h2 data-campaign-display>{featured.title}</h2>
+        <div className={styles.featuredBody} ref={featuredRef} role="region" aria-roledescription="carousel" aria-label="Featured trips"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setFeaturedHover(true); }}
+          onPointerLeave={() => setFeaturedHover(false)}
+          onFocusCapture={(event) => setFeaturedFocus(!(event.target as HTMLElement).hasAttribute("data-featured-rotation"))}
+          onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFeaturedFocus(false); }}>
+          <div className={styles.featureControls} role="group" aria-label="Featured trip navigation">
+            {ready && !reducedMotion && <button data-featured-rotation type="button" aria-label={rotationPaused ? "Play featured trips" : "Pause featured trips"} onClick={() => setRotationPaused(paused => !paused)}>
+              <CampaignGlyph name={rotationPaused ? "play" : "pause"} />
+            </button>}
+            <button className={styles.previousFeatured} type="button" aria-label="Previous featured trip" aria-controls="gpt-featured-trip" onClick={(event) => changeFeatured(-1, event.detail > 0)}><Arrow /></button>
+            <button type="button" aria-label="Next featured trip" aria-controls="gpt-featured-trip" onClick={(event) => changeFeatured(1, event.detail > 0)}><Arrow /></button>
+          </div>
+          <div className={styles.featuredPhoto} data-featured-animated={animateFeatured || undefined}>
+            {featuredCampaigns.map(({ slug, hero }, index) => (
+              <div key={slug} className={styles.featuredSlide}
+                data-featured-slide={index === featuredIndex ? "current" : index === previousFeatured && animateFeatured ? "previous" : undefined}
+                aria-hidden={index !== featuredIndex}>
+                <Image src={hero.src} alt={hero.alt} fill preload={index === 0} sizes="(max-width: 700px) 100vw, 62vw" quality={82} />
+              </div>
+            ))}
+          </div>
+          <div className={styles.featuredCopy} id="gpt-featured-trip" aria-live={rotating ? "off" : "polite"} aria-atomic="true">
+            <p className={styles.featureLabel}>Featured trips</p>
+            <h2>{featured.title}</h2>
             <p className={styles.date}>{featured.dateLabel}</p>
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
-            <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>per person</span></p>
+            <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>
@@ -173,7 +255,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       </section>
 
       <section className={styles.catalogue} id="gpt-trip-catalogue" aria-labelledby="gpt-trips-catalogue-heading">
-        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><p>Browse the collection, or narrow it down.</p></div>
+        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China travel services <span aria-hidden="true">↓</span></a></div>
         <div className={styles.toolbar}>
           <form className={styles.search} action="/campaigns" method="get" role="search" onSubmit={(event) => { event.preventDefault(); commit({ ...filters, q: search }); }}>
             <SearchIcon /><label className={styles.srOnly} htmlFor="gpt-trip-search">Search trips by destination or country</label>
@@ -204,16 +286,16 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
         {tripBudgetError(filters) && <p className={styles.error} role="alert">{tripBudgetError(filters)} Open filters to change your budget.</p>}
         <ul className={styles.grid} ref={resultsRef} aria-label="Available trip packages">
           {results.map((trip) => <li key={trip.slug} data-trip-card={trip.slug}><article>
-            <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes="(max-width: 700px) 45vw, (max-width: 1100px) 44vw, 30vw" quality={78} /></div>
+            <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes={cardSizes} quality={78} /></div>
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
-            <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>per person</span></p>
+            <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}
         </ul>
         {!results.length && <div className={styles.empty}>
           <SearchIcon /><h3>{enquiryCountries.length ? `No promo trip to ${enquiryCountries.join(", ")} yet.` : filters.regions.length ? `No promo trip in ${filters.regions.join(", ")} yet.` : "No promo trip matches that yet."}</h3>
           <p>We plan trips anywhere. Tell us where you want to go, and your concierge will quote it for you.</p>
-          <a className={styles.primary} href={`${applyUrl(enquiryCountries.length ? `A trip to ${enquiryCountries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${enquiryCountries.map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{enquiryCountries.length ? ` to ${enquiryCountries.join(", ")}` : ""}</a>
+          <a id="gpt-trips-no-results-plan" className={styles.primary} href={`${applyUrl(enquiryCountries.length ? `A trip to ${enquiryCountries.join(", ")}` : filters.regions.length ? `A trip in ${filters.regions.join(", ")}` : filters.q ? `A trip: ${filters.q}` : "A custom trip")}${enquiryCountries.map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip{enquiryCountries.length ? ` to ${enquiryCountries.join(", ")}` : ""}</a>
           <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>
         </div>}
         {results.length > 0 && (() => {
@@ -222,24 +304,40 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
         })()}
         <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
+      <section className={styles.chinaFeature} id="gpt-china-catalogue" aria-labelledby="gpt-china-feature-heading">
+        <div className={styles.chinaStage}>
+          <div className={styles.chinaMedia}>
+            <Image src={CHINA_CAMPAIGN.coverImage} alt={CHINA_CAMPAIGN.coverAlt} style={{ objectPosition: CHINA_CAMPAIGN.coverPosition }} fill sizes="(max-width: 760px) 100vw, 54vw" quality={82} data-campaign-photo-settle />
+          </div>
+          <div className={styles.chinaFeatureCopy}>
+            <p className={styles.chinaPurposes}>Business · Leisure · Education</p>
+            <h2 id="gpt-china-feature-heading">China travel services</h2>
+            <p className={styles.chinaStatement}>{CHINA_CAMPAIGN.statement}</p>
+            <p>Find support for sourcing trips, first or repeat visits, group travel and scholarship applications.</p>
+            <div className={styles.actions}>
+              <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>Explore China services <Arrow /></TransitionLink>
+              <TransitionLink id="gpt-trips-special-gallery-china" href="/campaigns/china/gallery" className={styles.secondary}>Explore gallery <Arrow /></TransitionLink>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className={styles.howItWorks} aria-labelledby="how-it-works-heading">
         <div className={styles.howIntroduction}>
           <h2 id="how-it-works-heading" data-campaign-display>How it works</h2>
           <p data-campaign-copy>Your trip, coordinated by one team.</p>
         </div>
         <ol className={styles.howSteps} role="list">
-          <li data-campaign-rise><span className={styles.howStepIndex} aria-hidden="true">1</span><div><h3>Tell us where.</h3><p>Pick a trip or any country, then answer one short page of questions.</p></div></li>
+          <li data-campaign-rise><span className={styles.howStepIndex} aria-hidden="true">1</span><div><h3>Tell us where.</h3><p>Pick a trip or any country, then tell us what you need.</p></div></li>
           <li data-campaign-rise><span className={styles.howStepIndex} aria-hidden="true">2</span><div><h3>We plan and handle the visa.</h3><p>Your concierge builds the trip around your visa window and books flights, stays, tours and transfers.</p></div></li>
           <li data-campaign-rise><span className={styles.howStepIndex} aria-hidden="true">3</span><div><h3>You travel, we stay reachable.</h3><p>One WhatsApp number answers while you are away.</p></div></li>
         </ol>
       </section>
-      <TripsFaq />
-      <section className={styles.custom} aria-labelledby="gpt-trips-custom-heading"><div><h2 id="gpt-trips-custom-heading">A different journey in mind?</h2><p>A single destination, different dates or a trip entirely your own. Tell us what you are looking for.</p></div><a className={styles.primary} href="/apply">Plan your trip <Arrow /></a></section>
+      <section className={styles.custom} aria-labelledby="gpt-trips-custom-heading"><div><h2 id="gpt-trips-custom-heading">A different journey in mind?</h2><p>A single destination, different dates or a trip entirely your own. Tell us what you are looking for.</p></div><a id="gpt-trips-custom-plan" className={styles.primary} href="/plan">Plan your trip <Arrow /></a></section>
       <dialog ref={dialog} id="gpt-trip-filter-dialog" className={styles.dialog} aria-labelledby="gpt-trip-filter-title" onClose={() => filterButton.current?.focus({ preventScroll: true })} onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div className={styles.dialogHeader}><h2 id="gpt-trip-filter-title">Find your trip</h2><button type="button" onClick={() => dialog.current?.close()}>Close</button></div>{filterForm("gpt-mobile-filter")}
       </dialog>
     </main>
     </CampaignMotion>
-    <Footer />
+    <Footer homePage={false} topHref="#gpt-trips-main" />
   </>;
 }
