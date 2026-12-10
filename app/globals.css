@@ -488,13 +488,7 @@ button.gpt-nav-expanded-close span:last-child {
   display: none;
 }
 
-.gpt-menu-secondary {
-  display: flex;
-  flex-direction: column;
-}
-
-.gpt-menu-primary a,
-.gpt-menu-secondary a {
+.gpt-menu-primary a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -504,11 +498,6 @@ button.gpt-nav-expanded-close span:last-child {
   font-weight: 600;
   letter-spacing: -0.025em;
   transition: color 180ms ease, transform 180ms var(--gpt-ease-out);
-}
-
-.gpt-menu-secondary a span:last-child {
-  font-size: 0.9rem;
-  transition: transform 180ms var(--gpt-ease-out);
 }
 
 .gpt-menu-cta {
@@ -2585,11 +2574,6 @@ button.gpt-nav-expanded-close span:last-child {
     text-shadow: none;
   }
 
-  /* The arrow's viewBox is 120x8 with preserveAspectRatio="none", so
-     the box must keep that wide, shallow proportion or the stroke is
-     stretched into a stub. Keep the desktop proportion and rotate the
-     rendered box; the vertical margins reserve the space the rotated
-     arrow occupies outside its own layout box. */
   .gpt-connector-arrow {
     display: none;
   }
@@ -2599,10 +2583,9 @@ button.gpt-nav-expanded-close span:last-child {
     align-self: center;
     margin: 0.18rem 0;
     color: var(--gpt-ink);
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1;
   }
+
+  .gpt-mobile-connector-arrow svg { display: block; }
 
   .gpt-connector-slot,
   .gpt-jt-root[data-motion="on"] .gpt-connector-slot {
@@ -2857,14 +2840,9 @@ button.gpt-nav-expanded-close span:last-child {
     transform: translateY(0) scale(0.97);
   }
 
-  .gpt-menu-primary a:hover,
-  .gpt-menu-secondary a:hover {
+  .gpt-menu-primary a:hover {
     color: var(--gpt-terracotta);
     transform: translateX(0.25rem);
-  }
-
-  .gpt-menu-secondary a:hover span:last-child {
-    transform: translate(2px, -2px);
   }
 
   .gpt-menu-cta:hover {

@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /apply
-Disallow: /plan
-Disallow: /enquire
 Disallow: /api/
-Disallow: /gpt_campaigns/
-Sitemap: https://topnomads.club/sitemap.xml
+Sitemap: https://www.topnomads.club/sitemap.xml

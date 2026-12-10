@@ -1,9 +1,43 @@
-/* Structured data (schema.org JSON-LD) and plain-language facts for search and AI answer engines.
-   Every fact here is already published on the site or in the founder's Offers tab (30 Nov 2026). */
-import { SITE_CONTACT as CONTACT } from "@/data/gpt_siteContact";
+import type { Metadata } from "next";
+import { SITE_CONTACT as CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
+import { CHINA_OFFERS } from "@/data/gpt_chinaOffers";
+import { convertedAmount, type CurrencyPricing } from "@/data/gpt_currency";
+import { SITE_URL } from "@/data/gpt_indexing";
 import { campaigns, type Campaign } from "@/components/gpt_campaign_sales/gpt_salesCampaigns";
 
-export const SITE_URL = "https://topnomads.club";
+type PreviewImage = { src: string; alt: string; width?: number; height?: number };
+
+export function pageMetadata(path: string, title: string, description: string, image: PreviewImage, index = true): Metadata {
+  const url = SITE_URL + path;
+  const images = [{ url: SITE_URL + image.src, alt: image.alt, width: image.width, height: image.height }];
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    ...(index ? {} : { robots: { index: false, follow: true } }),
+    openGraph: { type: "website", siteName: "Top Nomads", url, title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+export const homeShareImage = {
+  src: "/images/gpt_hero_environment.webp",
+  alt: "A coastal terrace looking out over the sea",
+  width: 1920,
+  height: 1080,
+};
+
+// Honesty constraint: publish only claims visible on the page and backed by
+// approved business facts. Never infer ratings, reviews, availability or dates.
+// An offer price must match the currency and amount shown in that response.
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
+  name: "Top Nomads",
+  url: `${SITE_URL}/`,
+  publisher: { "@id": `${SITE_URL}/#organization` },
+};
 
 export const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -17,21 +51,20 @@ export const organizationJsonLd = {
   email: CONTACT.email,
   telephone: CONTACT.phone,
   identifier: { "@type": "PropertyValue", propertyID: "CAC RC number", value: "8835619" },
-  // Locality inferred from the Garki Mall address; confirm with the founder.
-  address: { "@type": "PostalAddress", streetAddress: "47 Danaturu Crescent, Garki Mall", addressLocality: "Abuja", addressCountry: "NG" },
-  areaServed: "Worldwide",
-  knowsAbout: ["Visa applications", "Group trips", "Canton Fair travel", "China visas", "Travel concierge services"],
+  address: { "@type": "PostalAddress", streetAddress: "47 Danaturu Crescent, Garki Mall" },
+  sameAs: SITE_SOCIALS.map(social => social.href),
 };
 
-export function tripJsonLd(trip: Campaign) {
+export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
+  const price = convertedAmount(trip.price, "NGN", pricing);
+  const url = `${SITE_URL}/campaigns/${trip.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: trip.title,
     description: `${trip.introduction} ${trip.handledDescription}`,
-    url: `${SITE_URL}/campaigns/${trip.slug}`,
+    url,
     image: `${SITE_URL}${trip.hero.src}`,
-    touristType: "Group travellers",
     itinerary: {
       "@type": "ItemList",
       itemListElement: trip.journey.filter((card) => card.kind === "destination").map((card, index) => ({
@@ -39,21 +72,39 @@ export function tripJsonLd(trip: Campaign) {
       })),
     },
     provider: { "@id": `${SITE_URL}/#organization` },
-    offers: {
+    ...(price === null ? {} : { offers: {
       "@type": "Offer",
-      price: trip.price,
-      priceCurrency: "NGN",
-      url: `${SITE_URL}/campaigns/${trip.slug}`,
-      description: `${trip.priceBasis === "per person sharing" ? "Per person sharing" : "Per person, all-in"}. ${trip.dateLabel}.`,
-    },
+      price,
+      priceCurrency: pricing.currency,
+      url,
+      description: `${trip.priceBasis === "per person sharing" ? "Per person sharing" : "Per person"}. ${trip.dateLabel}.`,
+    } }),
   };
 }
 
 export const catalogueJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Top Nomads group trips",
-  itemListElement: [
-    ...campaigns.map((trip, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/campaigns/${trip.slug}`, name: trip.title })),
-  ],
+  name: "Top Nomads trips",
+  url: `${SITE_URL}/campaigns`,
+  itemListElement: campaigns.map((trip, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/campaigns/${trip.slug}`, name: trip.title })),
+};
+
+export const chinaServicesJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "China travel services",
+  serviceType: "Travel support for business, leisure and education",
+  url: `${SITE_URL}/campaigns/china`,
+  provider: { "@id": `${SITE_URL}/#organization` },
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "China travel services",
+    itemListElement: CHINA_OFFERS.map(offer => ({
+      "@type": "Offer",
+      price: offer.price,
+      priceCurrency: "NGN",
+      itemOffered: { "@type": "Service", name: offer.title, description: offer.summary },
+    })),
+  },
 };

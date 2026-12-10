@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
 import styles from "./gpt_ClosingInvitation.module.css";
+import CampaignGlyph from "./gpt_CampaignGlyph";
 import TransitionLink from "./gpt_TransitionLink";
 
 function SocialGlyph({ name }: { name: typeof SITE_SOCIALS[number]["glyph"] }) {
@@ -53,7 +54,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
               <a className={styles.socialRow} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.name} (opens a new tab)`}>
                 <span className={styles.socialBadge}><SocialGlyph name={social.glyph} /></span>
                 <span className={styles.socialLabel}>{social.name}</span>
-                <span className={styles.socialArrow} aria-hidden="true">↗</span>
+                <span className={styles.socialArrow}><CampaignGlyph name="arrow-up-right" size={18} /></span>
               </a>
             </li>)}
           </ul>
@@ -74,13 +75,13 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
           <div className={styles.newsletter} data-footer-rise>
             <h2>Hear from us, without starting an enquiry.</h2>
             <p>Travel news and future departures. No commitment.</p>
-            <a className={styles.newsletterLink} href={SITE_CONTACT.newsletterHref}>Request updates by email <span aria-hidden="true">↗</span></a>
+            <a className={styles.newsletterLink} href={SITE_CONTACT.newsletterHref}>Request updates by email <span><CampaignGlyph name="arrow-up-right" size={18} /></span></a>
             <p className={styles.newsletterNote}>Opens your email app to request updates.</p>
           </div>
         <div className={styles.footerBottom}>
           <p data-footer-rise>RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>
           <p data-footer-rise>Top Nomads © {new Date().getFullYear()}. Handled, not booked.</p>
-          <a data-footer-rise href={homePage ? "#top" : topHref} onClick={backToTop}>Back to the top <span aria-hidden="true">↑</span></a>
+          <a data-footer-rise href={homePage ? "#top" : topHref} onClick={backToTop}>Back to the top <CampaignGlyph name="arrow-up" size={15} /></a>
         </div>
       </div>
     </footer>

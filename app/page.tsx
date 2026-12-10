@@ -11,6 +11,11 @@ import ChapterPauses from "@/components/gpt_ChapterPauses";
 import BlogSection from "@/components/gpt_BlogSection";
 import SectionHandoffs from "@/components/gpt_SectionHandoffs";
 import HomeScrollRestoration from "@/components/gpt_HomeScrollRestoration";
+import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
+import { homeShareImage, pageMetadata, websiteJsonLd } from "@/data/gpt_seo";
+
+export const metadata = pageMetadata("/", "Travel Concierge & Curated Trips | Top Nomads",
+  "Top Nomads plans travel from Africa to the world. Explore curated trips or get help with visas, flights, stays and on-trip support.", homeShareImage);
 
 // Run at document parse time, before the hero can paint. Client navigation
 // already has its own cover, and the static page stays readable without JS.
@@ -36,6 +41,7 @@ const homeIntro = `
 export default function Home() {
   return (
     <>
+    <JsonLd data={websiteJsonLd} />
     <script id="gpt-home-intro" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: homeIntro }} />
     <main className="gpt-home-main">
       <HeroAfricaExperience />

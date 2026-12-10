@@ -190,9 +190,6 @@ export default function Hero() {
             <TransitionLink id="gpt-menu-trips" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
             <a href="#services" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Services</a>
             <a href="#about" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>About</a>
-            <a href="#africa" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Africa</a>
-            <a href="#curated-tours" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Curated tours</a>
-            <a href="#how-it-works" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>How it works</a>
           </nav>
           <TransitionLink id="gpt_plan_nav_cta" className="gpt-nav-expanded-cta" href="/plan" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
           <button
@@ -235,11 +232,6 @@ export default function Hero() {
           <TransitionLink id="gpt-home-mobile-trips" href="/campaigns" onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
           <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-        </div>
-        <div className="gpt-menu-secondary">
-          <a href="#africa" onClick={() => setMenuOpen(false)}><span>Africa</span><span aria-hidden="true">↗</span></a>
-          <a href="#curated-tours" onClick={() => setMenuOpen(false)}><span>Curated tours</span><span aria-hidden="true">↗</span></a>
-          <a href="#how-it-works" onClick={() => setMenuOpen(false)}><span>How it works</span><span aria-hidden="true">↗</span></a>
         </div>
         <TransitionLink id="gpt_plan_mobile_cta" className="gpt-menu-cta" href="/plan" onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
       </div>

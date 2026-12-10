@@ -1,11 +1,28 @@
 import type { NextConfig } from "next";
+import { canIndexDeployment, SITE_URL } from "./data/gpt_indexing";
+
+const productionHost = { type: "host" as const, value: new URL(SITE_URL).hostname.replaceAll(".", "\\.") };
+const noindex = [{ key: "X-Robots-Tag", value: "noindex, follow" }];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", ...(canIndexDeployment() ? { missing: [productionHost] } : {}), headers: noindex },
+      { source: "/plan", headers: noindex },
+      { source: "/campaigns/:slug/gallery", headers: noindex },
+      ...["q", "country", "region", "min", "max", "sort", "budgetCurrency"].map(key => ({
+        source: "/campaigns", has: [{ type: "query" as const, key }], headers: noindex,
+      })),
+    ];
+  },
   async rewrites() {
     return [
-      { source: "/robots.txt", destination: "/gpt_robots.txt" },
-      { source: "/sitemap.xml", destination: "/gpt_sitemap.xml" },
+      ...(canIndexDeployment() ? [
+        { source: "/robots.txt", has: [productionHost], destination: "/gpt_robots.txt" },
+        { source: "/sitemap.xml", has: [productionHost], destination: "/gpt_sitemap.xml" },
+      ] : []),
+      { source: "/robots.txt", destination: "/gpt_robots_preview.txt" },
       { source: "/llms.txt", destination: "/gpt_llms.txt" },
       { source: "/enquire", destination: "/campaigns/gpt_plan/gallery?gpt_view=plan&gpt_legacy=enquire" },
       { source: "/plan", destination: "/campaigns/gpt_plan/gallery?gpt_view=plan" },

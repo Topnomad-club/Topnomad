@@ -255,7 +255,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       </section>
 
       <section className={styles.catalogue} id="gpt-trip-catalogue" aria-labelledby="gpt-trips-catalogue-heading">
-        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China travel services <span aria-hidden="true">↓</span></a></div>
+        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China travel services <CampaignGlyph name="arrow-down" size={16} /></a></div>
         <div className={styles.toolbar}>
           <form className={styles.search} action="/campaigns" method="get" role="search" onSubmit={(event) => { event.preventDefault(); commit({ ...filters, q: search }); }}>
             <SearchIcon /><label className={styles.srOnly} htmlFor="gpt-trip-search">Search trips by destination or country</label>

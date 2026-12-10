@@ -6,6 +6,7 @@ import { Analytics } from "@/components/gpt_analytics/gpt_Analytics";
 import { CtaTracker } from "@/components/gpt_analytics/gpt_CtaTracker";
 import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
 import { organizationJsonLd } from "@/data/gpt_seo";
+import { SITE_URL } from "@/data/gpt_indexing";
 
 const raleway = localFont({
   src: "./fonts/gpt_raleway_variable.woff2",
@@ -15,7 +16,7 @@ const raleway = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://topnomads.club"),
+  metadataBase: new URL(SITE_URL),
   title: "Top Nomads | Tourism concierge, trips and travel, handled",
   description:
     "Visas, stays, drivers and the details between, planned around you.",

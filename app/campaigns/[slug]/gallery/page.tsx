@@ -2,7 +2,7 @@ import { CurrencyProvider } from "@/components/gpt_currency/gpt_Currency";
 import { baseBudget, pricingForCurrency, supportedCurrency } from "@/data/gpt_currency";
 import { getCurrencyPricing, getMarketRates } from "@/data/gpt_currencyServer";
 import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
-import { catalogueJsonLd, tripJsonLd } from "@/data/gpt_seo";
+import { catalogueJsonLd, chinaServicesJsonLd, homeShareImage, pageMetadata, tripJsonLd } from "@/data/gpt_seo";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import CampaignGallery from "@/components/gpt_CampaignGallery";
@@ -23,22 +23,31 @@ type CampaignRouteProps = {
 
 export async function generateMetadata({ params, searchParams }: CampaignRouteProps): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === "china" && (await searchParams).gpt_view === "trip") {
-    return { title: "China travel services | Top Nomads", description: "Explore China travel support for business, leisure and education.", alternates: { canonical: "/campaigns/china" } };
+  const { gpt_view: view } = await searchParams;
+  if (slug === "china" && view === "trip") {
+    return pageMetadata("/campaigns/china", "China Travel Services | Top Nomads",
+      "Get support for Canton Fair travel, first and repeat visits, group trips and scholarship applications. Compare the China service options and prices.",
+      { src: CHINA_CAMPAIGN.coverImage, alt: CHINA_CAMPAIGN.coverAlt, width: 1536, height: 1024 });
   }
-  if (slug === "gpt_trips" && (await searchParams).gpt_view === "index") {
-    return { title: "Trips worth making | Top Nomads", description: "Browse current Top Nomads trips to Africa, Southeast Asia and Mexico. Considered journeys, with the details handled.", alternates: { canonical: "/campaigns" } };
+  if (slug === "gpt_trips" && view === "index") {
+    return pageMetadata("/campaigns", "Trips Worth Making | Top Nomads",
+      "Browse Top Nomads trips to Africa, Southeast Asia and Mexico. Compare dates, itineraries, prices and inclusions, or ask us to plan a custom journey.", homeShareImage);
   }
-  if (slug === "gpt_plan" && (await searchParams).gpt_view === "plan") {
-    return { title: "Plan My Trip | Top Nomads", description: "Tell us what you have in mind. Top Nomads helps with the research, coordination and details around your journey.", alternates: { canonical: "/plan" }, robots: { index: false, follow: true } };
+  if (slug === "gpt_plan" && view === "plan") {
+    return pageMetadata("/plan", "Plan My Trip | Top Nomads",
+      "Tell Top Nomads about your trip, visa or travel needs so our team can help you plan the next step.", homeShareImage, false);
   }
-  const trip = (await searchParams).gpt_view === "trip" ? getCampaign(slug) : undefined;
+  if (view === "trip") {
+    const trip = getCampaign(slug);
+    if (!trip || trip.archived) return {};
+    return pageMetadata(`/campaigns/${slug}`, `${trip.title} | Top Nomads`,
+      `${trip.dateLabel.split(" · ")[0]}. ${trip.introduction} See what’s included and enquire about availability.`, trip.hero);
+  }
   const campaign = [...TRIP_GALLERIES, ...CAMPAIGNS].find((entry) => entry.slug === slug);
-  return {
-    title: trip ? `${trip.title} | Top Nomads` : `${campaign?.title ?? "Campaign"} Gallery | Top Nomads`,
-    description: trip?.introduction ?? campaign?.summary,
-    alternates: { canonical: trip ? `/campaigns/${slug}` : `/campaigns/${slug}/gallery` },
-  };
+  if (!campaign) return {};
+  return pageMetadata(`/campaigns/${slug}/gallery`, `${campaign.title} Gallery | Top Nomads`,
+    `Explore destination imagery for ${campaign.title} in the Top Nomads campaign gallery.`,
+    { src: campaign.coverImage, alt: campaign.coverAlt }, false);
 }
 
 export default async function CampaignGalleryPage({ params, searchParams }: CampaignRouteProps) {
@@ -76,11 +85,12 @@ export default async function CampaignGalleryPage({ params, searchParams }: Camp
     return <CurrencyProvider pricing={pricing}><PlanFlow key={JSON.stringify(context)} context={context} deliveryAvailable={Boolean(process.env.RESEND_API_KEY)} /></CurrencyProvider>;
   }
   if ((await searchParams).gpt_view === "trip") {
-    if (slug === "china") return <ChinaCampaignPage image={CHINA_CAMPAIGN.coverImage} />;
+    if (slug === "china") return <><JsonLd data={chinaServicesJsonLd} /><ChinaCampaignPage image={CHINA_CAMPAIGN.coverImage} /></>;
     const trip = getCampaign(slug);
     if (!trip) notFound();
     if (trip.archived) redirect("/campaigns/thailand-malaysia-singapore");
-    return <CurrencyProvider pricing={await getCurrencyPricing()}><JsonLd data={tripJsonLd(trip)} /><CampaignSalesPage campaign={trip} /></CurrencyProvider>;
+    const pricing = await getCurrencyPricing();
+    return <CurrencyProvider pricing={pricing}><JsonLd data={tripJsonLd(trip, pricing)} /><CampaignSalesPage campaign={trip} /></CurrencyProvider>;
   }
   if (slug === "singapore-thailand-december-2026") redirect("/campaigns/thailand-malaysia-singapore/gallery");
   const campaign = [...TRIP_GALLERIES, ...CAMPAIGNS].find((entry) => entry.slug === slug);

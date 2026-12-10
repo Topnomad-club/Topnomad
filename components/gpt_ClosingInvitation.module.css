@@ -24,7 +24,7 @@
 .socialBadge::before { content: ""; position: absolute; inset: 0; background: var(--gpt-gold); clip-path: inset(0 100% 0 0); transition: clip-path 250ms var(--gpt-ease-out); }
 .socialBadge svg { position: relative; z-index: 1; }
 .socialLabel { font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.02em; transition: color 180ms ease; }
-.socialArrow { color: var(--gpt-gold); font-size: 16px; opacity: 0; transform: translate(-5px, 5px); transition: opacity 180ms ease, transform 180ms var(--gpt-ease-out); }
+.socialArrow { display: flex; flex: none; color: var(--gpt-gold); opacity: 0; transform: translate(-5px, 5px); transition: opacity 180ms ease, transform 180ms var(--gpt-ease-out); }
 .sitemap { grid-column: 1; grid-row: 1; }
 .sitemap ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .sitemap a { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; line-height: 1.4; color: rgb(246 243 237 / .72); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
@@ -35,7 +35,7 @@
 .newsletter .newsletterNote { margin-top: 10px; margin-bottom: 0; color: rgb(246 243 237 / .7); font-size: 12px; line-height: 1.5; }
 .footerBottom { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
 .footerBottom p { margin: 0; font-size: 12.5px; line-height: 1.5; color: rgb(246 243 237 / .65); }
-.footerBottom a { display: inline-flex; align-items: center; min-height: 44px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(246 243 237 / .75); transition: color 180ms ease; }
+.footerBottom a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgb(246 243 237 / .75); transition: color 180ms ease; }
 .socialRow:focus-visible .socialBadge { color: var(--gpt-ink); }
 .socialRow:focus-visible .socialBadge::before { clip-path: inset(0); }
 .socialRow:focus-visible .socialLabel { color: var(--gpt-gold); }

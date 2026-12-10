@@ -32,9 +32,6 @@ export default function SiteNav() {
             <TransitionLink id="gpt-menu-trips" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
             <a href="/#services" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Services</a>
             <a href="/#about" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>About</a>
-            <a href="/#africa" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Africa</a>
-            <a href="/#curated-tours" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Curated tours</a>
-            <a href="/#how-it-works" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>How it works</a>
           </nav>
           <TransitionLink id="gpt-trips-plan-cta" className="gpt-nav-expanded-cta" href="/plan" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
           <button
@@ -54,11 +51,6 @@ export default function SiteNav() {
           <TransitionLink id="gpt-trips-mobile-index" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
           <a tabIndex={menuOpen ? 0 : -1} href="/#services" onClick={() => setMenuOpen(false)}>Services</a>
           <a tabIndex={menuOpen ? 0 : -1} href="/#about" onClick={() => setMenuOpen(false)}>About</a>
-        </div>
-        <div className="gpt-menu-secondary">
-          <a tabIndex={menuOpen ? 0 : -1} href="/#africa" onClick={() => setMenuOpen(false)}><span>Africa</span><span aria-hidden="true">↗</span></a>
-          <a tabIndex={menuOpen ? 0 : -1} href="/#curated-tours" onClick={() => setMenuOpen(false)}><span>Curated tours</span><span aria-hidden="true">↗</span></a>
-          <a tabIndex={menuOpen ? 0 : -1} href="/#how-it-works" onClick={() => setMenuOpen(false)}><span>How it works</span><span aria-hidden="true">↗</span></a>
         </div>
         <TransitionLink id="gpt-trips-mobile-plan" tabIndex={menuOpen ? 0 : -1} className="gpt-menu-cta" href="/plan" onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
       </div>

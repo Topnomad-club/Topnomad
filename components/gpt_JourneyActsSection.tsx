@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import Image from "next/image";
+import CampaignGlyph from "./gpt_CampaignGlyph";
 import { JOURNEY_BANDS } from "./gpt_journeyToursData";
 
 /**
@@ -47,7 +48,7 @@ const JourneyActsSection = forwardRef<HTMLElement>(function JourneyActsSection(_
           <path className="gpt-connector-arrow-line" d="M0 4 H112" />
           <path className="gpt-connector-arrow-head" d="M106 1 L113 4 L106 7" />
         </svg>
-        <span className="gpt-mobile-connector-arrow" aria-hidden="true">↓</span>
+        <span className="gpt-mobile-connector-arrow"><CampaignGlyph name="arrow-down" size={20} /></span>
         <span className="gpt-connector-slot" data-slot="1">
           BETWEEN
         </span>
@@ -60,7 +61,7 @@ const JourneyActsSection = forwardRef<HTMLElement>(function JourneyActsSection(_
           <path className="gpt-connector-arrow-line" d="M0 4 H112" />
           <path className="gpt-connector-arrow-head" d="M106 1 L113 4 L106 7" />
         </svg>
-        <span className="gpt-mobile-connector-arrow" aria-hidden="true">↓</span>
+        <span className="gpt-mobile-connector-arrow"><CampaignGlyph name="arrow-down" size={20} /></span>
         <span className="gpt-connector-slot" data-slot="2">
           THERE
         </span>
