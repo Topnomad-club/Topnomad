@@ -73,6 +73,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const heading = useRef<HTMLHeadingElement>(null);
   const motion = useRef<gsap.core.Timeline | null>(null);
   const locked = useRef(false);
+  const pointerChoice = useRef(0);
   const advanceTimer = useRef(0);
   const revealTimer = useRef(0);
   const navigation = useRef<HTMLDivElement>(null);
@@ -190,10 +191,21 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   }
   /* Tapping a request type is the decision, so it continues on its own and the
      chooser carries no Continue button — on a phone that button sat below a
-     long list and was easy to miss. Only genuine pointer activation advances:
-     a radio group also fires change on every arrow key, and advancing there
-     would make the list impossible to browse with a keyboard. The short beat
-     lets the selected row paint its tick before the step changes. */
+     long list and was easy to miss.
+
+     Only pointer activation may advance: a radio group also fires change on
+     every arrow key, and advancing there would make the list impossible to
+     browse with a keyboard. The test is "did a pointer touch this row just
+     now", recorded on pointerdown, rather than the click event's `detail`.
+     Safari forwards a label's click to its input with detail 0, so the
+     detail check silently never fired on iOS. pointerdown is consistent
+     across engines and never fires for a key press. */
+  function chooseByPointer(selected: PathId) {
+    const byPointer = pointerChoice.current > 0 && Date.now() - pointerChoice.current < 700;
+    pointerChoice.current = 0;
+    if (!byPointer) { choose(selected); return; }
+    chooseAndContinue(selected);
+  }
   function chooseAndContinue(selected: PathId) {
     choose(selected);
     window.clearTimeout(advanceTimer.current);
@@ -283,8 +295,10 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               {Object.keys(errors).length > 0 && <div className={styles.errorSummary} role="alert"><strong>A few details need checking.</strong><p>{Object.values(errors)[0]}</p></div>}
               {screen === "choose" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
                 <legend className={styles.srOnly}>Choose what you would like us to handle</legend>
-                {PATHS.map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}>
-                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => choose(option.id)} onClick={(event) => { if (event.detail > 0) chooseAndContinue(option.id); }} />
+                {PATHS.map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}
+                  onPointerDown={() => { pointerChoice.current = Date.now(); }}
+                  onTouchStart={() => { pointerChoice.current = Date.now(); }}>
+                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => chooseByPointer(option.id)} />
                   <span><strong>{option.label}</strong><small>{option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
                 </label>)}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
