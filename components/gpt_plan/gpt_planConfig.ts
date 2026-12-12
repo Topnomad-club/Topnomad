@@ -53,7 +53,7 @@ export function resolveContext(context: PublicContext) {
 }
 
 const destination: Field = { id: "destination", label: "Where would you like to go?", type: "countries", required: true, hint: "Select each country you plan to visit." };
-const departure: Field = { id: "departure", label: "Where will you be travelling from?", required: true };
+const departure: Field = { id: "departure", label: "Where will you be travelling from?", type: "select", options: APPLY_COUNTRIES, required: true };
 const timing: Field = { id: "timing", label: "When are you thinking of travelling?", type: "daterange", required: true, hint: "Pick a day, or a start and end day for a range. Tick ‘Not decided yet’ if you are still deciding." };
 const count: Field = { id: "travellers", label: "How many people are travelling?", type: "number", required: true, min: 1, max: 10000 };
 const notes: Field = { id: "notes", label: "Anything else we should know?", type: "textarea", hint: "Optional. Please do not include passport numbers, medical details or documents." };
@@ -141,7 +141,7 @@ export function validateFields(fields: Field[], answers: Answers): Errors {
       if (!Array.isArray(value) || value.some((item) => !field.options?.includes(item))) errors[field.id] = "Please choose from the available options.";
     } else if (typeof value !== "string") errors[field.id] = "Please check this answer.";
     else if (value.length > (field.type === "textarea" ? 1200 : 200)) errors[field.id] = "Please shorten this answer.";
-    else if ((field.type === "select" || field.type === "budget") && !field.options?.includes(value)) errors[field.id] = "Please choose from the available options.";
+    else if ((field.type === "select" || field.type === "budget") && field.id !== "departure" && !field.options?.includes(value)) errors[field.id] = "Please choose from the available options.";
     else if (field.type === "daterange" && !isValidTimingAnswer(value)) errors[field.id] = "Please choose your dates.";
     else if (field.type === "date" && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value)) errors[field.id] = "Please enter a valid date.";
     else if (field.type === "number" && (!/^\d+$/.test(value) || Number(value) < (field.min ?? 1) || Number(value) > (field.max ?? 10000))) errors[field.id] = `Enter a whole number from ${field.min ?? 1} to ${field.max ?? 10000}.`;

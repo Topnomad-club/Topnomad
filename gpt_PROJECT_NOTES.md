@@ -538,3 +538,7 @@ The production build and campaign regressions passed. The isolated Chromium pass
 The homepage now starts its existing green loader and white-mark sequence before hydration. The responsive hero image loads in parallel. The conic wipe begins as soon as the short mark sequence and image permit, with a 1.2-second image wait limit. An independent fallback clears the opening cover if the app fails to hydrate. Top reload plays the introduction. Deep reload, route return, reduced motion and no JavaScript retain the readable hero or the restored position.
 
 The production build, TypeScript checks and eight HTTP regressions passed. [Chromium verification and captures](gpt_mobile_verification/gpt_hero_loader_report.md) include first-paint checks with framework scripts withheld, slow and failed image requests, and missing hydration.
+
+## Client corrections, 12 December 2026
+
+Departure now uses the full country list in a native dropdown. Previously saved departure text remains selectable for draft compatibility. China service offers are explicitly visa-only and their enquiries enter the visa path. The section links full-concierge enquiries to Plan My Trip with China prefilled. The horizontal logo and wordmark now read Top Nomads, using an appended Montserrat Bold S while retaining the supplied artwork.

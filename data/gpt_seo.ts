@@ -94,7 +94,7 @@ export const chinaServicesJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "China travel services",
-  serviceType: "Travel support for business, leisure and education",
+  serviceType: "Visa services for business, leisure and education",
   url: `${SITE_URL}/campaigns/china`,
   provider: { "@id": `${SITE_URL}/#organization` },
   hasOfferCatalog: {

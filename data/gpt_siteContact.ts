@@ -5,7 +5,7 @@ export const SITE_CONTACT = {
   phone: "+234 912 486 8201",
   whatsapp: "https://wa.me/2349124868201",
   planHref: "/plan",
-  newsletterHref: "mailto:info@topnomads.club?subject=Newsletter%20request&body=Hello%20Top%20Nomad%2C%0A%0APlease%20send%20me%20your%20travel%20news%20and%20campaign%20updates.%0A",
+  newsletterHref: "mailto:info@topnomads.club?subject=Newsletter%20request&body=Hello%20Top%20Nomads%2C%0A%0APlease%20send%20me%20your%20travel%20news%20and%20campaign%20updates.%0A",
 } as const;
 
 export const SITE_SOCIALS = [

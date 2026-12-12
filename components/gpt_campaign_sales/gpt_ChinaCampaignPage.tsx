@@ -50,7 +50,9 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
         <section className={styles.services} id="gpt-china-services" aria-labelledby="gpt-china-services-heading">
           <header className={styles.chapterHeading}>
             <h2 id="gpt-china-services-heading">What takes you to China?</h2>
-            <p>Choose the support that fits your plans.</p>
+            <p>The prices below cover visa services only.</p>
+            <p>For flights, stays and full concierge planning, tell us about your journey.</p>
+            <TransitionLink id="gpt-china-full-concierge" className={campaign.bookingButton} href="/plan?type=trip&dest=China&interest=Full+China+concierge">Plan My Trip <CampaignGlyph name="arrow" /></TransitionLink>
           </header>
           <div className={styles.serviceDeck}>
             {purposes.map(({ title, offers, surface }) => (
